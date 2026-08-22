@@ -145,6 +145,13 @@
   .nav-links .num{ color:var(--text-dim); margin-right:4px; transition:color .15s ease; }
   @media (max-width:760px){ .nav-links{ gap:14px; } .nav-links a span.label{ display:none; } }
 
+  .nav-social{ display:flex; align-items:center; gap:12px; margin-left:22px; padding-left:22px; border-left:1px solid var(--border-line); }
+  .nav-social a{ display:flex; align-items:center; justify-content:center; width:28px; height:28px; color:var(--text-muted); border-radius:5px; transition:color .15s ease, background .15s ease; }
+  .nav-social a:hover{ color:var(--accent-cyan); background:var(--accent-cyan-dim); }
+  .nav-social svg{ width:16px; height:16px; }
+  @media (max-width:760px){ .nav-social{ margin-left:12px; padding-left:12px; gap:8px; } }
+  @media (max-width:520px){ .nav-social{ display:none; } }
+
   /* ---------- PAGER ---------- */
   #pager{
     position:fixed; top:var(--nav-h); left:0; right:0; bottom:0;
@@ -307,6 +314,21 @@
   .project-tags{ display:flex; flex-wrap:wrap; gap:6px; position:relative; }
   .project-tags .tag{ font-size:10px; padding:3px 7px; }
 
+  .project-links{ display:flex; gap:14px; margin-top:14px; position:relative; }
+  .project-links a{ font-family:var(--font-mono); font-size:11px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; transition:color .15s ease; }
+  .project-links a:hover{ color:var(--accent-cyan); }
+  .project-links svg{ width:13px; height:13px; }
+
+  .tech-details{ margin-top:14px; position:relative; border-top:1px solid var(--border-line-soft); padding-top:12px; }
+  .tech-details summary{ cursor:pointer; list-style:none; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); display:flex; align-items:center; justify-content:space-between; letter-spacing:0.02em; }
+  .tech-details summary::-webkit-details-marker{ display:none; }
+  .tech-details summary:hover{ color:var(--accent-cyan); }
+  .tech-details summary .arrow{ transition:transform .25s cubic-bezier(.16,1,.3,1); }
+  .tech-details[open] summary .arrow{ transform:rotate(90deg); }
+  .tech-row{ margin-top:12px; display:grid; grid-template-columns:74px 1fr; gap:4px 10px; }
+  .tech-row .lk{ font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-cyan); padding-top:1px; }
+  .tech-row .lv{ font-size:12.5px; color:var(--text-muted); line-height:1.55; }
+
   .log{ position:relative; padding-left:24px; }
   .log::before{ content:''; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--border-line); }
   .log-entry{ position:relative; padding-bottom:26px; }
@@ -413,6 +435,14 @@
       <li><a href="#certifications" data-goto="certifications"><span class="num">06</span><span class="label">Certs</span></a></li>
       <li><a href="#contact" data-goto="contact"><span class="num">07</span><span class="label">Contact</span></a></li>
     </ul>
+    <div class="nav-social">
+      <a href="https://github.com/404MigzNotFound" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.4 8.75h3.48V21H3.4V8.75Zm6.2 0h3.34v1.68h.05c.47-.88 1.6-1.8 3.29-1.8 3.52 0 4.17 2.32 4.17 5.33V21h-3.48v-5.44c0-1.3-.02-2.96-1.8-2.96-1.8 0-2.08 1.41-2.08 2.87V21H9.6V8.75Z"/></svg>
+      </a>
+    </div>
   </div>
 </nav>
 
@@ -442,7 +472,7 @@
     <div class="eyebrow reveal"><span class="dot"></span>CURRENTLY: INTEGRATION ENGINEER @ POWER MAC CENTER</div>
     <h1 class="hero-title reveal">Miguel Karlo Albaniel<br><span class="accent">Full-stack code,</span> systems that connect.</h1>
     <div class="hero-role reveal">IT Specialist | Full Stack Developer | Integration Engineer</div>
-    <p class="hero-desc reveal">Bachelor of Science in Information Technology graduate (Magna Cum Laude) with experience across full-stack development, technical support, and government IT operations. I work across PHP, JavaScript, and Flutter, and I'm just as comfortable troubleshooting a system as building one.</p>
+    <p class="hero-desc reveal">I build full-stack systems end to end — backend logic in PHP, cross-platform apps in Flutter, and whatever the database layer needs to hold it together. Lately that's meant attendance systems, internal tooling, and this site itself, which I built from a blank canvas instead of a template.</p>
     <div class="hero-cta reveal">
       <a class="btn btn-primary" href="#projects" data-goto="projects">View projects</a>
       <a class="btn btn-ghost" href="#contact" data-goto="contact">Get in touch</a>
@@ -603,15 +633,39 @@
       <article class="project-card reveal" style="transition-delay:0ms">
         <div class="project-head"><div class="project-status"><span class="dot"></span>Deployed</div></div>
         <h3>Attendance Monitoring System</h3>
-        <p>A responsive attendance monitoring system built during a full-stack programming internship, with GitHub-based version control and a collaborative development workflow.</p>
-        <div class="project-tags"><span class="tag">PHP</span><span class="tag">Flutter</span><span class="tag">JavaScript</span></div>
+        <p>A responsive attendance system built for internal use, replacing a manual process with a proper web app and a real database behind it.</p>
+        <div class="project-tags"><span class="tag">PHP</span><span class="tag">Flutter</span><span class="tag">JavaScript</span><span class="tag">MySQL</span></div>
+        <details class="tech-details">
+          <summary>Technical breakdown <span class="arrow">›</span></summary>
+          <div class="tech-row">
+            <div class="lk">Problem</div><div class="lv">Attendance was tracked manually, with no shared source of truth across staff.</div>
+            <div class="lk">Approach</div><div class="lv">PHP backend handling auth and record logic, MySQL for storage, a Flutter front end for a responsive cross-device UI.</div>
+            <div class="lk">Workflow</div><div class="lv">Built collaboratively on GitHub — branching, PR review, and merge conflicts were part of the day-to-day, not just version history.</div>
+            <div class="lk">Role</div><div class="lv">Owned backend logic and database integration; contributed to front-end wiring.</div>
+          </div>
+        </details>
       </article>
 
       <article class="project-card reveal" style="transition-delay:100ms">
-        <div class="project-head"><div class="project-status"><span class="dot"></span>Research</div></div>
-        <h3>E-COMPOSTHINK</h3>
-        <p>Poster presentation at Quezon City University's Synergy 2025 Student Research Conference.</p>
-        <div class="project-tags"><span class="tag">QCU Synergy 2025</span></div>
+        <div class="project-head"><div class="project-status"><span class="dot"></span>Live</div></div>
+        <h3>This Portfolio Site</h3>
+        <p>Built from scratch — no template, no framework — as a way to actually demonstrate front-end skill rather than describe it.</p>
+        <div class="project-tags"><span class="tag">HTML/CSS</span><span class="tag">Vanilla JS</span><span class="tag">Canvas API</span></div>
+        <div class="project-links">
+          <a href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+            Source
+          </a>
+        </div>
+        <details class="tech-details">
+          <summary>Technical breakdown <span class="arrow">›</span></summary>
+          <div class="tech-row">
+            <div class="lk">Rendering</div><div class="lv">Ambient particle network drawn on a single canvas, animated via requestAnimationFrame, with proximity-based line links and cursor attraction.</div>
+            <div class="lk">Navigation</div><div class="lv">CSS scroll-snap paging with an IntersectionObserver-driven scrollspy syncing the nav, side dots, and page counter in real time.</div>
+            <div class="lk">Motion</div><div class="lv">Staggered reveal animations triggered per-section on scroll, respecting prefers-reduced-motion throughout.</div>
+            <div class="lk">Stack</div><div class="lv">Zero build step, zero dependencies — one HTML file, hosted free on GitHub Pages.</div>
+          </div>
+        </details>
       </article>
 
     </div>
