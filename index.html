@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Miguel Karlo Albaniel — IT Specialist &amp; Full Stack Developer</title>
 <meta name="description" content="Portfolio of Miguel Karlo Albaniel — IT Specialist, Full Stack Developer, and Integration Engineer.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0E14'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%234FD1C5' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0A0E'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23E5C985' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Miguel Karlo Albaniel — IT Specialist & Full Stack Developer">
@@ -18,1118 +18,484 @@
 <meta name="twitter:image" content="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/profile.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg-base:#0A0E14;
-    --bg-panel:#11161F;
-    --bg-panel-alt:#1A2230;
-    --text-primary:#E7ECF2;
-    --text-muted:#8A96A3;
-    --text-dim:#5B6675;
-    --accent-cyan:#4FD1C5;
-    --accent-cyan-dim:rgba(79,209,197,0.15);
-    --accent-amber:#F0A868;
-    --border-line:#232C38;
-    --border-line-soft:#1A212B;
-    --font-display:'IBM Plex Sans', -apple-system, sans-serif;
-    --font-mono:'IBM Plex Mono', 'SF Mono', monospace;
-    --radius:6px;
-    --nav-h:64px;
-  }
 
-  *{ margin:0; padding:0; box-sizing:border-box; }
-
-  html, body{ height:100%; }
-  body{
-    background:var(--bg-base);
-    color:var(--text-primary);
-    font-family:var(--font-display);
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
-    overflow:hidden;
-  }
-  body::before{
-    content:'';
-    position:fixed; inset:0;
-    background-image:
-      linear-gradient(var(--border-line-soft) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border-line-soft) 1px, transparent 1px);
-    background-size:48px 48px;
-    opacity:0.35;
-    pointer-events:none;
-    z-index:0;
-  }
-  a{ color:inherit; text-decoration:none; }
-  :focus-visible{ outline:2px solid var(--accent-cyan); outline-offset:3px; border-radius:2px; }
-  .wrap{ max-width:960px; margin:0 auto; padding:0 24px; position:relative; z-index:1; width:100%; }
-
-  .eyebrow{
-    font-family:var(--font-mono); font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
-    color:var(--accent-cyan); display:flex; align-items:center; gap:8px;
-  }
-  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent-cyan); box-shadow:0 0 8px var(--accent-cyan); animation:blip 2s ease-in-out infinite; }
-  @keyframes blip{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
-
-  /* ---------- Boot overlay ---------- */
-  #boot-overlay{
-    position:fixed; inset:0; background:var(--bg-base); z-index:300;
-    transition:opacity .5s ease; overflow:hidden;
-  }
-  #boot-overlay::before{
-    content:''; position:absolute; inset:0;
-    background-image:
-      linear-gradient(var(--border-line-soft) 1px, transparent 1px),
-      linear-gradient(90deg, var(--border-line-soft) 1px, transparent 1px);
-    background-size:48px 48px; opacity:0.3;
-  }
-  #boot-overlay.hide{ opacity:0; pointer-events:none; }
-
-  .boot-topbar{ position:absolute; top:26px; left:26px; z-index:3; font-family:var(--font-mono); font-size:14px; font-weight:600; color:var(--text-primary); }
-  .boot-topbar .brace{ color:var(--accent-cyan); }
-
-  .boot-marquee-mid{
-    position:absolute; top:50%; left:0; right:0; transform:translateY(-50%);
-    overflow:hidden; white-space:nowrap; z-index:1;
-  }
-  .marquee-track-big{
-    display:inline-flex; align-items:center; gap:44px;
-    font-family:var(--font-display); font-weight:800; text-transform:uppercase;
-    font-size:clamp(46px, 10.5vw, 140px); letter-spacing:-0.02em; line-height:1;
-    color:var(--text-primary); opacity:0.92;
-    animation:marqueeBig 20s linear infinite;
-    will-change:transform;
-  }
-  .marquee-track-big .sep{ color:var(--accent-cyan); font-size:0.32em; }
-  @keyframes marqueeBig{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
-
-  .boot-pill-ring{
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-    z-index:3; border-radius:999px;
-  }
-  .boot-pill-ring::before{
-    content:''; position:absolute; inset:-3px; border-radius:999px; z-index:0;
-    background:conic-gradient(from 0deg, var(--accent-cyan), transparent 32%, var(--accent-amber), transparent 72%, var(--accent-cyan));
-    animation:pillSpin 2s linear infinite;
-  }
-  @keyframes pillSpin{ to{ transform:rotate(360deg); } }
-  .boot-pill-inner{
-    position:relative; z-index:1;
-    background:var(--bg-base); border-radius:999px; padding:17px 38px;
-    display:flex; align-items:center; justify-content:center; min-width:210px;
-  }
-  .boot-pill-text{
-    font-family:var(--font-mono); font-size:14px; font-weight:600; letter-spacing:0.14em;
-    color:var(--text-primary); text-transform:uppercase; white-space:nowrap; display:inline-block;
-    transition:opacity .35s ease, transform .35s ease;
-  }
-  .boot-pill-text.swap{ opacity:0; transform:translateY(-8px); }
-
-  .cursor-blink{ display:inline-block; width:7px; height:14px; background:var(--accent-cyan); margin-left:4px; animation:blink 1s step-end infinite; vertical-align:middle; }
-  @keyframes blink{ 50%{ opacity:0; } }
-
-  /* ---------- Scroll reveal ---------- */
-  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
-  .reveal.visible{ opacity:1; transform:translateY(0); }
-
-  /* ---------- NAV ---------- */
-  nav{ position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:50; background:rgba(10,14,20,0.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--border-line-soft); }
-  #scroll-progress{ position:absolute; bottom:-1px; left:0; height:2px; width:0%; background:var(--accent-cyan); box-shadow:0 0 8px var(--accent-cyan); transition:width .15s ease; z-index:5; }
-  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:var(--nav-h); }
-  .nav-brand{ font-family:var(--font-mono); font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; cursor:pointer; background:none; border:none; color:inherit; }
-  .nav-brand .brace{ color:var(--accent-cyan); }
-  .nav-links{ display:flex; gap:22px; list-style:none; }
-  .nav-links a{ font-family:var(--font-mono); font-size:12.5px; color:var(--text-muted); letter-spacing:0.03em; transition:color .15s ease; }
-  .nav-links a:hover, .nav-links a.active{ color:var(--accent-cyan); }
-  .nav-links a.active .num{ color:var(--accent-cyan); }
-  .nav-links .num{ color:var(--text-dim); margin-right:4px; transition:color .15s ease; }
-  @media (max-width:760px){ .nav-links{ gap:14px; } .nav-links a span.label{ display:none; } }
-
-  .nav-social{ display:flex; align-items:center; gap:12px; margin-left:22px; padding-left:22px; border-left:1px solid var(--border-line); }
-  .nav-social a{ display:flex; align-items:center; justify-content:center; width:28px; height:28px; color:var(--text-muted); border-radius:5px; transition:color .15s ease, background .15s ease; }
-  .nav-social a:hover{ color:var(--accent-cyan); background:var(--accent-cyan-dim); }
-  .nav-social svg{ width:16px; height:16px; }
-  @media (max-width:760px){ .nav-social{ margin-left:12px; padding-left:12px; gap:8px; } }
-  @media (max-width:520px){ .nav-social{ display:none; } }
-
-  /* ---------- PAGER ---------- */
-  #pager{
-    position:fixed; top:var(--nav-h); left:0; right:0; bottom:0;
-    overflow-y:auto;
-    overflow-x:hidden;
-    scroll-snap-type:y mandatory;
-    scroll-behavior:auto;
-    -webkit-overflow-scrolling:touch;
-  }
-  @media (hover:hover) and (pointer:fine){
-    /* Desktop: we drive scrolling entirely via JS (wheel handler + custom easing) for a
-       non-bouncy result, so native snap is turned off to stop it fighting our animation. */
-    #pager{ scroll-snap-type:none; }
-  }
-  .page{
-    min-height:calc(100vh - var(--nav-h));
-    scroll-snap-align:start;
-    scroll-snap-stop:always;
-    display:flex;
-    align-items:center;
-    padding:64px 0;
-    transform-origin:center center;
-    transition:transform .7s cubic-bezier(.22,.61,.36,1), opacity .7s cubic-bezier(.22,.61,.36,1);
-    will-change:transform, opacity;
-  }
-  #contact-page{ padding-bottom:24px; }
-
-  /* ---------- Side page-dot navigation ---------- */
-  .page-nav{ position:fixed; right:26px; top:50%; transform:translateY(-50%); z-index:45; display:flex; flex-direction:column; gap:15px; }
-  .page-nav button{ width:9px; height:9px; border-radius:50%; border:1.5px solid var(--text-dim); background:transparent; cursor:pointer; padding:0; position:relative; transition:border-color .25s ease, background .25s ease, transform .25s ease; }
-  .page-nav button:hover{ border-color:var(--accent-cyan); transform:scale(1.15); }
-  .page-nav button.active{ border-color:var(--accent-cyan); background:var(--accent-cyan); box-shadow:0 0 8px var(--accent-cyan); transform:scale(1.35); }
-  .page-nav .tip{
-    position:absolute; right:20px; top:50%; transform:translateY(-50%) translateX(4px);
-    font-family:var(--font-mono); font-size:10.5px; color:var(--text-primary);
-    background:var(--bg-panel); border:1px solid var(--border-line); padding:4px 9px; border-radius:4px;
-    white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease;
-  }
-  .page-nav button:hover .tip{ opacity:1; transform:translateY(-50%) translateX(0); }
-  @media (max-width:900px){ .page-nav{ display:none; } }
-
-  /* ---------- Page counter ---------- */
-  .page-counter{ position:fixed; left:26px; bottom:22px; z-index:45; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); display:flex; align-items:center; gap:9px; }
-  .page-counter .current{ color:var(--accent-cyan); font-weight:600; }
-  .page-counter .track{ width:38px; height:1px; background:var(--border-line); position:relative; overflow:hidden; }
-  .page-counter .track::after{ content:''; position:absolute; inset:0; background:var(--accent-cyan); transform:scaleX(var(--p,0)); transform-origin:left; transition:transform .35s cubic-bezier(.16,1,.3,1); }
-  @media (max-width:760px){ .page-counter{ display:none; } }
-
-  /* ---------- HERO ---------- */
-  .hero-grid{ display:grid; grid-template-columns:1fr 220px; gap:40px; align-items:center; }
-  @media (max-width:820px){
-    .hero-grid{ grid-template-columns:1fr; }
-    .hero-photo{ order:-1; width:100%; max-width:220px; margin:0 auto 8px; }
-    .id-badge{ width:100%; }
-  }
-  @media (max-width:400px){
-    .hero-photo{ max-width:190px; }
-    .id-badge{ padding:16px; }
-    .id-badge .photo-wrap{ width:104px; height:104px; }
-  }
-  .hero-title{ font-size:clamp(28px, 4.6vw, 50px); font-weight:700; letter-spacing:-0.02em; line-height:1.1; margin:16px 0 10px; }
-  .hero-title .accent{ color:var(--accent-cyan); }
-  .hero-role{ font-family:var(--font-mono); font-size:14.5px; color:var(--text-muted); margin-bottom:18px; }
-  .hero-desc{ max-width:560px; color:var(--text-muted); font-size:15px; margin-bottom:28px; }
-  .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:32px; }
-
-  .btn{ font-family:var(--font-mono); font-size:13px; padding:11px 18px; border-radius:var(--radius); border:1px solid var(--border-line); display:inline-flex; align-items:center; gap:8px; transition:border-color .2s ease, color .2s ease, background .2s ease, transform .2s cubic-bezier(.16,1,.3,1); }
-  .btn-primary{ background:var(--accent-cyan); color:#0A0E14; border-color:var(--accent-cyan); font-weight:600; }
-  .btn-primary:hover{ background:#68DFD3; }
-  .btn-ghost{ color:var(--text-primary); }
-  .btn-ghost:hover{ border-color:var(--accent-cyan); color:var(--accent-cyan); }
-
-  .fleet-strip{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); border:1px solid var(--border-line); border-radius:var(--radius); background:var(--bg-panel); overflow:hidden; }
-  .fleet-stat{ padding:15px 18px; border-right:1px solid var(--border-line); }
-  .fleet-stat:last-child{ border-right:none; }
-  .fleet-stat .val{ font-family:var(--font-mono); font-size:19px; font-weight:600; color:var(--accent-cyan); display:inline-block; min-width:1ch; }
-  .fleet-stat .lbl{ font-family:var(--font-mono); font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); margin-top:4px; }
-
-  .device-grid{ display:flex; gap:9px; margin-top:22px; flex-wrap:wrap; }
-  .device-chip{
-    width:58px; height:58px; border:1px solid var(--border-line); border-radius:var(--radius); background:var(--bg-panel);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; position:relative;
-    cursor:pointer; transition:border-color .2s ease, transform .2s cubic-bezier(.16,1,.3,1), background .2s ease;
-  }
-  .device-chip:hover, .device-chip.active{ border-color:var(--accent-cyan); transform:translateY(-2px); background:var(--bg-panel-alt); }
-  .device-chip .status{ position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--accent-cyan); animation:pulse 2.4s ease-in-out infinite; }
-  .device-chip:nth-child(2) .status{ animation-delay:.4s; }
-  .device-chip:nth-child(3) .status{ animation-delay:.8s; background:var(--accent-amber); }
-  .device-chip:nth-child(4) .status{ animation-delay:1.2s; }
-  .device-chip svg{ width:20px; height:20px; stroke:var(--text-muted); transition:stroke .2s ease; }
-  .device-chip:hover svg, .device-chip.active svg{ stroke:var(--accent-cyan); }
-  .device-chip .name{ font-family:var(--font-mono); font-size:8.5px; color:var(--text-dim); letter-spacing:0.04em; }
-  @keyframes pulse{ 0%,100%{ opacity:1; box-shadow:0 0 0 0 rgba(79,209,197,0.5); } 50%{ opacity:.6; box-shadow:0 0 0 4px rgba(79,209,197,0); } }
-
-  #device-info{ margin-top:12px; font-family:var(--font-mono); font-size:12px; color:var(--text-muted); min-height:18px; opacity:0; transform:translateY(-4px); transition:opacity .25s ease, transform .25s ease; }
-  #device-info.visible{ opacity:1; transform:translateY(0); }
-  #device-info .k{ color:var(--accent-cyan); }
-
-  .id-badge{ background:var(--bg-panel); border:1px solid var(--border-line); border-radius:var(--radius); padding:18px; text-align:center; }
-  .id-badge .photo-wrap{ width:130px; height:130px; margin:0 auto 14px; border-radius:50%; overflow:hidden; border:2px solid var(--accent-cyan); box-shadow:0 0 0 4px rgba(79,209,197,0.12), 0 0 24px rgba(79,209,197,0.15); }
-  .id-badge img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .id-badge .badge-label{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:4px; }
-  .id-badge .badge-name{ font-weight:600; font-size:14px; margin-bottom:4px; }
-  .id-badge .badge-role{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted); }
-  .id-badge .badge-status{ margin-top:10px; display:inline-flex; align-items:center; gap:5px; font-family:var(--font-mono); font-size:10px; color:var(--accent-cyan); }
-  .id-badge .badge-status .dot{ width:5px; height:5px; border-radius:50%; background:var(--accent-cyan); animation:blip 2s ease-in-out infinite; }
-
-  @media (prefers-reduced-motion:reduce){
-    .device-chip .status, .eyebrow .dot, .cursor-blink, .id-badge .badge-status .dot{ animation:none; }
-    .marquee-track-big, .boot-pill-ring::before{ animation:none; }
-    html{ scroll-behavior:auto; }
-    .reveal{ transition:none; }
-    #pager{ scroll-behavior:auto; }
-    .page{ transform:none !important; opacity:1 !important; }
-  }
-
-  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:28px; }
-  .section-head h2{ font-size:22px; font-weight:700; letter-spacing:-0.01em; }
-  .section-head .path{ font-family:var(--font-mono); font-size:12px; color:var(--text-dim); }
-
-  .config-block{ background:var(--bg-panel); border:1px solid var(--border-line); border-radius:var(--radius); padding:24px 26px; font-family:var(--font-mono); font-size:13px; color:var(--text-muted); }
-  .config-block .k{ color:var(--accent-cyan); }
-  .config-block .s{ color:var(--text-primary); }
-  .config-block p{ margin-top:14px; font-family:var(--font-display); font-size:14.5px; color:var(--text-primary); }
-
-  .core-comp{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
-
-  .policy-stack{ display:flex; flex-direction:column; gap:9px; }
-  .policy-group{ background:var(--bg-panel); border:1px solid var(--border-line); border-radius:var(--radius); padding:14px 18px; transition:border-color .2s ease; }
-  .policy-group:hover{ border-color:#2E3B4A; }
-  .policy-group summary{ cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:14px; }
-  .policy-group summary::-webkit-details-marker{ display:none; }
-  .policy-group summary .arrow{ font-family:var(--font-mono); color:var(--text-dim); transition:transform .25s cubic-bezier(.16,1,.3,1); font-size:12px; }
-  .policy-group[open] summary .arrow{ transform:rotate(90deg); }
-  .policy-tags{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
-  .tag{ font-family:var(--font-mono); font-size:11px; padding:4px 9px; background:var(--accent-cyan-dim); color:var(--accent-cyan); border-radius:4px; border:1px solid rgba(79,209,197,0.25); transition:transform .15s ease; }
-  .tag:hover{ transform:translateY(-1px); }
-
-  .cert-item{ padding:9px 0; border-bottom:1px solid var(--border-line-soft); }
-  .cert-item:last-child{ border-bottom:none; }
-  .cert-item .title{ font-weight:600; font-size:13px; }
-  .cert-item .meta{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); margin-top:3px; }
-
-  .project-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); gap:14px; }
-  .project-card{
-    position:relative; overflow:hidden; background:var(--bg-panel); border:1px solid var(--border-line); border-radius:var(--radius);
-    padding:20px; transition:border-color .2s ease, transform .2s cubic-bezier(.16,1,.3,1);
-  }
-  .project-card::before{
-    content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s ease;
-    background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%), rgba(79,209,197,0.14), transparent 60%);
-  }
-  .project-card:hover::before{ opacity:1; }
-  .project-card:hover{ border-color:var(--accent-cyan); transform:translateY(-3px); }
-  .project-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .project-status{ display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-cyan); }
-  .project-status .dot{ width:6px; height:6px; border-radius:50%; background:var(--accent-cyan); }
-  .project-card h3{ font-size:15.5px; margin-bottom:7px; font-weight:600; position:relative; }
-  .project-card p{ font-size:13.2px; color:var(--text-muted); margin-bottom:12px; position:relative; }
-  .project-tags{ display:flex; flex-wrap:wrap; gap:6px; position:relative; }
-  .project-tags .tag{ font-size:10px; padding:3px 7px; }
-
-  .project-links{ display:flex; gap:14px; margin-top:14px; position:relative; }
-  .project-links a{ font-family:var(--font-mono); font-size:11px; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; transition:color .15s ease; }
-  .project-links a:hover{ color:var(--accent-cyan); }
-  .project-links svg{ width:13px; height:13px; }
-
-  .tech-details{ margin-top:14px; position:relative; border-top:1px solid var(--border-line-soft); padding-top:12px; }
-  .tech-details summary{ cursor:pointer; list-style:none; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); display:flex; align-items:center; justify-content:space-between; letter-spacing:0.02em; }
-  .tech-details summary::-webkit-details-marker{ display:none; }
-  .tech-details summary:hover{ color:var(--accent-cyan); }
-  .tech-details summary .arrow{ transition:transform .25s cubic-bezier(.16,1,.3,1); }
-  .tech-details[open] summary .arrow{ transform:rotate(90deg); }
-  .tech-row{ margin-top:12px; display:grid; grid-template-columns:74px 1fr; gap:4px 10px; }
-  .tech-row .lk{ font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent-cyan); padding-top:1px; }
-  .tech-row .lv{ font-size:12.5px; color:var(--text-muted); line-height:1.55; }
-
-  .log{ position:relative; padding-left:24px; }
-  .log::before{ content:''; position:absolute; left:5px; top:6px; bottom:6px; width:1px; background:var(--border-line); }
-  .log-entry{ position:relative; padding-bottom:26px; }
-  .log-entry:last-child{ padding-bottom:0; }
-  .log-entry::before{ content:''; position:absolute; left:-24px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--bg-base); border:2px solid var(--accent-cyan); transition:box-shadow .3s ease; }
-  .log-entry.visible::before{ box-shadow:0 0 0 4px rgba(79,209,197,0.15); }
-  .log-time{ font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); letter-spacing:0.04em; }
-  .log-entry h3{ font-size:15px; margin:5px 0 2px; }
-  .log-entry .org{ font-size:12.5px; color:var(--accent-cyan); font-family:var(--font-mono); margin-bottom:7px; }
-  .log-entry p{ font-size:13px; color:var(--text-muted); max-width:600px; }
-  .log-entry ul{ margin-top:5px; padding-left:17px; max-width:600px; }
-  .log-entry li{ font-size:13px; color:var(--text-muted); margin-bottom:3px; }
-
-  .contact-panel{ background:var(--bg-panel); border:1px solid var(--border-line); border-radius:var(--radius); padding:32px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:22px; }
-  .contact-panel h2{ font-size:23px; margin-bottom:8px; }
-  .contact-panel p{ color:var(--text-muted); font-size:14px; max-width:420px; }
-  .contact-links{ display:flex; gap:12px; flex-wrap:wrap; }
-
-  .foot-line{ margin-top:22px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-  .foot-line p{ font-family:var(--font-mono); font-size:11px; color:var(--text-dim); }
-  .foot-line .live-dot{ color:var(--accent-cyan); animation:blip 2s ease-in-out infinite; }
-
-  @media (max-width:640px){
-    .page{ padding:52px 0; }
-    .contact-panel{ flex-direction:column; align-items:flex-start; }
-  }
-
-  /* ---------- Animated background particle network ---------- */
-  #bg-canvas{ position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.6; }
-
-  /* ---------- Cursor glow (follows pointer across the page) ---------- */
-  #cursor-glow{
-    position:fixed; inset:0; z-index:1; pointer-events:none;
-    background:radial-gradient(560px circle at var(--gx,50%) var(--gy,40%), rgba(79,209,197,0.07), transparent 65%);
-    opacity:0; transition:opacity .4s ease;
-  }
-  #cursor-glow.on{ opacity:1; }
-
-  /* ---------- Custom cursor ---------- */
-  .cursor-dot, .cursor-ring{
-    position:fixed; top:0; left:0; z-index:400; pointer-events:none;
-    border-radius:50%; opacity:0; transform:translate(-50%,-50%);
-  }
-  .cursor-dot{
-    width:6px; height:6px; background:var(--accent-cyan); box-shadow:0 0 10px var(--accent-cyan);
-    transition:opacity .25s ease, width .2s cubic-bezier(.16,1,.3,1), height .2s cubic-bezier(.16,1,.3,1);
-  }
-  .cursor-ring{
-    width:32px; height:32px; border:1.5px solid rgba(79,209,197,0.55);
-    transition:opacity .25s ease, width .3s cubic-bezier(.16,1,.3,1), height .3s cubic-bezier(.16,1,.3,1),
-               border-color .25s ease, background .25s ease;
-  }
-  .cursor-ring.hover{ width:56px; height:56px; border-color:var(--accent-cyan); background:rgba(79,209,197,0.08); }
-  .cursor-dot.hover{ width:0; height:0; }
-  .cursor-ring.press{ width:24px; height:24px; }
-  body.cursor-ready, body.cursor-ready a, body.cursor-ready button, body.cursor-ready .device-chip,
-  body.cursor-ready .project-card, body.cursor-ready .tag, body.cursor-ready summary{ cursor:none; }
-
-  /* ---------- 3D tilt id badge ---------- */
-  .id-badge{ transition:transform .4s cubic-bezier(.16,1,.3,1), border-color .25s ease; will-change:transform; }
-  .id-badge:hover{ border-color:#2E3B4A; }
-
-  @media (prefers-reduced-motion:reduce), (hover:none), (pointer:coarse){
-    #cursor-glow, .cursor-dot, .cursor-ring{ display:none !important; }
-    body.cursor-ready, body.cursor-ready a, body.cursor-ready button{ cursor:auto; }
-  }
-  @media (prefers-reduced-motion:reduce){
-    #bg-canvas{ display:none !important; }
-  }
-</style>
+<link rel="preload" href="dusk.webp" as="image">
+<link rel="preload" href="medallion.webp" as="image">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="journal.css">
+<script defer src="journal.js"></script>
 </head>
 <body>
-
-<canvas id="bg-canvas"></canvas>
-<div id="cursor-glow"></div>
-<div class="cursor-dot" id="cursor-dot"></div>
-<div class="cursor-ring" id="cursor-ring"></div>
-
-<div id="boot-overlay">
-  <div class="boot-topbar"><span class="brace">&lt;</span>MIGZ<span class="brace">/&gt;</span></div>
-  <div class="boot-marquee-mid">
-    <div class="marquee-track-big" id="marquee-track-big">
-      <span>IT SPECIALIST</span><span class="sep">•</span><span>FULL STACK DEVELOPER</span><span class="sep">•</span><span>INTEGRATION ENGINEER</span><span class="sep">•</span>
-      <span>IT SPECIALIST</span><span class="sep">•</span><span>FULL STACK DEVELOPER</span><span class="sep">•</span><span>INTEGRATION ENGINEER</span><span class="sep">•</span>
-    </div>
+  <a class="skip" href="#hero">Skip to journal</a>
+  <div id="scene" aria-hidden="true">
+    <div class="painting"></div>
+    <div class="rays"></div>
+    <div class="shade"></div>
+    <canvas id="bg-canvas"></canvas>
   </div>
-  <div class="boot-pill-ring">
-    <div class="boot-pill-inner">
-      <span class="boot-pill-text" id="boot-pill-text">LOADING<span class="cursor-blink"></span></span>
-    </div>
-  </div>
-</div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
+    <defs>
+      <linearGradient id="gilt" x1=".2" y1="0" x2=".84" y2="1">
+        <stop stop-color="#a67939"/><stop offset=".32" stop-color="#f9e4a1"/>
+        <stop offset=".56" stop-color="#c8a45d"/><stop offset=".8" stop-color="#f6d997"/><stop offset="1" stop-color="#ac762d"/>
+      </linearGradient>
+      <symbol id="compass" viewBox="0 0 64 64" stroke="url(#gilt)" stroke-width="1.2">
+        <circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="22" stroke-dasharray="25 9.558" transform="rotate(12 32 32)"/>
+        <path d="M32 1 38 26 61 32 38 38 32 63 26 38 3 32 26 26Z M12 12 32 23 52 12 41 32 52 52 32 41 12 52 23 32Z"/>
+        <path fill="url(#gilt)" stroke="none" d="M32 1V32L26 26Z M61 32H32L38 26Z M32 63V32L38 38Z M3 32H32L26 38Z M12 12 28 25 25 28Z M52 12 36 25 39 28Z M52 52 36 39 39 36Z M12 52 28 39 25 36Z"/>
+        <path fill="#211a14" d="M32 25 39 32 32 39 25 32Z"/>
+        <path fill="currentColor" d="M32 29 34 32 32 35 30 32Z"/>
+      </symbol>
+      <symbol id="flourish" viewBox="0 0 142 26" stroke-width="1">
+        <path d="M0 13H37L57 9 71 20 85 9 105 13H142 M22 13 54 17 71 5 88 17 120 13"/>
+        <path d="M71 1 74 10 84 13 74 16 71 25 68 16 58 13 68 10ZM40 13l4 -2 4 2 -4 2ZM94 13l4 -2 4 2 -4 2Z" fill="currentColor"/>
+      </symbol>
 
-<nav>
-  <div id="scroll-progress"></div>
-  <div class="wrap">
-    <button class="nav-brand" data-goto="hero"><span class="brace">&lt;</span>MIGZ<span class="brace">/&gt;</span></button>
-    <ul class="nav-links">
-      <li><a href="#about" data-goto="about"><span class="num">01</span><span class="label">About</span></a></li>
-      <li><a href="#education" data-goto="education"><span class="num">02</span><span class="label">Education</span></a></li>
-      <li><a href="#skills" data-goto="skills"><span class="num">03</span><span class="label">Stack</span></a></li>
-      <li><a href="#experience" data-goto="experience"><span class="num">04</span><span class="label">Experience</span></a></li>
-      <li><a href="#projects" data-goto="projects"><span class="num">05</span><span class="label">Projects</span></a></li>
-      <li><a href="#certifications" data-goto="certifications"><span class="num">06</span><span class="label">Certs</span></a></li>
-      <li><a href="#contact" data-goto="contact"><span class="num">07</span><span class="label">Contact</span></a></li>
-    </ul>
-    <div class="nav-social">
+      <symbol id="mail" viewBox="0 0 24 24">
+        <path d="M1.5 5H22.5V19H1.5Z M2 5.5 12 13 22 5.5M2 18.5 9.4 11M22 18.5 14.6 11"/>
+      </symbol>
+      <symbol id="sword" viewBox="0 0 28 28">
+        <path d="M8 16 21.5 3.5 26 2 24.5 6.5 12 20ZM10 18 23 5M4 14 6 14 14 22 14 24M8 18 2 24 4 26 10 20M2 23 5 26"/>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6Q7 3 1.5 4V19Q7 18 12 21Q17 18 22.5 19V4Q17 3 12 6V21M4.5 8Q7 7.5 9 9M15 9Q17 7.5 19.5 8M4.5 12Q7 11.5 9 13M15 13Q17 11.5 19.5 12"/>
+      </symbol>
+      <symbol id="laurel" viewBox="0 0 48 48" stroke-width="1.25">
+        <g id="branch">
+          <path d="M16 7C3 17 8 35 21 39L29 43"/>
+          <path fill="currentColor" stroke="none" d="M12 12Q13 6 20 4Q18 11 12 12 M9 18Q5 14 9 8Q12 13 9 18 M9 22Q9 14 16 13Q15 20 9 22 M9 26Q3 24 3 16Q9 20 9 26 M11 31Q8 24 15 20Q16 27 11 31 M13 34Q5 34 3 27Q10 28 13 34 M18 37Q11 35 17 27Q20 32 18 37 M24 40Q15 44 10 38Q15 36 24 40"/>
+        </g>
+        <use href="#branch" transform="translate(48 0) scale(-1 1)"/>
+        <path d="M24 10 26.4 18.5 32 21 26.4 23.5 24 32 21.6 23.5 16 21 21.6 18.5Z"/>
+        <path d="M24 11V31L21.6 23 17 21 21.6 19Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="medal" viewBox="0 0 48 48" stroke-width="1.6">
+        <path d="M18 28 10 43 17 40 20 45 24 32 28 45 31 40 38 43 30 28"/>
+        <path d="M24 3 28 6 33 6 35 11 39 14 38 19 39 23 35 26 33 30 28 30 24 33 20 30 15 30 13 26 9 23 10 18 9 14 13 11 15 6 20 6Z"/>
+        <circle cx="24" cy="18" r="10"/>
+        <path fill="currentColor" stroke="none" d="M24 10 26 16 31 18 26 20 24 26 22 20 17 18 22 16Z"/>
+      </symbol>
+      <symbol id="stack" viewBox="0 0 48 48" stroke-width="1.7">
+        <path d="M24 5 44 16 24 27 4 16ZM12 20 4 24 24 35 44 24 36 20M12 28 4 32 24 43 44 32 36 28M24 27V35M24 35V43"/>
+        <path d="M24 11 33 16 24 21 15 16Z" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M4.5 10A7.5 7.5 0 0 1 19.5 10Q19.5 14 12 22Q4.5 14 4.5 10Z"/><circle cx="12" cy="10" r="2.5"/>
+      </symbol>
+      <symbol id="down" viewBox="0 0 36 20" stroke-width="1.1">
+        <path d="M1 4 18 15 35 4M9 3 18 9 27 3"/><path d="M18 12 21 15 18 18 15 15Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="M12 1 21 5V11Q21 18 12 23Q3 18 3 11V5ZM8 11 11 14 16 8"/>
+      </symbol>
+      <symbol id="quill" viewBox="0 0 24 24">
+        <path d="M2 22 17 7 M6 18Q5 9 12 5Q16 2 23 1L20 10 14 12 18 13Q14 18 6 18Z"/>
+      </symbol>
+      <symbol id="clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/><path d="M12 5V12L17 15M2 12H4M20 12H22M12 20V22"/>
+      </symbol>
+      <symbol id="map" viewBox="0 0 24 24">
+        <path d="M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22"/>
+      </symbol>
+      <symbol id="network" viewBox="0 0 24 24">
+        <path d="M12 1 16 5 12 9 8 5ZM5 14 9 18 5 22 1 18ZM19 14 23 18 19 22 15 18ZM5 14V10H19V14M12 9V10"/>
+      </symbol>
+      <symbol id="github" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></symbol>
+      <symbol id="linkedin" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.4 8.75h3.48V21H3.4V8.75Zm6.2 0h3.34v1.68h.05c.47-.88 1.6-1.8 3.29-1.8 3.52 0 4.17 2.32 4.17 5.33V21h-3.48v-5.44c0-1.3-.02-2.96-1.8-2.96-1.8 0-2.08 1.41-2.08 2.87V21H9.6V8.75Z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="hud">
+    <a class="brand" href="#hero" aria-label="Expedition Migz, back to prologue">
+      <svg class="icon" aria-hidden="true"><use href="#compass"/></svg><span>Expedition <em>//</em> <b>Migz</b></span>
+    </a>
+    <div class="tools">
       <a href="https://github.com/404MigzNotFound" target="_blank" rel="noopener" aria-label="GitHub">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
       </a>
       <a href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.4 8.75h3.48V21H3.4V8.75Zm6.2 0h3.34v1.68h.05c.47-.88 1.6-1.8 3.29-1.8 3.52 0 4.17 2.32 4.17 5.33V21h-3.48v-5.44c0-1.3-.02-2.96-1.8-2.96-1.8 0-2.08 1.41-2.08 2.87V21H9.6V8.75Z"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg>
       </a>
+      <button type="button" id="audio" aria-label="Sound effects" aria-pressed="false" title="Toggle sound effects">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2 9H6L12 4V20L6 15H2Z"/>
+        <path class="off" d="M16 9 22 15M16 15 22 9"/>
+        <path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>
+      </svg><span>Sound <b>off</b></span>
+      </button>
+      <button type="button" id="chapters" aria-label="Chapter menu" aria-controls="spine" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></button>
     </div>
-  </div>
-</nav>
+    <div class="rule" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#flourish"/></svg></div>
+    <div class="progress" aria-hidden="true"></div>
+  </header>
+  <div class="backdrop" hidden></div>
+  <nav id="spine" aria-label="Expedition chapters">
+    <div class="spine-title"><svg class="icon" aria-hidden="true"><use href="#book"/></svg> Chapters</div>
+    <ol>
+      <li><a href="#hero" aria-current="location"><i aria-hidden="true"></i><span>I.</span> Prologue</a></li>
+      <li><a href="#about"><i aria-hidden="true"></i><span>II.</span> Dossier</a></li>
+      <li><a href="#education"><i aria-hidden="true"></i><span>III.</span> Academy</a></li>
+      <li><a href="#skills"><i aria-hidden="true"></i><span>IV.</span> Pictos &amp; Luminas</a></li>
+      <li><a href="#experience"><i aria-hidden="true"></i><span>V.</span> Chronicles</a></li>
+      <li><a href="#projects"><i aria-hidden="true"></i><span>VI.</span> Expeditions</a></li>
+      <li><a href="#certifications"><i aria-hidden="true"></i><span>VII.</span> Seals</a></li>
+      <li><a href="#contact"><i aria-hidden="true"></i><span>VIII.</span> Dispatch</a></li>
+    </ol>
+  </nav>
 
-<div class="page-nav" id="page-nav">
-  <button data-goto="hero" class="active"><span class="tip">Home</span></button>
-  <button data-goto="about"><span class="tip">About</span></button>
-  <button data-goto="education"><span class="tip">Education</span></button>
-  <button data-goto="skills"><span class="tip">Stack</span></button>
-  <button data-goto="experience"><span class="tip">Experience</span></button>
-  <button data-goto="projects"><span class="tip">Projects</span></button>
-  <button data-goto="certifications"><span class="tip">Certifications</span></button>
-  <button data-goto="contact"><span class="tip">Contact</span></button>
-</div>
+  <main>
+    <section id="hero" class="page" aria-labelledby="name" tabindex="-1">
+      <div class="opening">
+        <div class="identity">
+          <p class="kicker chapter-one"><span class="star"></span> Expedition Journal</p>
+          <h1 id="name">Miguel Karlo <em>Albaniel</em></h1>
+          <div class="rank"><span>LVL 23</span><i></i>Integration Engineer</div>
+        </div>
+        <div class="portrait">
+          <svg class="dial" viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle r="221" stroke-dasharray="1 5.943" stroke-width="5"/>
+            <circle r="227" stroke-width=".8"/><circle r="232" stroke-dasharray="101 20.475" stroke-width=".65"/>
+            <path id="needle" d="M0 -243L5 -228 0 -214 -5 -228Z M0 -214V-171" fill="#33251c"/>
+            <use href="#needle" transform="rotate(45)"/><use href="#needle" transform="rotate(90)"/>
+            <use href="#needle" transform="rotate(135)"/><use href="#needle" transform="rotate(180)"/>
+            <use href="#needle" transform="rotate(225)"/><use href="#needle" transform="rotate(270)"/>
+            <use href="#needle" transform="rotate(315)"/>
+          </svg>
+          <div class="cameo"><img src="profile.png" alt="Portrait of Miguel Karlo Albaniel" fetchpriority="high" width="440" height="440"></div>
+          <img class="frame" src="medallion.webp" alt="" width="960" height="960">
+        </div>
+        <div class="attributes">
+          <div class="rule" aria-hidden="true"><span class="star"></span></div>
+          <ul class="stats">
+            <li><svg class="icon" aria-hidden="true"><use href="#laurel"/></svg><div><strong>Magna</strong> Cum Laude</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#medal"/></svg><div><strong>14+</strong> Certifications</div></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#stack"/></svg><div><strong>4</strong> Core Stacks</div></li>
+          </ul>
+          <div class="actions">
+            <a class="action primary" href="#projects"><svg class="icon" aria-hidden="true"><use href="#sword"/></svg><span>Embark <small>/</small> View Quests</span></a>
+            <a class="action" href="#contact"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><span>Send Dispatch</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="bottom">
+        <a href="#about" class="explore">Scroll to explore<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+        <span><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Quezon City, PH</span>
+      </div>
+    </section>
 
-<div class="page-counter">
-  <span class="current" id="page-current">01</span>
-  <span class="track" id="page-track"></span>
-  <span id="page-total">08</span>
-</div>
-
-<div id="pager">
-
-<header class="page hero" id="hero">
-  <div class="wrap">
-  <div class="hero-grid">
-  <div class="hero-content">
-    <div class="eyebrow reveal"><span class="dot"></span>CURRENTLY: INTEGRATION ENGINEER @ POWER MAC CENTER</div>
-    <h1 class="hero-title reveal">Miguel Karlo Albaniel<br><span class="accent">Full-stack code,</span> systems that connect.</h1>
-    <div class="hero-role reveal">IT Specialist | Full Stack Developer | Integration Engineer</div>
-    <p class="hero-desc reveal">I build full-stack systems end to end — backend logic in PHP, cross-platform apps in Flutter, and whatever the database layer needs to hold it together. Lately that's meant attendance systems, internal tooling, and this site itself, which I built from a blank canvas instead of a template.</p>
-    <div class="hero-cta reveal">
-      <a class="btn btn-primary" href="#projects" data-goto="projects">View projects</a>
-      <a class="btn btn-ghost" href="#contact" data-goto="contact">Get in touch</a>
-    </div>
-
-    <div class="fleet-strip reveal">
-      <div class="fleet-stat"><div class="val" data-target="22" data-suffix="">0</div><div class="lbl">Certifications Earned</div></div>
-      <div class="fleet-stat"><div class="val" data-target="6" data-suffix="">0</div><div class="lbl">Core Technologies</div></div>
-      <div class="fleet-stat"><div class="val" data-target="3" data-suffix="">0</div><div class="lbl">Professional Roles</div></div>
-      <div class="fleet-stat"><div class="val">Magna Cum Laude</div><div class="lbl">BSIT, Class of 2025</div></div>
-    </div>
-
-    <div class="device-grid reveal">
-      <div class="device-chip" data-name="PHP" data-info="Backend logic for full-stack web apps"><div class="status"></div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/></svg><div class="name">PHP</div></div>
-      <div class="device-chip" data-name="JavaScript" data-info="Interactive front-end &amp; app logic"><div class="status"></div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M8 4c-2 0-3 1-3 3v3c0 1-1 2-2 2 1 0 2 1 2 2v3c0 2 1 3 3 3"/><path d="M16 4c2 0 3 1 3 3v3c0 1 1 2 2 2-1 0-2 1-2 2v3c0 2-1 3-3 3"/></svg><div class="name">JS</div></div>
-      <div class="device-chip" data-name="Flutter" data-info="Cross-platform mobile development"><div class="status"></div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="10" y1="19" x2="14" y2="19"/></svg><div class="name">Flutter</div></div>
-      <div class="device-chip" data-name="MySQL" data-info="Relational database design &amp; management"><div class="status"></div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><div class="name">MySQL</div></div>
-    </div>
-    <div id="device-info"></div>
-  </div>
-
-  <div class="hero-photo reveal">
-    <div class="id-badge">
-      <div class="badge-label">Profile</div>
-      <div class="photo-wrap"><img src="profile.png" alt="Portrait of Miguel Karlo Albaniel"></div>
-      <div class="badge-name">Miguel Karlo Albaniel</div>
-      <div class="badge-role">Integration Engineer</div>
-      <div class="badge-status"><span class="dot"></span>Active</div>
-    </div>
-  </div>
-
-  </div>
-  </div>
-</header>
-
-<section class="page" id="about">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>About</h2><span class="path">~/profile.conf</span></div>
-    <div class="config-block reveal">
-      <div><span class="k">role</span> = <span class="s">"IT Specialist | Full Stack Developer | Integration Engineer"</span></div>
-      <div><span class="k">location</span> = <span class="s">"Quezon City, Philippines"</span></div>
-      <div><span class="k">languages</span> = <span class="s">["Filipino (Fluent)", "English (Professional Working Proficiency)"]</span></div>
-      <p>Bachelor of Science in Information Technology graduate (Magna Cum Laude) with experience in full-stack development, technical support, and government IT operations. Skilled in PHP, JavaScript, Flutter, database management, and system troubleshooting. Known for strong analytical thinking, reliability, and the ability to deliver practical technical solutions in fast-paced environments.</p>
-      <div class="core-comp">
-        <span class="tag">Analytical Thinking</span>
+    <section class="page" id="about" aria-labelledby="about-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter II <i></i> About</p>
+          <h2 id="about-title">Dossier</h2>
+        </header>
+        <div class="dossier">
+          <article>
+            <h3>Full-stack code, systems that connect.</h3>
+            <p>I build full-stack systems end to end — backend logic in PHP, cross-platform apps in Flutter, and whatever the database layer needs to hold it together. Lately that's meant attendance systems, internal tooling, and this site itself, which I built from a blank canvas instead of a template.</p>
+            <p>Bachelor of Science in Information Technology graduate (Magna Cum Laude) with experience in full-stack development, technical support, and government IT operations. Skilled in PHP, JavaScript, Flutter, database management, and system troubleshooting. Known for strong analytical thinking, reliability, and the ability to deliver practical technical solutions in fast-paced environments.</p>
+          </article>
+          <dl>
+            <dt>Roles</dt><dd>IT Specialist | Full Stack Developer | Integration Engineer</dd>
+            <dt>Currently</dt><dd>Integration Engineer @ Power Mac Center</dd>
+            <dt>Location</dt><dd>Quezon City, Philippines</dd>
+            <dt>Languages</dt><dd>Filipino (Fluent)<br>English (Professional Working Proficiency)</dd>
+          </dl>
+        </div>
+        <div class="talents">
+          <span class="tag">Analytical Thinking</span>
         <span class="tag">Technical Problem Solving</span>
         <span class="tag">Communication</span>
         <span class="tag">Time Management</span>
         <span class="tag">Project Coordination</span>
+        </div>
+        <div class="record">
+          <span>22 Certifications Earned</span><span>6 Core Technologies</span>
+          <span>3 Professional Roles</span><span>BSIT, Class of 2025</span>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="page" id="education">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Education</h2><span class="path">~/education.log</span></div>
-    <div class="log">
-      <div class="log-entry reveal" style="transition-delay:0ms">
-        <div class="log-time">2021 — 2025</div>
-        <h3>Bachelor of Science in Information Technology</h3>
-        <div class="org">Quezon City University · College of Computer Studies</div>
-        <p>Graduated Magna Cum Laude.</p>
+    <section class="page" id="education" aria-labelledby="education-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter III <i></i> Education</p>
+          <h2 id="education-title">Academy</h2>
+        </header>
+        <div class="log">
+          <div class="log-entry">
+            <div class="log-time">2021 — 2025</div>
+            <h3>Bachelor of Science in Information Technology</h3>
+            <div class="org">Quezon City University · College of Computer Studies</div>
+            <p>Graduated Magna Cum Laude.</p>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">2019 — 2021</div>
+            <h3>Senior High School, ICT Strand</h3>
+            <div class="org">Krus na Ligas Senior High School</div>
+            <p>Valedictorian, graduated With Honors.</p>
+          </div>
+        </div>
       </div>
-      <div class="log-entry reveal" style="transition-delay:100ms">
-        <div class="log-time">2019 — 2021</div>
-        <h3>Senior High School, ICT Strand</h3>
-        <div class="org">Krus na Ligas Senior High School</div>
-        <p>Valedictorian, graduated With Honors.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="page" id="skills">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Stack</h2><span class="path">~/skills/</span></div>
-    <div class="policy-stack">
-      <details class="policy-group reveal" style="transition-delay:0ms" open>
-        <summary>Programming &amp; Web Development <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">JavaScript</span><span class="tag">PHP</span><span class="tag">Java</span>
-          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Flutter</span>
+    <section class="page" id="skills" aria-labelledby="skills-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter IV <i></i> Stack</p>
+          <h2 id="skills-title">Pictos &amp; Luminas</h2>
+        </header>
+        <div class="matrix">
+          <div class="runes" role="group" aria-label="Equip a skill"></div>
+          <aside id="equipped" aria-label="Equipped skill" aria-live="polite" aria-atomic="true"></aside>
         </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:50ms">
-        <summary>Database Management <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">MySQL</span><span class="tag">SQL Server</span><span class="tag">Oracle</span><span class="tag">Supabase</span>
-        </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:100ms">
-        <summary>Tools &amp; Platforms <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">GitHub (Version Control)</span><span class="tag">Microsoft Office Suite (Advanced)</span><span class="tag">Adobe Acrobat</span>
-        </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:150ms">
-        <summary>API &amp; Systems <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">API Integration</span><span class="tag">System Troubleshooting (Hardware &amp; Software)</span>
-        </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:200ms">
-        <summary>Design &amp; Media Tools <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">Photoshop</span><span class="tag">Canva</span><span class="tag">CapCut</span><span class="tag">Figma</span>
-        </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:250ms">
-        <summary>AI &amp; Automation <span class="arrow">›</span></summary>
-        <div class="policy-tags">
-          <span class="tag">AI Tools &amp; Prompt Engineering</span>
-        </div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="experience">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Experience</h2><span class="path">~/employment.log</span></div>
-    <div class="log">
-      <div class="log-entry reveal" style="transition-delay:0ms">
-        <div class="log-time">April 2026 — Present</div>
-        <h3>Integration Engineer</h3>
-        <div class="org">Power Mac Center · Pasig City, Philippines</div>
-      </div>
-      <div class="log-entry reveal" style="transition-delay:100ms">
-        <div class="log-time">July — December 2025</div>
-        <h3>Information Technology Specialist IV</h3>
-        <div class="org">DENR – Environmental Management Bureau, NCR · Quezon City, Philippines</div>
-        <ul>
-          <li>Produced graphic and communication materials using Adobe Photoshop and Canva</li>
-          <li>Provided technical support for hardware, software, and Microsoft Office systems</li>
-          <li>Assisted in maintaining office IT operations</li>
-        </ul>
-      </div>
-      <div class="log-entry reveal" style="transition-delay:200ms">
-        <div class="log-time">August 2024 — April 2025</div>
-        <h3>Full Stack Programming Intern</h3>
-        <div class="org">RGS Recovery Management and Collection Services, Inc. · Quezon City, Philippines</div>
-        <ul>
-          <li>Developed a responsive attendance monitoring system using PHP, Flutter, and JavaScript</li>
-          <li>Implemented GitHub-based version control and collaborative workflows</li>
-          <li>Assisted in backend development and database integration</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="projects">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Projects</h2><span class="path">~/projects/</span></div>
-    <div class="project-grid">
-
-      <article class="project-card reveal" style="transition-delay:0ms">
-        <div class="project-head"><div class="project-status"><span class="dot"></span>Deployed</div></div>
-        <h3>Attendance Monitoring System</h3>
-        <p>A responsive attendance system built for internal use, replacing a manual process with a proper web app and a real database behind it.</p>
-        <div class="project-tags"><span class="tag">PHP</span><span class="tag">Flutter</span><span class="tag">JavaScript</span><span class="tag">MySQL</span></div>
-        <details class="tech-details">
-          <summary>Technical breakdown <span class="arrow">›</span></summary>
-          <div class="tech-row">
-            <div class="lk">Problem</div><div class="lv">Attendance was tracked manually, with no shared source of truth across staff.</div>
-            <div class="lk">Approach</div><div class="lv">PHP backend handling auth and record logic, MySQL for storage, a Flutter front end for a responsive cross-device UI.</div>
-            <div class="lk">Workflow</div><div class="lv">Built collaboratively on GitHub — branching, PR review, and merge conflicts were part of the day-to-day, not just version history.</div>
-            <div class="lk">Role</div><div class="lv">Owned backend logic and database integration; contributed to front-end wiring.</div>
+        <details class="inventory">
+          <summary>Full skill inventory</summary>
+          <div class="groups">
+            <div>
+              <h3>Programming &amp; Web Development</h3>
+              <p>JavaScript · PHP · Java · HTML · CSS · Flutter</p>
+            </div>
+            <div>
+              <h3>Database Management</h3>
+              <p>MySQL · SQL Server · Oracle · Supabase</p>
+            </div>
+            <div>
+              <h3>Tools &amp; Platforms</h3>
+              <p>GitHub (Version Control) · Microsoft Office Suite (Advanced) · Adobe Acrobat</p>
+            </div>
+            <div>
+              <h3>API &amp; Systems</h3>
+              <p>API Integration · System Troubleshooting (Hardware &amp; Software)</p>
+            </div>
+            <div>
+              <h3>Design &amp; Media Tools</h3>
+              <p>Photoshop · Canva · CapCut · Figma</p>
+            </div>
+            <div>
+              <h3>AI &amp; Automation</h3>
+              <p>AI Tools &amp; Prompt Engineering</p>
+            </div>
           </div>
         </details>
-      </article>
+      </div>
+    </section>
 
-      <article class="project-card reveal" style="transition-delay:100ms">
-        <div class="project-head"><div class="project-status"><span class="dot"></span>Live</div></div>
-        <h3>This Portfolio Site</h3>
-        <p>Built from scratch — no template, no framework — as a way to actually demonstrate front-end skill rather than describe it.</p>
-        <div class="project-tags"><span class="tag">HTML/CSS</span><span class="tag">Vanilla JS</span><span class="tag">Canvas API</span></div>
-        <div class="project-links">
-          <a href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
-            Source
-          </a>
-        </div>
-        <details class="tech-details">
-          <summary>Technical breakdown <span class="arrow">›</span></summary>
-          <div class="tech-row">
-            <div class="lk">Rendering</div><div class="lv">Ambient particle network drawn on a single canvas, animated via requestAnimationFrame, with proximity-based line links and cursor attraction.</div>
-            <div class="lk">Navigation</div><div class="lv">CSS scroll-snap paging with an IntersectionObserver-driven scrollspy syncing the nav, side dots, and page counter in real time.</div>
-            <div class="lk">Motion</div><div class="lv">Staggered reveal animations triggered per-section on scroll, respecting prefers-reduced-motion throughout.</div>
-            <div class="lk">Stack</div><div class="lv">Zero build step, zero dependencies — one HTML file, hosted free on GitHub Pages.</div>
+    <section class="page" id="experience" aria-labelledby="experience-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter V <i></i> Experience · Expedition Logs</p>
+          <h2 id="experience-title">Chronicles</h2>
+        </header>
+        <div class="log">
+          <div class="log-entry">
+            <div class="log-time">April 2026 — Present</div>
+            <h3>Integration Engineer</h3>
+            <div class="org">Power Mac Center · Pasig City, Philippines</div>
           </div>
-        </details>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<section class="page" id="certifications">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Certifications</h2><span class="path">~/certifications/</span></div>
-    <div class="policy-stack">
-      <details class="policy-group reveal" style="transition-delay:0ms" open>
-        <summary>Courses &amp; Training <span class="arrow">›</span></summary>
-        <div class="policy-tags" style="display:block; margin-top:10px;">
-          <div class="cert-item"><div class="title">Python Development Essentials</div><div class="meta">MTF: Institute of Management, Technology and Finance · Udemy — February 2026</div></div>
-          <div class="cert-item"><div class="title">Digital Marketing AI: ChatGPT &amp; AI Driven Digital Marketing</div><div class="meta">ExpertEase Education · Udemy — February 2026</div></div>
-          <div class="cert-item"><div class="title">HTML &amp; CSS: The Complete Web Development Guide</div><div class="meta">Udemy — January 2026</div></div>
-          <div class="cert-item"><div class="title">Accenture Skills to Succeed Academy</div><div class="meta">Certificate of Achievement (17 Learning Modules) · Accenture — February 2022</div></div>
+          <div class="log-entry">
+            <div class="log-time">July — December 2025</div>
+            <h3>Information Technology Specialist IV</h3>
+            <div class="org">DENR – Environmental Management Bureau, NCR · Quezon City, Philippines</div>
+            <ul>
+              <li>Produced graphic and communication materials using Adobe Photoshop and Canva</li>
+              <li>Provided technical support for hardware, software, and Microsoft Office systems</li>
+              <li>Assisted in maintaining office IT operations</li>
+            </ul>
+          </div>
+          <div class="log-entry">
+            <div class="log-time">August 2024 — April 2025</div>
+            <h3>Full Stack Programming Intern</h3>
+            <div class="org">RGS Recovery Management and Collection Services, Inc. · Quezon City, Philippines</div>
+            <ul>
+              <li>Developed a responsive attendance monitoring system using PHP, Flutter, and JavaScript</li>
+              <li>Implemented GitHub-based version control and collaborative workflows</li>
+              <li>Assisted in backend development and database integration</li>
+            </ul>
+          </div>
         </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:70ms">
-        <summary>Seminars, Conferences &amp; Bootcamps <span class="arrow">›</span></summary>
-        <div class="policy-tags" style="display:block; margin-top:10px;">
-          <div class="cert-item"><div class="title">QCU Student Research Conference: Synergy 2025 – Poster Presentation: E-COMPOSTHINK</div><div class="meta">Quezon City University — April 2025</div></div>
-          <div class="cert-item"><div class="title">IGNITE Summit Seminar – Navigating the Digital Frontier: Trends, Innovation, and Cybersecurity in the Modern IT Landscape</div><div class="meta">Quezon City University Auditorium — December 2023</div></div>
-          <div class="cert-item"><div class="title">DICT Startup Mentor Bootcamp – Securing the Future of the Startup Ecosystem through Mentorship</div><div class="meta">Department of Information and Communications Technology (DICT) — June 2023</div></div>
-          <div class="cert-item"><div class="title">Leadership Seminar – Workshop on Leadership for Peace and Development</div><div class="meta">HIVE Hotel and Convention Place, Quezon City — January 2023</div></div>
-          <div class="cert-item"><div class="title">DICT Webinar – Cybersecurity Essentials: Security Practices in the New Normal</div><div class="meta">Department of Information and Communications Technology (DICT) — March 2022</div></div>
-          <div class="cert-item"><div class="title">DICT Webinar – Cybersecurity 101</div><div class="meta">Department of Information and Communications Technology (DICT) — March 2022</div></div>
-        </div>
-      </details>
-      <details class="policy-group reveal" style="transition-delay:140ms">
-        <summary>Device Management (Jamf &amp; Hexnode) <span class="arrow">›</span></summary>
-        <div class="policy-tags" style="display:block; margin-top:10px;">
-          <div class="cert-item"><div class="title">Jamf Certified Associate</div><div class="meta">Jamf Pro · Jamf Protect · Jamf School — JAMF — May 2026</div></div>
-          <div class="cert-item"><div class="title">Hexnode Certified Professional</div><div class="meta">Windows · Android · iOS · macOS — Hexnode — May 2026</div></div>
-          <div class="cert-item"><div class="title">Hexnode Certified Expert</div><div class="meta">tvOS — Hexnode — June 2026</div></div>
-          <div class="cert-item"><div class="title">Hexnode Certified Specialist</div><div class="meta">Windows · Android · iOS · macOS — Hexnode — July 2026</div></div>
-        </div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="page" id="contact">
-  <div class="wrap" id="contact-page">
-    <div class="contact-panel reveal">
-      <div>
-        <h2>Let's build something.</h2>
-        <p>Open to conversations around full-stack development, integration engineering, and IT roles. Reach out directly or find me on the links below.</p>
       </div>
-      <div class="contact-links">
-        <a class="btn btn-primary" href="mailto:albanielmiguel@gmail.com">Email me</a>
-        <a class="btn btn-ghost" href="https://github.com/404MigzNotFound" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn btn-ghost" href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener">LinkedIn</a>
+    </section>
+
+    <section class="page" id="projects" aria-labelledby="projects-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter VI <i></i> Projects · Quest Dossiers</p>
+          <h2 id="projects-title">Expeditions</h2>
+        </header>
+        <div class="quests">
+          <article id="quest-1">
+            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></div>
+            <div>
+              <div class="quest-id"><span>Quest 01 · Deployed</span></div>
+              <h3>Attendance Monitoring System</h3>
+              <p>A responsive attendance system built for internal use, replacing a manual process with a proper web app and a real database behind it.</p>
+              <div class="tags"><span>PHP</span><span>Flutter</span><span>JavaScript</span><span>MySQL</span></div>
+              <details>
+                <summary>Tactical Breakdown</summary>
+                <dl>
+                  <dt>Problem</dt><dd>Attendance was tracked manually, with no shared source of truth across staff.</dd>
+                  <dt>Approach</dt><dd>PHP backend handling auth and record logic, MySQL for storage, a Flutter front end for a responsive cross-device UI.</dd>
+                  <dt>Workflow</dt><dd>Built collaboratively on GitHub — branching, PR review, and merge conflicts were part of the day-to-day, not just version history.</dd>
+                  <dt>Role</dt><dd>Owned backend logic and database integration; contributed to front-end wiring.</dd>
+                </dl>
+              </details>
+            </div>
+          </article>
+          <article id="quest-2">
+            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
+            <div>
+              <div class="quest-id"><span>Quest 02 · Live</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz">Source ↗</a></div>
+              <h3>This Portfolio Site</h3>
+              <p>Built from scratch — no template, no framework — as a way to actually demonstrate front-end skill rather than describe it.</p>
+              <div class="tags"><span>HTML/CSS</span><span>Vanilla JS</span><span>Canvas API</span></div>
+              <details>
+                <summary>Tactical Breakdown</summary>
+                <dl>
+                  <dt>Problem</dt><dd>How can a portfolio show how I build interfaces while keeping my work easy to find?</dd>
+                  <dt>Approach</dt><dd>Give each section a chapter link, pair skills with real work, and let visitors open the details of each project.</dd>
+                  <dt>Workflow</dt><dd>Draw the embers on one canvas, synthesize optional sound in the browser, and publish static files on GitHub Pages.</dd>
+                  <dt>Role</dt><dd>Designed and developed the portfolio from scratch.</dd>
+                </dl>
+                <h4>First edition · Technical notes</h4>
+                <dl><dt>Rendering</dt><dd>Ambient particle network drawn on a single canvas, animated via requestAnimationFrame, with proximity-based line links and cursor attraction.</dd><dt>Navigation</dt><dd>CSS scroll-snap paging with an IntersectionObserver-driven scrollspy syncing the nav, side dots, and page counter in real time.</dd><dt>Motion</dt><dd>Staggered reveal animations triggered per-section on scroll, respecting prefers-reduced-motion throughout.</dd><dt>Stack</dt><dd>Zero build step, zero dependencies — one HTML file, hosted free on GitHub Pages.</dd></dl>
+              </details>
+            </div>
+          </article>
+          <article id="quest-3">
+            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#map"/></svg></div>
+            <div>
+              <div class="quest-id"><span>Quest 03 · Learning platform</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/skillgrid">Source ↗</a><a target="_blank" rel="noopener" href="https://404migznotfound.github.io/skillgrid/">Visit ↗</a></div>
+              <h3>Skillgrid</h3>
+              <p>An interactive learning map with eight tracks, from networking and cybersecurity to music and game development.</p>
+              <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Interactive labs</span></div>
+              <details>
+                <summary>Tactical Breakdown</summary>
+                <dl>
+                  <dt>Problem</dt><dd>A list of lessons makes it hard to see how a concept works in practice.</dd>
+                  <dt>Approach</dt><dd>Place lessons and interactive labs along distinct paths on isometric islands.</dd>
+                  <dt>Workflow</dt><dd>Choose a track, explore a lesson, try its sandbox and sync progress before moving on.</dd>
+                  <dt>Role</dt><dd>Built the learning maps, lab interactions and progress system.</dd>
+                </dl>
+              </details>
+            </div>
+          </article>
+          <article id="quest-4">
+            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#network"/></svg></div>
+            <div>
+              <div class="quest-id"><span>Quest 04 · Network simulator</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/packetforge">Source ↗</a><a target="_blank" rel="noopener" href="https://404migznotfound.github.io/packetforge/">Visit ↗</a></div>
+              <h3>PacketForge</h3>
+              <p>A browser-based network simulator for building topologies and watching packets move between devices.</p>
+              <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Web Audio</span></div>
+              <details>
+                <summary>Tactical Breakdown</summary>
+                <dl>
+                  <dt>Problem</dt><dd>A diagram alone cannot show where a packet stops when a network is misconfigured.</dd>
+                  <dt>Approach</dt><dd>Connect simulated hardware on an isometric workbench and animate live traffic through it.</dd>
+                  <dt>Workflow</dt><dd>Wire devices, change network settings and trace packets to check the result against a mission objective.</dd>
+                  <dt>Role</dt><dd>Built the simulation, workbench interface and guided networking missions.</dd>
+                </dl>
+              </details>
+            </div>
+          </article>
+        </div>
       </div>
-    </div>
-    <div class="foot-line">
-      <p>© 2026 Miguel Karlo Albaniel.</p>
-      <p>status: <span class="live-dot">●</span> online</p>
-    </div>
-  </div>
-</section>
+    </section>
 
-</div><!-- /#pager -->
+    <section class="page" id="certifications" aria-labelledby="certifications-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter VII <i></i> Certifications</p>
+          <h2 id="certifications-title">Seals</h2>
+        </header>
+        <div class="filters" role="group" aria-label="Filter certification seals">
+          <button type="button" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" data-filter="devices" aria-pressed="false">Device Management</button>
+          <button type="button" data-filter="courses" aria-pressed="false">Courses &amp; Training</button>
+          <button type="button" data-filter="seminars" aria-pressed="false">Seminars &amp; Bootcamps</button>
+        </div>
+        <span id="count" class="sr" role="status"></span>
+        <ul class="collection">
+          <li data-category="devices">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
+            <div><h3>Jamf Certified Associate</h3><p>Jamf Pro · Jamf Protect · Jamf School — JAMF — May 2026</p></div>
+          </li>
+          <li data-category="devices">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
+            <div><h3>Hexnode Certified Professional</h3><p>Windows · Android · iOS · macOS — Hexnode — May 2026</p></div>
+          </li>
+          <li data-category="devices">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
+            <div><h3>Hexnode Certified Expert</h3><p>tvOS — Hexnode — June 2026</p></div>
+          </li>
+          <li data-category="devices">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
+            <div><h3>Hexnode Certified Specialist</h3><p>Windows · Android · iOS · macOS — Hexnode — July 2026</p></div>
+          </li>
+          <li data-category="courses">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
+            <div><h3>Python Development Essentials</h3><p>MTF: Institute of Management, Technology and Finance · Udemy — February 2026</p></div>
+          </li>
+          <li data-category="courses">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
+            <div><h3>Digital Marketing AI: ChatGPT &amp; AI Driven Digital Marketing</h3><p>ExpertEase Education · Udemy — February 2026</p></div>
+          </li>
+          <li data-category="courses">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
+            <div><h3>HTML &amp; CSS: The Complete Web Development Guide</h3><p>Udemy — January 2026</p></div>
+          </li>
+          <li data-category="courses">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
+            <div><h3>Accenture Skills to Succeed Academy</h3><p>Certificate of Achievement (17 Learning Modules) · Accenture — February 2022</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>QCU Student Research Conference: Synergy 2025 – Poster Presentation: E-COMPOSTHINK</h3><p>Quezon City University — April 2025</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>IGNITE Summit Seminar – Navigating the Digital Frontier: Trends, Innovation, and Cybersecurity in the Modern IT Landscape</h3><p>Quezon City University Auditorium — December 2023</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>DICT Startup Mentor Bootcamp – Securing the Future of the Startup Ecosystem through Mentorship</h3><p>Department of Information and Communications Technology (DICT) — June 2023</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>Leadership Seminar – Workshop on Leadership for Peace and Development</h3><p>HIVE Hotel and Convention Place, Quezon City — January 2023</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>DICT Webinar – Cybersecurity Essentials: Security Practices in the New Normal</h3><p>Department of Information and Communications Technology (DICT) — March 2022</p></div>
+          </li>
+          <li data-category="seminars">
+            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
+            <div><h3>DICT Webinar – Cybersecurity 101</h3><p>Department of Information and Communications Technology (DICT) — March 2022</p></div>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-<script>
-(function(){
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var pager = document.getElementById('pager');
-  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+    <section class="page" id="contact" aria-labelledby="contact-title" tabindex="-1">
+      <div class="leaf">
+        <header class="chapter-title">
+          <p class="kicker">Chapter VIII <i></i> Contact</p>
+          <h2 id="contact-title">Dispatch</h2>
+        </header>
+        <div class="letter">
+          <h3>Let's build something.</h3>
+          <p>Open to conversations around full-stack development, integration engineering, and IT roles. Reach out directly or find me on the links below.</p>
+          <div class="actions">
+            <a class="action primary" href="mailto:albanielmiguel@gmail.com"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><span>Email me</span></a>
+            <a class="action" href="https://github.com/404MigzNotFound" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+            <a class="action" href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg><span>LinkedIn</span></a>
+          </div>
+        </div>
+        <footer><span>© 2026 Miguel Karlo Albaniel.</span><span>● Online</span><a href="#hero">Back to prologue ↑</a></footer>
+      </div>
+    </section>
 
-  /* ---------- Boot sequence ---------- */
-  var boot = document.getElementById('boot-overlay');
-  var heroReveals = document.querySelectorAll('.hero .reveal');
-  function showHero(){
-    heroReveals.forEach(function(el, idx){
-      setTimeout(function(){ el.classList.add('visible'); }, idx * 90);
-    });
-  }
-  if(sessionStorage.getItem('booted')){
-    if(boot) boot.remove();
-    showHero();
-  } else if(reduceMotion){
-    /* Reduced motion: still show the boot screen briefly for orientation, skip the decorative animation. */
-    setTimeout(function(){
-      boot.classList.add('hide');
-      showHero();
-      setTimeout(function(){
-        boot.remove();
-        sessionStorage.setItem('booted', '1');
-      }, 300);
-    }, 550);
-  } else {
-    var pillText = document.getElementById('boot-pill-text');
-    setTimeout(function(){
-      if(pillText){
-        pillText.classList.add('swap');
-        setTimeout(function(){
-          pillText.textContent = 'WELCOME';
-          pillText.classList.remove('swap');
-        }, 350);
-      }
-    }, 2200);
-    setTimeout(function(){
-      boot.classList.add('hide');
-      showHero();
-      setTimeout(function(){
-        boot.remove();
-        sessionStorage.setItem('booted', '1');
-      }, 650);
-    }, 3100);
-  }
-
-  /* ---------- Scroll progress (relative to pager) ---------- */
-  var progress = document.getElementById('scroll-progress');
-  function updateProgress(){
-    var max = pager.scrollHeight - pager.clientHeight;
-    var scrolled = max > 0 ? (pager.scrollTop / max) * 100 : 0;
-    progress.style.width = scrolled + '%';
-  }
-  pager.addEventListener('scroll', updateProgress, {passive:true});
-  updateProgress();
-
-  /* ---------- Scroll zoom (page centered in view is full-scale, page scrolling away zooms out) ---------- */
-  if(!reduceMotion){
-    function updatePageZoom(){
-      var pagerRect = pager.getBoundingClientRect();
-      var viewCenter = pagerRect.top + pagerRect.height / 2;
-      pages.forEach(function(p){
-        var r = p.getBoundingClientRect();
-        var pCenter = r.top + r.height / 2;
-        var dist = Math.min(Math.abs(pCenter - viewCenter) / pagerRect.height, 1);
-        var scale = 1 - dist * 0.26;
-        var opacity = 1 - dist * 0.5;
-        p.style.transform = 'scale(' + scale.toFixed(3) + ')';
-        p.style.opacity = opacity.toFixed(3);
-      });
-    }
-    var zoomTicking = false;
-    pager.addEventListener('scroll', function(){
-      if(!zoomTicking){
-        zoomTicking = true;
-        requestAnimationFrame(function(){ updatePageZoom(); zoomTicking = false; });
-      }
-    }, {passive:true});
-    window.addEventListener('resize', updatePageZoom);
-    updatePageZoom();
-  }
-
-  /* ---------- Scroll reveal ---------- */
-  var revealEls = document.querySelectorAll('.page .reveal:not(.hero .reveal)');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        entry.target.classList.add('visible');
-        io.unobserve(entry.target);
-      }
-    });
-  }, {root:pager, threshold:0.2});
-  revealEls.forEach(function(el){ io.observe(el); });
-
-  /* ---------- Animated counters ---------- */
-  var counters = document.querySelectorAll('.val[data-target]');
-  var counterIO = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        animateCounter(entry.target);
-        counterIO.unobserve(entry.target);
-      }
-    });
-  }, {root:pager, threshold:0.5});
-  counters.forEach(function(el){ counterIO.observe(el); });
-
-  function animateCounter(el){
-    var target = parseFloat(el.dataset.target);
-    var suffix = el.dataset.suffix || '';
-    var decimals = parseInt(el.dataset.decimal || '0', 10);
-    if(reduceMotion){
-      el.textContent = target.toLocaleString(undefined, {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix;
-      return;
-    }
-    var duration = 1400;
-    var start = null;
-    function tick(ts){
-      if(!start) start = ts;
-      var p = Math.min((ts - start) / duration, 1);
-      var eased = 1 - Math.pow(1 - p, 3);
-      var current = target * eased;
-      el.textContent = current.toLocaleString(undefined, {minimumFractionDigits:decimals, maximumFractionDigits:decimals}) + suffix;
-      if(p < 1) requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  }
-
-  /* ---------- Page tracking: nav, dot-nav, counter ---------- */
-  var navLinks = document.querySelectorAll('.nav-links a');
-  var dotButtons = document.querySelectorAll('#page-nav button');
-  var counterCurrent = document.getElementById('page-current');
-  var counterTrack = document.getElementById('page-track');
-  var total = pages.length;
-  document.getElementById('page-total').textContent = String(total).padStart(2, '0');
-  var currentIndex = 0;
-
-  function setActive(id, idx){
-    navLinks.forEach(function(l){ l.classList.toggle('active', l.dataset.goto === id); });
-    dotButtons.forEach(function(b){ b.classList.toggle('active', b.dataset.goto === id); });
-    counterCurrent.textContent = String(idx + 1).padStart(2, '0');
-    counterTrack.style.setProperty('--p', (idx + 1) / total);
-    currentIndex = idx;
-  }
-
-  var pageIO = new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-      if(entry.isIntersecting){
-        var idx = pages.indexOf(entry.target);
-        setActive(entry.target.id, idx);
-      }
-    });
-  }, {root:pager, threshold:0.55});
-  pages.forEach(function(p){ pageIO.observe(p); });
-
-  /* ---------- Navigation: nav links, dot nav, brand ---------- */
-  function easeInOutCubic(t){ return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-  function smoothScrollTo(targetTop, duration){
-    var startTop = pager.scrollTop;
-    var change = targetTop - startTop;
-    if(Math.abs(change) < 1) return;
-    var startTime = null;
-    function step(ts){
-      if(!startTime) startTime = ts;
-      var elapsed = ts - startTime;
-      var progress = Math.min(elapsed / duration, 1);
-      pager.scrollTop = startTop + change * easeInOutCubic(progress);
-      if(progress < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  function goTo(id){
-    var el = document.getElementById(id);
-    if(!el) return;
-    if(reduceMotion){
-      el.scrollIntoView({behavior:'auto', block:'start'});
-    } else {
-      smoothScrollTo(el.offsetTop, 900);
-    }
-  }
-  document.querySelectorAll('[data-goto]').forEach(function(el){
-    el.addEventListener('click', function(e){
-      e.preventDefault();
-      goTo(el.dataset.goto);
-    });
-  });
-
-  /* ---------- Keyboard navigation ---------- */
-  document.addEventListener('keydown', function(e){
-    if(['ArrowDown','PageDown'].indexOf(e.key) !== -1){
-      e.preventDefault();
-      if(currentIndex < pages.length - 1) goTo(pages[currentIndex + 1].id);
-    } else if(['ArrowUp','PageUp'].indexOf(e.key) !== -1){
-      e.preventDefault();
-      if(currentIndex > 0) goTo(pages[currentIndex - 1].id);
-    }
-  });
-
-  /* ---------- Wheel navigation (desktop) ----------
-     Native CSS scroll-snap fights a JS-driven smooth scroll and produces a bouncy
-     correction once momentum settles, so on fine-pointer devices we intercept the
-     wheel gesture entirely and drive one clean, eased page-to-page scroll ourselves. */
-  var isFinePointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if(isFinePointer){
-    var wheelLocked = false;
-    pager.addEventListener('wheel', function(e){
-      if(Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // ignore horizontal gestures
-      e.preventDefault();
-      if(wheelLocked) return;
-      var dir = e.deltaY > 0 ? 1 : -1;
-      var nextIndex = currentIndex + dir;
-      if(nextIndex < 0 || nextIndex >= pages.length) return;
-      wheelLocked = true;
-      goTo(pages[nextIndex].id);
-      setTimeout(function(){ wheelLocked = false; }, reduceMotion ? 150 : 1000);
-    }, {passive:false});
-  }
-
-  /* ---------- Device chip expand ---------- */
-  var chips = document.querySelectorAll('.device-chip');
-  var infoPanel = document.getElementById('device-info');
-  chips.forEach(function(chip){
-    chip.setAttribute('tabindex', '0');
-    chip.setAttribute('role', 'button');
-    chip.addEventListener('click', function(){
-      var already = chip.classList.contains('active');
-      chips.forEach(function(c){ c.classList.remove('active'); });
-      infoPanel.classList.remove('visible');
-      if(!already){
-        chip.classList.add('active');
-        setTimeout(function(){
-          infoPanel.innerHTML = '<span class="k">' + chip.dataset.name + '</span> — ' + chip.dataset.info;
-          infoPanel.classList.add('visible');
-        }, 60);
-      }
-    });
-    chip.addEventListener('keydown', function(e){
-      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); chip.click(); }
-    });
-  });
-
-  /* ---------- Project card spotlight ---------- */
-  document.querySelectorAll('.project-card').forEach(function(card){
-    card.addEventListener('mousemove', function(e){
-      var rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-    });
-  });
-
-  /* ---------- Magnetic primary buttons ---------- */
-  if(!reduceMotion){
-    document.querySelectorAll('.btn-primary').forEach(function(btn){
-      btn.addEventListener('mousemove', function(e){
-        var rect = btn.getBoundingClientRect();
-        var x = (e.clientX - rect.left - rect.width / 2) * 0.22;
-        var y = (e.clientY - rect.top - rect.height / 2) * 0.22;
-        btn.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      });
-      btn.addEventListener('mouseleave', function(){ btn.style.transform = ''; });
-    });
-  }
-
-  /* ---------- Animated background particle network ---------- */
-  (function(){
-    var canvas = document.getElementById('bg-canvas');
-    if(!canvas || reduceMotion) { if(canvas) canvas.remove(); return; }
-    var ctx = canvas.getContext('2d');
-    var w, h, particles, dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var mouseX = null, mouseY = null;
-
-    function resize(){
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.min(85, Math.max(28, Math.floor((w * h) / 18000)));
-      particles = [];
-      for(var i = 0; i < count; i++){
-        particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.28,
-          vy: (Math.random() - 0.5) * 0.28,
-          r: Math.random() * 1.3 + 0.7
-        });
-      }
-    }
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', function(e){ mouseX = e.clientX; mouseY = e.clientY; });
-    window.addEventListener('mouseleave', function(){ mouseX = null; mouseY = null; });
-
-    function tick(){
-      ctx.clearRect(0, 0, w, h);
-      var i, j, p, q, dx, dy, dist;
-      for(i = 0; i < particles.length; i++){
-        p = particles[i];
-        p.x += p.vx; p.y += p.vy;
-        if(p.x < 0 || p.x > w) p.vx *= -1;
-        if(p.y < 0 || p.y > h) p.vy *= -1;
-        if(mouseX !== null){
-          dx = p.x - mouseX; dy = p.y - mouseY;
-          dist = Math.sqrt(dx * dx + dy * dy);
-          if(dist < 130 && dist > 0.01){
-            var force = (130 - dist) / 130 * 0.6;
-            p.x += (dx / dist) * force;
-            p.y += (dy / dist) * force;
-          }
-        }
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(79,209,197,0.55)';
-        ctx.fill();
-      }
-      for(i = 0; i < particles.length; i++){
-        for(j = i + 1; j < particles.length; j++){
-          p = particles[i]; q = particles[j];
-          dx = p.x - q.x; dy = p.y - q.y;
-          dist = Math.sqrt(dx * dx + dy * dy);
-          if(dist < 118){
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = 'rgba(79,209,197,' + (0.14 * (1 - dist / 118)) + ')';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  })();
-
-  /* ---------- Custom cursor + page glow (fine pointer / hover-capable only) ---------- */
-  var canFancyCursor = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-  if(canFancyCursor && !reduceMotion){
-    document.body.classList.add('cursor-ready');
-    var glow = document.getElementById('cursor-glow');
-    var dot = document.getElementById('cursor-dot');
-    var ring = document.getElementById('cursor-ring');
-    var mx = window.innerWidth / 2, my = window.innerHeight / 2;
-    var rx = mx, ry = my;
-    var started = false;
-
-    window.addEventListener('mousemove', function(e){
-      mx = e.clientX; my = e.clientY;
-      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px) translate(-50%,-50%)';
-      glow.style.setProperty('--gx', mx + 'px');
-      glow.style.setProperty('--gy', my + 'px');
-      if(!started){
-        started = true;
-        dot.style.opacity = 1;
-        ring.style.opacity = 1;
-        glow.classList.add('on');
-      }
-    });
-    window.addEventListener('mouseleave', function(){
-      dot.style.opacity = 0; ring.style.opacity = 0; glow.classList.remove('on');
-    });
-    window.addEventListener('mouseenter', function(){
-      dot.style.opacity = 1; ring.style.opacity = 1; glow.classList.add('on');
-    });
-
-    function ringLoop(){
-      rx += (mx - rx) * 0.16;
-      ry += (my - ry) * 0.16;
-      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)';
-      requestAnimationFrame(ringLoop);
-    }
-    requestAnimationFrame(ringLoop);
-
-    document.addEventListener('mousedown', function(){ ring.classList.add('press'); });
-    document.addEventListener('mouseup', function(){ ring.classList.remove('press'); });
-
-    var hoverTargets = document.querySelectorAll('a, button, .device-chip, .project-card, .tag, summary, input, textarea');
-    hoverTargets.forEach(function(el){
-      el.addEventListener('mouseenter', function(){ ring.classList.add('hover'); dot.classList.add('hover'); });
-      el.addEventListener('mouseleave', function(){ ring.classList.remove('hover'); dot.classList.remove('hover'); });
-    });
-
-    /* ---------- 3D tilt on the profile badge ---------- */
-    var badge = document.querySelector('.id-badge');
-    if(badge){
-      badge.addEventListener('mousemove', function(e){
-        var r = badge.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - 0.5;
-        var py = (e.clientY - r.top) / r.height - 0.5;
-        badge.style.transform = 'perspective(700px) rotateY(' + (px * 12) + 'deg) rotateX(' + (-py * 12) + 'deg) translateY(-3px)';
-      });
-      badge.addEventListener('mouseleave', function(){
-        badge.style.transform = '';
-      });
-    }
-  }
-})();
-</script>
-
+  </main>
+  <div class="counter" aria-hidden="true"><b>01</b><i></i>08</div>
 </body>
 </html>
