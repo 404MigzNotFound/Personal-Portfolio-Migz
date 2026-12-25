@@ -506,3 +506,10 @@ button:disabled {cursor:default}
   .choices .action {font-size:17px}
   #pictos .icon {font-size:20px}
 }
+
+/* Progressive enhancement. Bookmarks, credentials and contact stay readable
+   even while scripts are in flight, blocked, or incompatible with the browser. */
+html:not([data-ready]) :is(#modes,.tools,.matrix,.filters,#copy-resume,.counter) {display:none}
+html:not([data-ready]) .hud {display:flex;justify-content:space-between}
+html:not([data-ready]) .static-contact {font:600 18px var(--serif);color:var(--gold)}
+html[data-ready] .static-contact {display:none}

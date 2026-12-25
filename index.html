@@ -23,15 +23,14 @@
 <link rel="preload" href="duelist.webp" as="image">
 <link rel="preload" href="guardians.webp" as="image">
 <link rel="preload" href="medallion.webp" as="image">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="journal.css">
-<link rel="stylesheet" href="expedition.css">
-<script defer src="stage.js"></script>
-<script defer src="journal.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="journal.css?v=630c2ee473ae">
+<link rel="stylesheet" href="expedition.css?v=549808e4099c">
+<script defer src="stage.js?v=7e93f28518f0"></script>
+<script defer src="journal.js?v=4ba3f6062974"></script>
 </head>
 <body class="codex">
-  <script>document.body.className = 'playing';</script>
-  <noscript><style>#modes,#audio,#dispatch,#chapters,.matrix,.filters {display:none!important}</style></noscript>
+
   <a class="skip" href="#hero">Skip to journal</a>
   <div id="scene" aria-hidden="true">
     <div class="painting"></div>
@@ -122,6 +121,7 @@
     <a class="brand" href="#hero" aria-label="Expedition Migz, back to prologue">
       <svg class="icon" aria-hidden="true"><use href="#compass"/></svg><span>Expedition <em>//</em> <b>Migz</b></span>
     </a>
+    <a class="static-contact" href="#contact">Contact</a>
     <div id="modes" role="group" aria-label="Portfolio mode">
       <button id="play" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#sword"/></svg>Play Expedition</button>
       <button id="codex" aria-label="Instant Dossier / Codex" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Instant Dossier <span>/ Codex</span></button>

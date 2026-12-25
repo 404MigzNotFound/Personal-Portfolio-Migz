@@ -1,5 +1,9 @@
 (() => {
   'use strict';
+  // Leave the complete static dossier in place if the renderer isn't available.
+  if (typeof createStage !== 'function' || !window.ResizeObserver ||
+      !document.querySelector('#booklet').showModal ||
+      !document.querySelector('#battlefield').getContext('2d', {alpha:false})) return;
   const $ = selector => document.querySelector(selector);
   const all = selector => Array.from(document.querySelectorAll(selector));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -726,8 +730,10 @@
     if (dialog.open) closePanel(false);
     sidebar(false);
     playing=game;
+    // Never hide the current view before the destination is visible.
+    if (game) battle.hidden=false;
     document.body.className=game?'playing':'codex';
-    battle.hidden=!game;
+    if (!game) battle.hidden=true;
     $('#play').setAttribute('aria-pressed',String(game));
     $('#codex').setAttribute('aria-pressed',String(!game));
     stage.show(game);
@@ -776,4 +782,5 @@
   addEventListener('resize',track,{passive:true});
   travel(0);
   mode(!location.hash,location.hash);
+  document.documentElement.dataset.ready='true';
 })();
