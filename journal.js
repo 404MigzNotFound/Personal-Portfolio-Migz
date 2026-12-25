@@ -181,6 +181,7 @@
       master.gain.setTargetAtTime(audible ? .19 : 0, context.currentTime, .012);
       soundButton.setAttribute('aria-pressed', String(audible));
       soundButton.querySelector('b').textContent = audible ? 'on' : 'off';
+      ambient();
       if (audible) {
         await context.resume();
         play('equip');
@@ -197,215 +198,582 @@
     const control = event.target.closest('a, button, summary');
     if (control && !control.contains(event.relatedTarget)) play('hover');
   });
-  all('details').forEach(item => item.addEventListener('toggle', () => {
+  all('#resume details').forEach(item => item.addEventListener('toggle', () => {
     play(item.open && item.closest('.quests') ? 'chime' : 'paper');
   }));
 
-  // Keep native scrolling, hash history, find-in-page and keyboard focus.
-  const menu = $('#chapters');
-  const spine = $('#spine');
-  const backdrop = $('.backdrop');
-  const pages = all('.page');
-  const links = all('#spine a');
-  const counter = $('.counter');
-  const progress = $('.progress');
-  const hud = $('.hud');
-  let current = 0;
-  function showMenu(open, restore = false) {
-    menu.setAttribute('aria-expanded', String(open));
-    spine.classList.toggle('open', open);
-    backdrop.hidden = !open;
-    $('main').inert = open;
-    if (open) links[current].focus({preventScroll:true});
-    if (restore) menu.focus({preventScroll:true});
+
+  // Only the session owns battle progress. The plain resume remains independent.
+  const numerals=['I','II','III','IV'];
+  const encounters=[
+    {
+      title:'The Academy & Origin', boss:'Ivory Warden', life:112,
+      threat:'Final Examination', loot:['#about .dossier','#education .log'],
+      spells:[
+        ['Laurel of Merit',2,'Quezon City University','#education .log-entry:first-child'],
+        ['First in Class',2,'Krus na Ligas Senior High School','#education .log-entry:last-child'],
+        ['Full-Stack Resolve',3,'About Miguel','#about .dossier']
+      ],
+      facts:['Magna Cum Laude · BS Information Technology, Quezon City University, 2025.',
+        'Valedictorian with honors · ICT Strand, Krus na Ligas Senior High School.',
+        'Based in Quezon City, Philippines. Fluent in Filipino and professionally proficient in English.',
+        'I build full-stack systems with PHP, Flutter and relational databases.']
+    },
+    {
+      title:'The Guild Chronicles',boss:'Brass Sentinel',life:126,
+      threat:'Endpoint Overload',loot:['#experience .log'],
+      spells:[
+        ['Zero-Touch Deployment',2,'Power Mac Center','#experience .log-entry:first-child'],
+        ['Systems Restore',2,'DENR-EMB NCR','#experience .log-entry:nth-child(2)'],
+        ['Repository Merge',3,'RGS Recovery','#experience .log-entry:last-child']
+      ],
+      facts:['Integration Engineer at Power Mac Center in Pasig City since April 2026.',
+        'At DENR-EMB NCR, I supported hardware, software and Microsoft Office systems.',
+        'I built an attendance system using PHP, Flutter and JavaScript during my RGS internship.',
+        'At DENR-EMB NCR, I also produced communication materials in Photoshop and Canva.']
+    },
+    {
+      title:'The Four Constructs',boss:'The Convergence',life:144,
+      threat:'Legacy Manual Tracking',loot:['.quests'],
+      spells:[
+        ['Flutter Slash',2,'Attendance Monitoring System','#quest-1'],
+        ['Isometric Lab',3,'Skillgrid','#quest-3'],
+        ['Packet Trace',3,'PacketForge','#quest-4'],
+        ['Canvas Resonance',2,'Portfolio Engine','#quest-2']
+      ],
+      facts:['The attendance system replaced manual tracking with shared MySQL records.',
+        'Skillgrid connects interactive labs across eight learning tracks.',
+        'PacketForge animates network traffic between simulated devices.',
+        'I built this portfolio from scratch with HTML, CSS, vanilla JavaScript and Canvas.']
+    },
+    {
+      title:'The Grand Archive',boss:'Grand Archivist',life:156,
+      threat:'Network Misconfiguration',loot:['.record','.collection','#contact .letter'],
+      spells:[
+        ['Endpoint Ward',2,'Jamf & Hexnode','[data-category="devices"]'],
+        ['Applied Knowledge',2,'Udemy & Accenture','[data-category="courses"]'],
+        ['Mentor’s Light',3,'Seminars & bootcamps','[data-category="seminars"]']
+      ],
+      facts:['Jamf Certified Associate · Jamf Pro, Jamf Protect and Jamf School.',
+        'Hexnode credentials cover Windows, Android, iOS, macOS and tvOS.',
+        'Accenture Skills to Succeed Academy · 17 learning modules.',
+        'I presented E-COMPOSTHINK at the QCU Student Research Conference in April 2025.']
+    }
+  ];
+  const stacks=['Full-Stack','MDM/Endpoint','Networking/IT Ops','AI/Automation'];
+  const icons=['stack','shield','network','spell'];
+  const inventory=all('.groups p').flatMap(p=>p.textContent.split(' · '));
+  const pools=[
+    [...inventory.slice(0,10),...inventory.slice(15,19)],
+    ['Jamf','Hexnode',...inventory.slice(11,13)],
+    [inventory[13],inventory[14],inventory[10]],
+    [inventory[19],'ChatGPT','Prompt Engineering']
+  ];
+  const perks=[
+    ['Strike', 'damage', [5,6,4,3,3,5,6,5,5,4,4,3,4,5]],
+    ['Guard','damage blocked',[4,6,3,5]],
+    ['Counter','damage',[6,8,5]],
+    ['Skills','damage',[6,7,8]]
+  ];
+  const selection=[1,0,0,0];
+  const perk=i=>perks[i][2][selection[i]];
+  const equippedName=i=>pools[i][selection[i]];
+  const fresh=i=>({hp:100,ap:3,life:encounters[i].life,turn:1,won:false,notes:[]});
+  const runs=encounters.map((_,i)=>fresh(i));
+  let index=0, run=runs[0], phase='ready', since=0, parryAuto=true, action, resolved=false;
+  let playing=true, nextDialog=null, pageBeforeDialog=null, soundLoop;
+  const journal=$('#resume'), battle=$('#battle'), menu=$('#chapters'), spine=$('#spine');
+  const dialog=$('#booklet'), contents=$('#contents'), decisions=$('#decisions');
+  const stage=createStage($('#battlefield'),reduced,tick);
+  const finished=()=>runs.every(r=>r.won);
+  const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+  const order=n=>String(n).padStart(2,'0');
+  const promptText='Strike to reveal a field note, or use Skills for a tactical breakdown.';
+  const note=text=>$('#note').textContent=text;
+  const spellDamage=spell=>spell[1]*16+perk(3);
+  const strikeDamage=()=>20+perk(0);
+
+  function ambient() {
+    clearInterval(soundLoop);
+    if (!audible) return;
+    let step=0;
+    const chord=[146.83,220,293.66,349.23,329.63,220,130.81,196,261.63,329.63,293.66,196];
+    soundLoop=setInterval(()=>{
+      if (document.hidden || context.state!=='running') return;
+      const hz=chord[step++%chord.length];
+      pluck(hz,0,3.2,.055);
+      if (step%3===1) pluck(hz/2,.08,4,.064);
+    },1150);
   }
-  menu.addEventListener('click', () => showMenu(backdrop.hidden));
-  backdrop.addEventListener('click', () => showMenu(false, true));
-  compact.addEventListener('change', () => showMenu(false));
-  document.addEventListener('click', event => {
-    const anchor = event.target.closest('a[href^="#"]');
-    if (!anchor || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!backdrop.hidden) showMenu(false);
-    const section = document.getElementById(anchor.hash.slice(1));
-    if (!section) return;
-    play('paper');
-    if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
-    section.focus({preventScroll:true});
-  });
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!backdrop.hidden) {
-      if (event.key === 'Escape') showMenu(false, true);
-      if (event.key === 'Tab') {
-        const start = $('.brand');
-        if (event.shiftKey && document.activeElement === start) {
-          event.preventDefault();
-          links.at(-1).focus();
-        } else if (!event.shiftKey && document.activeElement === links.at(-1)) {
-          event.preventDefault();
-          start.focus();
-        }
-      }
+  function impactSound(kind) {
+    if (!audible || context.state!=='running') return;
+    if (kind==='cast') {
+      [293.66,440,659.25,880].forEach((v,i)=>pluck(v,i*.042,.68,.16));
       return;
     }
-    if (event.defaultPrevented || !['ArrowRight','ArrowLeft'].includes(event.key)) return;
-    const next = links[current + (event.key === 'ArrowRight' ? 1 : -1)];
-    if (next) {
-      event.preventDefault();
-      next.click();
+    const guard=kind==='counter';
+    const t=context.currentTime, source=context.createBufferSource();
+    const filter=context.createBiquadFilter();
+    source.buffer=paper;
+    source.playbackRate.value=1.65;
+    filter.type='bandpass';
+    filter.frequency.setValueAtTime(guard ? 4200 : 2100,t);
+    filter.frequency.exponentialRampToValueAtTime(guard ? 1300 : 180,t+.17);
+    source.connect(filter).connect(master);
+    source.start();
+    pluck(guard?1174:95,.042,.38,.4);
+    pluck(guard?1760:151,.07,.28,.19);
+  }
+
+  // Dialog continuations pause the combat clock instead of leaving timeouts behind.
+  function openPanel(type,label,title,after=null) {
+    pageBeforeDialog=dialog.open ? pageBeforeDialog : document.activeElement;
+    nextDialog=after;
+    dialog.className=type;
+    $('#panel-label').textContent=label;
+    $('#panel-title').textContent=title;
+    contents.replaceChildren();
+    decisions.replaceChildren();
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop=contents.scrollTop=0;
+    $('#close').focus({preventScroll:true});
+    play(type==='loot' || type==='camp' ? 'chime' : 'paper');
+  }
+  function closePanel(advance=true) {
+    const resume=nextDialog;
+    nextDialog=null;
+    if (dialog.open) dialog.close();
+    contents.replaceChildren();
+    decisions.replaceChildren();
+    if (pageBeforeDialog?.isConnected && !pageBeforeDialog.disabled) pageBeforeDialog.focus({preventScroll:true});
+    if (advance && resume) resume();
+    stage.refresh();
+  }
+  $('#close').onclick=()=>closePanel();
+  dialog.oncancel=e=>{e.preventDefault();closePanel()};
+  function choice(parent,label,fn,primary=false) {
+    const b=document.createElement('button');
+    b.className=primary?'action primary':'action';
+    b.textContent=label;
+    b.onclick=fn;
+    parent.append(b);
+    return b;
+  }
+  function excerpt(selector) {
+    const list=selector.startsWith('[data-category');
+    const wrap=document.createElement(list?'ul':'div');
+    if (list) wrap.className='collection';
+    for (const source of journal.querySelectorAll(selector)) {
+      const node=source.cloneNode(true);
+      for (const el of [node,...node.querySelectorAll('[id],[hidden],details')]) {
+        el.removeAttribute('id');
+        el.removeAttribute('hidden');
+        if (el.matches('details')) el.open=true;
+      }
+      wrap.append(node);
+    }
+    contents.append(wrap);
+  }
+  function showSpells() {
+    openPanel('spells','Signature skills  ·  '+run.ap+' / 6 AP','Choose a skill');
+    if (run.ap<2) contents.innerHTML='<p>Strike to recover 1 AP. Skills cost 2 or 3 AP.</p>';
+    encounters[index].spells.forEach(spell=>{
+      const b=choice(contents,'',()=>{
+        closePanel(false);
+        begin(spell);
+      });
+      b.disabled=run.ap<spell[1];
+      b.className='spell-row';
+      b.innerHTML=icon('spell')+'<span><strong>'+spell[0]+'</strong>'+spell[2]+'</span><span>'+spell[1]+' AP<br>'+spellDamage(spell)+' DMG</span>';
+    });
+    choice(decisions,'Back to commands',()=>closePanel());
+  }
+  function showLoadout() {
+    openPanel('equipment','Pictos & Luminas','Full skill inventory');
+    contents.innerHTML='<p>Equip one passive per stack. You can switch freely between turns.</p>';
+    pools.forEach((options,i)=>{
+      const box=document.createElement('section');
+      box.innerHTML='<h3>'+icon(icons[i])+stacks[i]+'</h3><p></p><div></div>';
+      const group=box.querySelector('div');
+      function select(k) {
+        selection[i]=k;
+        [...group.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)));
+        box.querySelector('p').textContent=equippedName(i)+' · '+perks[i][0]+' +'+perk(i)+' '+perks[i][1];
+      }
+      options.forEach((name,k)=>{
+        const b=choice(group,name,()=>{
+          select(k);updateStats();play('equip');
+          note(equippedName(i)+' equipped. '+perks[i][0]+' +'+perk(i)+' '+perks[i][1]+'.');
+        });
+        b.className='';
+        b.title=perks[i][0]+' +'+perks[i][2][k]+' '+perks[i][1];
+      });
+      select(selection[i]);
+      contents.append(box);
+    });
+    choice(decisions,'Return to battle',()=>closePanel(),true);
+  }
+  function showCamp() {
+    openPanel('camp',finished()?'Victory · All four seals earned':'Campfire · Dispatch',"Let's build something.");
+    excerpt('#contact .letter');
+    choice(decisions,finished()?'View seals':'Return',()=>{closePanel(false);if (finished()) reward()});
+    choice(decisions,'Instant Dossier',()=>{closePanel(false);mode(false)},true);
+  }
+  function reward() {
+    const cleared=runs.filter(r=>r.won).length;
+    openPanel('loot','Victory  ·  '+cleared+' / 4 seals earned',index===3?'Grand Archive Seal':'Quest Dossier');
+    contents.innerHTML='<h3 class="drop">'+icon('medal')+encounters[index].title+'</h3>';
+    encounters[index].loot.forEach(excerpt);
+    choice(decisions,'Replay',()=>{closePanel(false);runs[index]=fresh(index);travel(index)});
+    if (finished()) choice(decisions,'Campfire · Dispatch',showCamp,true);
+    else {
+      let next=(index+1)%4;
+      while (runs[next].won) next=(next+1)%4;
+      choice(decisions,'Next · Encounter '+numerals[next]+' →',()=>{closePanel(false);travel(next)},true);
+    }
+  }
+  function victory() {
+    run.won=true;
+    status('won');
+    updateStats();
+    if (finished()) showCamp();
+    else reward();
+  }
+  function fall() {
+    status('fallen');
+    openPanel('fallen','Encounter '+numerals[index],'Regroup at camp');
+    contents.innerHTML='<p>All earned seals are safe. Recover your HP and AP, then try this encounter with auto-parry.</p>';
+    choice(decisions,'Instant Dossier',()=>{closePanel(false);mode(false)});
+    choice(decisions,'Retry with auto-parry',retry,true);
+  }
+  function retry() {
+    closePanel(false);
+    parryAuto=true;
+    runs[index]=fresh(index);
+    travel(index);
+  }
+  function status(next) {
+    phase=next;
+    since=stage.time();
+    resolved=false;
+    const label={ready:'Your turn',attack:'Attacking',brief:'Tactical breakdown',defend:'Enemy turn',reply:'Resolving',won:'Victory',fallen:'Regroup'};
+    $('#phase').textContent=label[phase];
+    $('#defend').hidden=phase!=='defend';
+    $('#strike').disabled=!['ready','won','fallen'].includes(phase);
+    $('#skillsButton').disabled=$('#pictos').disabled=phase!=='ready';
+    all('#passives button').forEach(b=>b.disabled=phase!=='ready');
+    $('#strike span').innerHTML=phase==='won'?'Dossier<small>View loot</small>':phase==='fallen'?'Retry<small>Heal</small>':'Strike<small>+1 AP</small>';
+    $('#battle').dataset.phase=phase;
+    stage.refresh();
+  }
+  function updateStats() {
+    $('#hp').textContent=run.hp+' / 100';
+    $('#health').value=run.hp;
+    $('#ap').textContent=run.ap+' / 6';
+    $('#apMeter').innerHTML=Array.from({length:6},(_,k)=>'<i class="'+(k<run.ap?'lit':'')+'"></i>').join('');
+    $('#enemyHP').textContent=run.life+' / '+encounters[index].life;
+    $('#enemyMeter').max=encounters[index].life;
+    $('#enemyMeter').value=run.life;
+    $('#turn').textContent='Turn '+order(run.turn);
+    $('#auto').setAttribute('aria-checked',String(parryAuto));
+    $('#passives').replaceChildren();
+    stacks.forEach((stack,i)=>{
+      const b=choice($('#passives'),'',showLoadout);
+      b.className='passive';
+      b.setAttribute('aria-label',stack+' · '+equippedName(i)+' · '+perks[i][0]+' +'+perk(i));
+      b.title=b.getAttribute('aria-label');
+      b.innerHTML=icon(icons[i])+'<span>'+stack+'</span>';
+      b.disabled=phase!=='ready';
+    });
+    $('.enemy-tag').hidden=run.won;
+    all('.stops button').forEach((b,i)=>{
+      b.setAttribute('aria-current',i===index?'step':'false');
+      b.classList.toggle('cleared',runs[i].won);
+      b.title=numerals[i]+'. '+encounters[i].title+(runs[i].won?' · Cleared':'');
+      b.setAttribute('aria-label',b.title);
+    });
+  }
+  function travel(i) {
+    // Leaving before the hit cancels the action. After the hit, defense resumes on return.
+    index=i;
+    run=runs[i];
+    const info=encounters[i];
+    $('#number').textContent='Encounter '+numerals[i];
+    $('#encounter').textContent=info.title;
+    $('#boss').textContent=info.boss;
+    $('#battlefield').setAttribute('aria-label','Migz faces '+info.boss+' on the academy terrace');
+    $('.enemy-tag').hidden=run.won;
+    stage.reset(i,run.won);
+    if (run.pending) defend();
+    else status(run.won?'won':run.hp===0?'fallen':'ready');
+    updateStats();
+    note(run.won?'Seal earned. Open your dossier or select another encounter.':run.notes.at(-1)||promptText);
+  }
+  encounters.forEach((item,i)=>{
+    const b=choice($('.stops'),'',()=>{
+      if (i===index && !runs[i].won) return;
+      play('paper');
+      travel(i);
+      if (runs[i].won) reward();
+    });
+    b.className='';
+    b.innerHTML='<span>'+numerals[i]+'</span>';
+  });
+  function begin(spell=null) {
+    if (phase!=='ready' || (spell && run.ap<spell[1])) return;
+    const facts=encounters[index].facts;
+    action={
+      spell, kind:spell?'cast':'strike',
+      name:spell?spell[0]:equippedName(0)+' Slash',
+      damage:spell?spellDamage(spell):strikeDamage(),
+      duration:reduced.matches?240:spell?1000:760,
+      fact:facts[(run.turn-1)%facts.length]
+    };
+    status('attack');
+    updateStats();
+    stage.lunge(action.kind,since,action.duration,spell?encounters[index].spells.indexOf(spell):0);
+    note(action.name+' · '+action.damage+' damage');
+    if (spell) impactSound('cast');
+  }
+  function dealHit() {
+    resolved=true;
+    run.ap=action.spell?run.ap-action.spell[1]:Math.min(6,run.ap+1);
+    run.life=Math.max(0,run.life-action.damage);
+    run.pending=run.life>0;
+    run.won=!run.life;
+    const line=action.spell?action.spell[2]+' · '+action.name:'• '+action.fact;
+    run.notes.push(line);
+    note(line);
+    stage.impact(false,'#ffe39b','−'+action.damage,action.name.toUpperCase(),run.won);
+    impactSound(action.kind);
+    updateStats();
+  }
+  function defend() {
+    status('defend');
+    $('#threat').textContent=index===2 && run.turn%2===0?'Network Misconfiguration':encounters[index].threat;
+    $('#parry').classList.remove('timed');
+    $('#parry').style.removeProperty('--ring');
+    $('#hint').textContent=parryAuto?'Auto-parry active':'Wait for gold';
+    updateStats();
+  }
+  function react(blocked) {
+    if (phase!=='defend') return;
+    status('reply');
+    action={kind:blocked?'counter':'enemy',duration:reduced.matches?240:670};
+    stage.lunge(action.kind,since,action.duration,0);
+    if (blocked) play('equip');
+  }
+  function attempt() {
+    if (phase!=='defend') return;
+    if (stage.time()-since>=480) react(true);
+    else $('#hint').textContent='Too early · try again';
+  }
+  function retaliation() {
+    resolved=true;
+    const blocked=action.kind==='counter';
+    const damage=blocked?6+perk(2):22+index*3-perk(1);
+    if (blocked) {
+      run.life=Math.max(0,run.life-damage);
+      run.won=!run.life;
+    } else run.hp=Math.max(0,run.hp-damage);
+    run.pending=false;
+    run.turn++;
+    stage.impact(!blocked,blocked?'#ffebaf':'#ff8d86','−'+damage,blocked?'PARRY · COUNTER':'HIT',run.won);
+    impactSound(action.kind);
+    updateStats();
+  }
+  function tick(now) {
+    if (dialog.open || !playing) return false;
+    const elapsed=now-since;
+    if (phase==='attack') {
+      if (!resolved && elapsed>=action.duration*.46) dealHit();
+      if (elapsed>=action.duration) {
+        if (action.spell) {
+          status('brief');
+          openPanel('breakdown','Tactical breakdown · '+action.damage+' damage',action.spell[0],()=>run.won?victory():defend());
+          excerpt(action.spell[3]);
+          choice(decisions,run.won?'Claim seal':'Defend →',()=>closePanel(),true);
+        } else if (run.won) victory();
+        else defend();
+      }
+      return true;
+    }
+    if (phase==='defend') {
+      const button=$('#parry');
+      const progress=Math.min(1,elapsed/2050);
+      if (!reduced.matches) button.style.setProperty('--ring',1.78-progress*.87);
+      if (elapsed>=480 && !button.classList.contains('timed')) {
+        button.classList.add('timed');
+        $('#hint').textContent='Parry now · Space or tap';
+      }
+      if (parryAuto && elapsed>=890) react(true);
+      else if (progress===1) react(false);
+      return true;
+    }
+    if (phase==='reply') {
+      if (!resolved && elapsed>=action.duration*.42) retaliation();
+      if (elapsed>=action.duration) {
+        if (run.won) victory();
+        else if (run.hp<=0) fall();
+        else {
+          status('ready');
+          updateStats();
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+  $('#strike').onclick=()=>phase==='won'?reward():phase==='fallen'?retry():begin();
+  $('#parry').onclick=attempt;
+  $('#auto').onclick=()=>{
+    parryAuto=!parryAuto;
+    $('#auto').setAttribute('aria-checked',String(parryAuto));
+    play('equip');
+    if (phase==='defend') $('#hint').textContent=parryAuto?'Auto-parry active':$('#parry').classList.contains('timed')?'Parry now · Space or tap':'Wait for gold';
+    if (phase==='ready') note(parryAuto?'Auto-parry will counter every incoming attack.':'Press Space or tap Parry when the ring turns gold.');
+  };
+  $('#skillsButton').onclick=showSpells;
+  $('#pictos').onclick=showLoadout;
+  $('#dispatch').onclick=showCamp;
+  document.addEventListener('keydown',e=>{
+    if (!playing || dialog.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (phase==='defend' && e.code==='Space') {
+      e.preventDefault();attempt();
+    } else if (['1','2','3'].includes(e.key)) {
+      e.preventDefault();
+      [$('#strike'),$('#skillsButton'),$('#pictos')][Number(e.key)-1].click();
     }
   });
 
-  let queued = false;
-  function updateChapter() {
-    queued = false;
-    const height = innerHeight;
-    const top = scrollY;
-    const max = Math.max(1, document.documentElement.scrollHeight - height);
-    const pivot = top + height * .44;
-    let next = 0;
-    while (next + 1 < pages.length && pages[next + 1].offsetTop <= pivot) next++;
-    if (top >= max - 2) next = pages.length - 1;
-    if (current !== next) {
-      links[current].removeAttribute('aria-current');
-      links[next].setAttribute('aria-current', 'location');
-      current = next;
-      counter.querySelector('b').textContent = String(next + 1).padStart(2, '0');
-      counter.style.setProperty('--position', (next + 1) / pages.length);
+  // Build a plain text copy directly from the canonical fields, including filtered entries.
+  function resumeText() {
+    const read=el=>el.textContent.trim().replace(/\s+/g,' ');
+    const lines=[read($('#name')),read($('#about dd')),read($('#about dd:nth-of-type(3)'))];
+    for (const a of all('#contact .actions a')) lines.push(a.href.replace(/^mailto:/,''));
+    lines.push('', 'ABOUT');
+    for (const el of all('#resume .dossier article p, #resume .dossier dd:last-child, #resume .talents, #resume .record')) {
+      if (el.matches('dd')) lines.push([...el.childNodes].map(n=>n.textContent).filter(Boolean).join(' · '));
+      else if (el.matches('.talents,.record')) lines.push([...el.children].map(read).join(' · '));
+      else lines.push(read(el));
     }
-    document.body.classList.toggle('reading', top > height * .44);
-    document.body.classList.toggle('scrolled', top > 36);
-    progress.style.transform = 'scaleX(' + Math.min(1, Math.max(0, top / max)) + ')';
-  }
-  function scheduleChapter() {
-    if (!queued) {
-      requestAnimationFrame(updateChapter);
-      queued = true;
-    }
-  }
-  addEventListener('scroll', scheduleChapter, {passive:true});
-  addEventListener('resize', scheduleChapter, {passive:true});
-  addEventListener('pageshow', scheduleChapter);
-  const sizes = new ResizeObserver(scheduleChapter);
-  pages.forEach(p => sizes.observe(p));
-  updateChapter();
-  const reveal = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('revealed');
-      reveal.unobserve(entry.target);
-    });
-  }, {rootMargin:'0px 0px -8% 0px'});
-  all('.leaf').forEach(leaf => reveal.observe(leaf));
-
-  // Paint once per sprite. Only the small transparent particle layer changes.
-  const canvas = $('#bg-canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const scene = $('.painting');
-  function sprite(type) {
-    const tile = document.createElement('canvas');
-    tile.width = tile.height = 64;
-    const pen = tile.getContext('2d');
-    if (type === 'dust') {
-      const glow = pen.createRadialGradient(32,32,0,32,32,32);
-      glow.addColorStop(0,'#fffae4');
-      glow.addColorStop(.16,'#ffe59d');
-      glow.addColorStop(.28,'#ffc85088');
-      glow.addColorStop(1,'#ffad3000');
-      pen.fillStyle = glow;
-      pen.fillRect(0,0,64,64);
-    } else {
-      const gold = type === 'gold';
-      const paint = pen.createLinearGradient(12,15,47,48);
-      paint.addColorStop(0,gold ? '#a3480b' : '#5b0f1a');
-      paint.addColorStop(.44,gold ? '#ffdf80' : '#cb4542');
-      paint.addColorStop(1,gold ? '#c97a2d' : '#56101c');
-      pen.fillStyle = paint;
-      pen.fill(new Path2D('M2 48Q11 17 35 19Q52 19 60 10Q53 44 26 44Q14 43 2 48'));
-      pen.fillStyle = gold ? '#ffefae88' : '#ee877436';
-      pen.fill(new Path2D('M3 47Q18 19 34 22Q46 24 58 12Q48 26 33 27Q17 30 3 47'));
-    }
-    return tile;
-  }
-  const sprites = ['dust','gold','rose'].map(sprite);
-  const rand = Math.random;
-  let width = 0, height = 0, ratio = 0, particles = [];
-  let px = 0, py = 0, tx = 0, ty = 0, last = 0, frame = 0;
-  function sizeCanvas() {
-    const scale = Math.min(devicePixelRatio || 1, 2);
-    if (width === innerWidth && height === innerHeight && ratio === scale) return;
-    width = innerWidth;
-    height = innerHeight;
-    ratio = scale;
-    canvas.width = Math.round(width * scale);
-    canvas.height = Math.round(height * scale);
-    ctx.setTransform(scale,0,0,scale,0,0);
-    const amount = Math.min(145, Math.max(42, Math.round(width * height / 8600)));
-    particles = Array.from({length:amount}, (_, i) => {
-      const kind = i % 14 === 0 ? 2 : i % 5 === 0 ? 1 : 0;
-      return {
-        kind, x:rand() * width, y:rand() * height, phase:rand() * Math.PI * 2,
-        depth:rand() * .85 + .15, size:kind === 2 ? 12 + rand() * 15 : 3 + rand() * 9,
-        speed:kind ? 6 + rand() * 10 : 2 + rand() * 6
-      };
-    });
-    if (reduced.matches) draw(0);
-  }
-  function draw(now) {
-    const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
-    last = now;
-    const time = now / 1000;
-    px += (tx - px) * dt * 4;
-    py += (ty - py) * dt * 4;
-    if (Math.abs(tx-px) + Math.abs(ty-py) > .001) {
-      scene.style.transform = `translate3d(${px * -5}px,${py * -4}px,0)`;
-    }
-    ctx.clearRect(0,0,width,height);
-    for (const p of particles) {
-      const a = time * (.38 + p.depth) + p.phase;
-      const wave = Math.sin(a);
-      p.x -= dt * (p.speed + 4 * wave);
-      p.y += dt * p.speed * (p.kind ? .64 : -.68);
-      if (p.x < -32) p.x += width + 64;
-      if (p.y < -32) p.y += height + 64;
-      if (p.y > height + 32) p.y -= height + 64;
-      const x = p.x + p.depth * (wave * 14 - px * 22);
-      const y = p.y + p.depth * (Math.cos(a) * 12 - py * 17);
-      ctx.globalAlpha = (p.kind ? .72 : .5) + .22 * wave;
-      if (p.kind) {
-        const length = p.size;
-        const broad = length * (.2 + .8 * Math.abs(Math.cos(a * 1.3)));
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.rotate(a * .65 + wave);
-        ctx.drawImage(sprites[p.kind], -length / 2, -broad / 2, length, broad);
-        ctx.restore();
-      } else {
-        ctx.drawImage(sprites[0], x, y, p.size, p.size);
+    for (const id of ['education','skills','experience','projects','certifications']) {
+      lines.push('',id.toUpperCase());
+      const section=document.getElementById(id);
+      for (const el of section.querySelectorAll('.log-time,h3,.org,.log p,.log li,.groups p,.quests p,.tags,.quest-id a,.quest-id span,dt,dd,h4,.collection p')) {
+        if (el.matches('.log-time,.quest-id span')) lines.push('');
+        if (el.matches('.tags')) lines.push([...el.children].map(read).join(' · '));
+        else if (el.matches('a')) lines.push(el.href);
+        else lines.push(read(el));
       }
     }
-    if (!reduced.matches && !document.hidden) frame = requestAnimationFrame(draw);
+    return lines.join('\n');
   }
-  function syncMotion() {
-    cancelAnimationFrame(frame);
-    last = 0;
-    if (document.hidden) return;
-    if (reduced.matches) {
-      px = py = tx = ty = 0;
-      scene.style.transform = '';
-      draw(0);
-    } else frame = requestAnimationFrame(draw);
+  $('#copy-resume').onclick=async()=>{
+    const text=resumeText();
+    let copied=false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied=true;
+    } catch {
+      const box=document.createElement('textarea');
+      box.value=text;
+      box.style.cssText='position:fixed;top:0;opacity:0';
+      document.body.append(box);
+      box.select();
+      copied=document.execCommand('copy');
+      box.remove();
+      $('#copy-resume').focus({preventScroll:true});
+    }
+    if (copied) {
+      $('#copy-resume span').textContent='Résumé copied';
+      setTimeout(()=>$('#copy-resume span').textContent='Copy résumé',2400);
+    } else {
+      openPanel('manual-copy','Instant Dossier','Select and copy');
+      const textArea=document.createElement('textarea');
+      textArea.value=text;
+      textArea.readOnly=true;
+      textArea.setAttribute('aria-label','Résumé');
+      contents.append(textArea);
+      textArea.select();
+    }
+  };
+
+  // All existing bookmarks and the full text remain accessible without a battle.
+  const backdrop=$('.backdrop');
+  const links=all('#spine a');
+  const pages=all('#resume .page');
+  function sidebar(on) {
+    menu.setAttribute('aria-expanded',String(on));
+    spine.classList.toggle('open',on);
+    backdrop.hidden=!on;
+    journal.inert=on;
+    if (on) (spine.querySelector('[aria-current]')||links[0]).focus({preventScroll:true});
   }
-  addEventListener('pointermove', event => {
-    if (reduced.matches || event.pointerType !== 'mouse') return;
-    tx = 2 * event.clientX / width - 1;
-    ty = 2 * event.clientY / height - 1;
-  }, {passive:true});
-  document.addEventListener('pointerleave', () => { tx = ty = 0; });
-  addEventListener('resize', sizeCanvas, {passive:true});
-  document.addEventListener('visibilitychange', syncMotion);
-  reduced.addEventListener('change', syncMotion);
-  sizeCanvas();
-  syncMotion();
+  function track() {
+    if (playing) return;
+    let active=0;
+    while (active+1<pages.length && pages[active+1].offsetTop<=scrollY+innerHeight*.34) active++;
+    if (innerHeight+scrollY>=document.documentElement.scrollHeight-2) active=pages.length-1;
+    $('.counter b').textContent=order(active+1);
+    $('.counter').style.setProperty('--position',(active+1)/pages.length);
+    links.forEach((a,i)=>{
+      if (i===active) a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  function mode(game, hash='') {
+    if (dialog.open) closePanel(false);
+    sidebar(false);
+    playing=game;
+    document.body.className=game?'playing':'codex';
+    battle.hidden=!game;
+    $('#play').setAttribute('aria-pressed',String(game));
+    $('#codex').setAttribute('aria-pressed',String(!game));
+    stage.show(game);
+    if (game) {
+      if (location.hash) history.replaceState(null,'',location.pathname+location.search);
+      window.scrollTo({top:0,behavior:'instant'});
+    } else {
+      filterSeals('all');
+      all('#resume details').forEach(d=>d.open=true);
+      const destination=document.getElementById(hash.slice(1));
+      if (destination && journal.contains(destination)) destination.scrollIntoView({behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+      track();
+    }
+  }
+  $('#play').onclick=()=>mode(true);
+  $('#codex').onclick=()=>mode(false);
+  menu.onclick=()=>sidebar(backdrop.hidden);
+  backdrop.onclick=()=>sidebar(false);
+  compact.addEventListener('change',()=>sidebar(false));
+  document.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && !backdrop.hidden) {sidebar(false);menu.focus()}
+  });
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (a.matches('#spine a[href="#contact"], #hero a[href="#contact"]')) {
+      e.preventDefault();
+      sidebar(false);
+      showCamp();
+      return;
+    }
+    if (a.matches('.brand') && playing) {
+      e.preventDefault();
+      $('#encounter').focus();
+      return;
+    }
+    sidebar(false);
+    if (playing) mode(false,a.hash);
+    play('paper');
+  });
+  addEventListener('hashchange',()=>{
+    if (location.hash && playing) mode(false,location.hash);
+  });
+  addEventListener('scroll',track,{passive:true});
+  addEventListener('resize',track,{passive:true});
+  travel(0);
+  mode(!location.hash,location.hash);
 })();
