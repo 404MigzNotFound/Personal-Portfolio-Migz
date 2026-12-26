@@ -77,22 +77,20 @@ function islands() {
       .join("")
   );
 }
+const nodes = [
+  [53, 57],
+  [147, 32],
+  [147, 87],
+  [245, 58],
+  [346, 58],
+];
 function network() {
-  const nodes = [
-    [53, 57],
-    [147, 32],
-    [147, 87],
-    [245, 58],
-    [346, 58],
-  ];
   return (
-    `<g class="primary-path">${route("M53 57L147 32 245 58")}</g>
-     <g class="backup-path">${route("M53 57L147 87 245 58")}</g>` +
-    route("M245 58H346") +
+    '<g class="wires"></g>' +
     nodes
       .map(
         ([x, y], i) =>
-          `<g transform="translate(${x} ${y})"><rect x="-20" y="-13" width="40" height="26" rx="5"/>
+          `<g class="device-node" transform="translate(${x} ${y})"><rect x="-20" y="-13" width="40" height="26" rx="5"/>
  ${i === 0 || i === 4 ? '<path d="M0 13v6m-9 0h18"/><path class="pen" d="M-11 0h22"/>' : '<path d="M-12-4H12M-12 4H12M6-8l6 4-6 4M-6 0l-6 4 6 4"/>'}</g>`,
       )
       .join("")
@@ -140,7 +138,7 @@ const layers = [
   "Medium and High mirror the courtyard into a half-resolution texture. The wet stone’s normal map distorts that reflection.",
   "Bright lights bloom on Medium and High. ACES tone mapping shapes the final highlights, while the text stays in HTML.",
 ];
-export function preview(panel, n) {
+export function preview(panel, n, stage) {
   const caption = [
     "Check in sample staff",
     "Explore the rendering pipeline",
@@ -163,7 +161,55 @@ export function preview(panel, n) {
   function message(str) {
     feedback.textContent = str;
   }
-  const records = new Set();
+  const records = new Set(),
+    completed = new Set();
+  function extra(markup) {
+    const section = document.createElement("div");
+    section.className = "inspect";
+    section.innerHTML = markup;
+    feedback.after(section);
+    return section;
+  }
+  let admin;
+  if (n === 0) {
+    const parts = extra(
+      '<button aria-expanded="false">Administrator view</button><div hidden></div>',
+    );
+    admin = parts.querySelector("div");
+    const button = parts.querySelector("button");
+    button.onclick = () => {
+      admin.hidden = !admin.hidden;
+      button.setAttribute("aria-expanded", !admin.hidden);
+    };
+    roster();
+  }
+  function roster() {
+    admin.innerHTML = [0, 1]
+      .map(
+        (i) =>
+          `<div class="record"><span>${actions[0][i]}</span>${records.has(i) ? "Present" : "Awaiting check-in"}</div>`,
+      )
+      .join("");
+  }
+  if (n === 1) {
+    const control = extra(
+      `<span>Live courtyard layers</span><div class="answers">${["Rain", "Beams", "Skyline"].map((label) => `<button aria-pressed="true">${label}</button>`).join("")}</div>`,
+    );
+    control.querySelectorAll("button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          if (!stage?.())
+            return message(
+              "The 3D scene is unavailable. You can still explore each rendering step above.",
+            );
+          const enabled = b.getAttribute("aria-pressed") !== "true";
+          stage().layer(i, enabled);
+          b.setAttribute("aria-pressed", enabled);
+        }),
+    );
+  }
+  const score = n === 2 ? extra("<span>0 of 4 lessons solved</span>") : null;
+
   function checkIn(i) {
     if (i === 2) records.clear();
     const duplicate = records.has(i);
@@ -180,6 +226,7 @@ export function preview(panel, n) {
         "beforeend",
         `<div class="record"><span>${actions[0][j]}</span>Present</div>`,
       );
+    roster();
     svg.classList.toggle("duplicate", duplicate);
   }
   function lesson(i) {
@@ -190,6 +237,11 @@ export function preview(panel, n) {
     feedback.querySelectorAll("button").forEach(
       (b, index) =>
         (b.onclick = () => {
+          if (index === correct) {
+            completed.add(i);
+            score.textContent = completed.size + " of 4 lessons solved";
+            buttons[i].classList.add("solved");
+          }
           feedback.querySelector('[role="status"]').textContent =
             index === correct
               ? "Correct. " + explanation
@@ -202,30 +254,57 @@ export function preview(panel, n) {
         }),
     );
   }
-  const links = [true, true];
+  const edges = new Set(["01", "13", "02", "23", "34"]);
+  const nodeNames = ["PC", "A", "B", "Core", "Server"];
+  let start = -1;
+  function link(a, b) {
+    return a < b ? "" + a + b : "" + b + a;
+  }
+  function trace() {
+    const paths = [[0]],
+      seen = new Set([0]);
+    for (const path of paths) {
+      const last = path[path.length - 1];
+      if (last === 4) return path;
+      for (let i = 0; i < nodes.length; i++) {
+        if (!seen.has(i) && edges.has(link(last, i))) {
+          paths.push([...path, i]);
+          seen.add(i);
+        }
+      }
+    }
+    return [];
+  }
   function sendPacket(i) {
-    if (i >= 0 && i < 2) links[i] = !links[i];
+    if (i === 0 || i === 1) {
+      const key = link(0, i + 1);
+      if (!edges.delete(key)) edges.add(key);
+    }
     svg.querySelector(".parcel")?.remove();
-    ["primary-path", "backup-path"].forEach((key, index) => {
-      buttons[index].setAttribute("aria-pressed", links[index]);
-      svg
-        .querySelector("." + key)
-        .classList.toggle("disconnected", !links[index]);
-    });
-    const path = links[0]
-      ? "M53 57L147 32 245 58H346"
-      : links[1]
-        ? "M53 57L147 87 245 58H346"
-        : "M53 57";
-    const status = links[0] ? "Link A" : links[1] ? "Link B" : "No route";
+    buttons
+      .slice(0, 2)
+      .forEach((b, k) =>
+        b.setAttribute("aria-pressed", edges.has(link(0, k + 1))),
+      );
+    svg.querySelector(".wires").innerHTML = Array.from(edges, ([a, b]) =>
+      route("M" + nodes[a] + "L" + nodes[b]),
+    ).join("");
+    const hops = trace();
+    const connected = hops.length > 0;
+    const path = connected
+      ? "M" + hops.map((k) => nodes[k]).join("L")
+      : "M53 57";
+    const status = connected
+      ? hops[1] === 4
+        ? "direct connection"
+        : "Link " + nodeNames[hops[1]]
+      : "No route";
     if (i !== 2)
       return message(
-        status +
-          (links.some(Boolean)
-            ? " selected. Send a packet to test the route."
-            : " available. Enable a link to reconnect."),
+        connected
+          ? status + " selected. Send a packet to test the route."
+          : "No route available. Connect a path to the server.",
       );
-    const connected = links.some(Boolean);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const circle = document.createElementNS(
       "http://www.w3.org/2000/svg",
@@ -235,8 +314,12 @@ export function preview(panel, n) {
     circle.setAttribute("class", "parcel");
     svg.append(circle);
     const result = connected
-      ? "Delivered via " + status + " · 3 hops"
-      : "Dropped at the source · Both links are down";
+      ? "Delivered via " +
+        status +
+        " · " +
+        (hops.length - 1) +
+        (hops.length === 2 ? " hop" : " hops")
+      : "Dropped at the source · Server unreachable";
     if (reduced || !connected) {
       circle.setAttribute("cx", connected ? 346 : 53);
       circle.setAttribute("cy", connected ? 58 : 57);
@@ -253,6 +336,37 @@ export function preview(panel, n) {
     });
     circle.append(move);
     move.beginElement();
+  }
+  if (n === 3) {
+    const build = extra(
+      `<details><summary>Edit topology</summary><p>Select two devices to connect or disconnect them.</p><div class="answers">${nodeNames.map((v) => `<button>${v}</button>`).join("")}</div><button class="clear-map">Clear links</button></details>`,
+    );
+    const picks = [...build.querySelectorAll(".answers button")];
+    const icons = svg.querySelectorAll(".device-node");
+    const choose = (k) => {
+      if (start === -1) {
+        start = k;
+        message(nodeNames[k] + " selected. Pick another device.");
+      } else {
+        if (start !== k) {
+          const key = link(start, k);
+          if (!edges.delete(key)) edges.add(key);
+        }
+        start = -1;
+        sendPacket(-1);
+      }
+      picks.forEach((b, j) => b.setAttribute("aria-pressed", j === start));
+      icons.forEach((node, j) => node.classList.toggle("from", j === start));
+    };
+    picks.forEach((b, k) => {
+      b.onclick = () => choose(k);
+      icons[k].onclick = () => choose(k);
+    });
+    build.querySelector(".clear-map").onclick = () => {
+      if (start !== -1) choose(start);
+      edges.clear();
+      sendPacket(-1);
+    };
   }
   const run = [
     checkIn,

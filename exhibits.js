@@ -1,3 +1,4 @@
+import { rainGlass } from "./weather.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -82,6 +83,7 @@ export function buildExhibits({
   const wheel = new T.CylinderGeometry(1, 1, 1, 48);
   const rim = new T.TorusGeometry(1, 0.013, 5, 72);
   const dot = new T.OctahedronGeometry(0.05);
+  const accents = [];
   const updates = [],
     cables = [];
   const bases = new Map();
@@ -195,6 +197,24 @@ export function buildExhibits({
           c.arc(x, y, 11, 0, 7);
           c.fill();
         }
+      } else if (role === 1) {
+        const lines = [
+          "function checkIn(staff) {",
+          "  const id = staff.id;",
+          "  if (today.has(id)) {",
+          "    return 409;",
+          "  }",
+          "  today.add(id);",
+          "  return 201;",
+          "}",
+        ];
+        c.font = "19px monospace";
+        lines.forEach((line, i) => {
+          c.fillStyle = "#7194ae";
+          c.fillText(String(i + 1), 25, 91 + i * 28);
+          c.fillStyle = i === 3 ? "#ffb58b" : i === 6 ? "#a0edbf" : "#deeff7";
+          c.fillText(line, 62, 91 + i * 28);
+        });
       } else {
         for (let i = 0; i < 10; i++) {
           let x = 48 + 24 * (i % 4),
@@ -246,6 +266,7 @@ export function buildExhibits({
   stations.forEach((root, i) => {
     const light = glow(palette[i], 2.15),
       tint = glow(palette[i], 0.48);
+    accents.push([light, light.color.clone()]);
     const deck = (mat, y, r, h) => mount(root, mat, y, r, h);
     deck(slate, 0.14, 1.81, 0.28);
     deck(light, 0.294, 1.74, 0.035);
@@ -360,7 +381,51 @@ export function buildExhibits({
         1,
         spindle,
       );
+      // Raised metal cut from the same outline as the header mark.
+      const shapes = symbols[0]
+        .split("Z")
+        .filter((d) => d.trim())
+        .map((outline) => {
+          let x = 0,
+            y = 0;
+          const shape = new T.Shape();
+          for (const [, cmd, values] of outline.matchAll(
+            /([MLVH])([0-9. ]+)/g,
+          )) {
+            const pts = values.trim().split(/ +/).map(Number);
+            if (cmd === "H") x = pts[0];
+            else if (cmd === "V") y = pts[0];
+            else [x, y] = pts;
+            shape[cmd === "M" ? "moveTo" : "lineTo"](
+              (x - 46.5) * 0.01765,
+              (27 - y) * 0.01765,
+            );
+          }
+          shape.closePath();
+          return shape;
+        });
+      const titanium = silver.clone();
+      titanium.metalness = 0.46;
+      titanium.emissive.setHex(0x667884);
+      const emblem = mesh(
+        new T.ExtrudeGeometry(shapes, {
+          depth: 0.084,
+          bevelSize: 0.009,
+          bevelThickness: 0.012,
+          bevelSegments: 2,
+        }),
+        titanium,
+        0,
+        0,
+        0.095,
+        1,
+        1,
+        1,
+        spindle,
+      );
+      updates.push((t) => (spindle.rotation.y += Math.sin(t * 0.68) * 0.26));
       identity = (index) => {
+        emblem.visible = index === 0;
         badge.map = face(index);
       };
       ring(spindle, 1.15, light, 0, 0, 0.09);
@@ -417,6 +482,13 @@ export function buildExhibits({
           );
         });
       }
+      const mount = group(spindle, 0, -0.96, 0.48);
+      for (const side of [-1, 1]) {
+        mesh(box, metal, side * 0.87, 0.08, 0, 0.15, 0.24, 0.74, mount);
+        mesh(box, light, side * 0.87, 0.1, 0.38, 0.092, 0.032, 0.02, mount);
+      }
+      mesh(box, silver, 0, 0, 0.08, 2.65, 0.15, 0.86, mount);
+      pack(mount, mount.children);
       spindle.rotation.x = 0.31;
     }
     if (i === 2) {
@@ -454,10 +526,81 @@ export function buildExhibits({
       updates.push((t) => {
         cursor.position.x = Math.sin(t * 2) * 0.89;
       });
+      const running = new T.MeshBasicMaterial({
+        color: 0x8bf9c2,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+      });
+      const highlight = mesh(
+        plane,
+        running,
+        0,
+        0,
+        0.081,
+        1.8,
+        0.105,
+        1,
+        spindle,
+      );
+      updates.push((t) => {
+        const frame = Math.floor(t * 2) % 12;
+        const line = [0, 1, 2, 5, 6, 7, 0, 1, 2, 3, 4, 7][frame];
+        highlight.position.y = 0.67 - line * 0.113;
+        highlight.material.color.setHex(line === 3 ? 0xff815a : 0x8bf9c2);
+      });
       spindle.rotation.x = 0.24;
     }
     if (i === 3) {
-      const medal = group(spindle);
+      const cabinet = group(spindle);
+      const paper = texture(512, 256, (c) => {
+        c.fillStyle = "#ece5d0";
+        c.fillRect(0, 0, 512, 256);
+        ["Jamf", "Okta"].forEach((name, n) => {
+          const x = 256 * n;
+          c.strokeStyle = "#755f34";
+          c.lineWidth = 3;
+          c.strokeRect(x + 10, 10, 236, 236);
+          c.fillStyle = "#243547";
+          c.font = "bold 34px serif";
+          c.fillText(name, x + 22, 62);
+          c.font = "19px sans-serif";
+          c.fillText(n ? "Workforce Identity" : "Jamf School", x + 22, 100);
+          c.font = "15px sans-serif";
+          c.fillText(
+            n ? "Presales accreditation" : "Certified Associate",
+            x + 22,
+            126,
+          );
+          c.fillText("M. K. R. Albaniel", x + 22, 163);
+          c.fillStyle = "#a8833f";
+          c.beginPath();
+          c.arc(x + 198, 203, 24, 0, Math.PI * 2);
+          c.fill();
+        });
+      });
+      mesh(
+        plane,
+        new T.MeshBasicMaterial({ map: paper }),
+        0,
+        0.64,
+        0,
+        2.62,
+        1.25,
+        1,
+        cabinet,
+      );
+      for (const side of [-1, 1]) {
+        mesh(box, silver, 1.49 * side, 0, 0.12, 0.095, 3.05, 0.53, cabinet);
+        mesh(box, metal, 0, 1.48 * side, 0.13, 3.11, 0.15, 0.61, cabinet);
+        mesh(box, light, 0, 1.34 * side, 0.21, 2.84, 0.036, 0.12, cabinet);
+      }
+      mesh(box, metal, 0, 0, -0.11, 3, 2.86, 0.17, cabinet);
+      mesh(box, silver, 0, -0.055, 0.14, 2.92, 0.055, 0.5, cabinet);
+      pack(cabinet, cabinet.children);
+      mesh(plane, rainGlass(), 0, 0, 0.62, 2.91, 2.87, 1, cabinet);
+      const medal = group(spindle, 0, -0.7, 0.17);
+      medal.scale.setScalar(0.49);
       const shield = new T.Shape();
       shield.moveTo(0, 1.19);
       shield.lineTo(1.04, 0.8);
@@ -482,7 +625,8 @@ export function buildExhibits({
       ])
         rounded(medal, light, w, 0.15, 0.144, 0.045, x, y, 0.29).rotation.z = a;
       pack(medal, medal.children);
-      const halo = group(spindle, 0, 0, -0.29);
+      const halo = group(spindle, 0, -0.7, 0.1);
+      halo.scale.setScalar(0.43);
       ring(halo, 1.38, tint);
       dial(halo, 1.52, light, 60);
       const hex = new T.RingGeometry(0.32, 0.37, 6);
@@ -554,7 +698,13 @@ export function buildExhibits({
       }
     },
     identity,
-    animate(t) {
+    animate(t, lit, ease) {
+      for (let i = 0; i < accents.length; i++) {
+        const [mat, base] = accents[i];
+        const factor =
+          1 + ease * (((lit === i ? 1.6 : 1) * base.g) / mat.color.g - 1);
+        mat.color.multiplyScalar(factor);
+      }
       for (const update of updates) update(t);
     },
   };

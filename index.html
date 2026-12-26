@@ -11,8 +11,67 @@
     </title>
     <meta
       name="description"
-      content="Miguel Karlo R. Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
+      content="Explore Miguel Karlo R. Albaniel’s Apple deployments, identity integrations and full-stack projects. Try a troubleshooting scenario or read the résumé."
     />
+    <link
+      rel="canonical"
+      href="https://404migznotfound.github.io/Personal-Portfolio-Migz/"
+    />
+    <meta name="theme-color" content="#101722" />
+    <meta property="og:type" content="profile" />
+    <meta
+      property="og:title"
+      content="Miguel Karlo R. Albaniel · Integration Engineer"
+    />
+    <meta
+      property="og:description"
+      content="Explore Miguel Karlo R. Albaniel’s Apple deployments, identity integrations and full-stack projects. Try a troubleshooting scenario or read the résumé."
+    />
+    <meta
+      property="og:url"
+      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/"
+    />
+    <meta
+      property="og:image"
+      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/portfolio.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Four engineering exhibits in Miguel Albaniel’s nighttime courtyard"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://404migznotfound.github.io/Personal-Portfolio-Migz/",
+        "mainEntity": {
+          "@type": "Person",
+          "name": "Miguel Karlo R. Albaniel",
+          "url": "https://404migznotfound.github.io/Personal-Portfolio-Migz/",
+          "image": "https://404migznotfound.github.io/Personal-Portfolio-Migz/profile.png",
+          "jobTitle": "Integration Engineer",
+          "worksFor": { "@type": "Organization", "name": "Power Mac Center" },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "Quezon City University"
+          },
+          "knowsAbout": [
+            "Apple device management",
+            "Jamf School",
+            "PHP",
+            "Flutter",
+            "JavaScript"
+          ],
+          "sameAs": [
+            "https://www.linkedin.com/in/miguel-karlo-albaniel/",
+            "https://github.com/404MigzNotFound"
+          ]
+        }
+      }
+    </script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="icon" href="./mka.svg" type="image/svg+xml" />
     <link
@@ -22,7 +81,7 @@
       href="./fonts/space-grotesk.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./journal.css?v=5" />
+    <link rel="stylesheet" href="./journal.css?v=6" />
     <script type="importmap">
       {
         "imports": {
@@ -31,7 +90,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=5"></script>
+    <script type="module" src="./journal.js?v=6"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -88,11 +147,21 @@
       </div>
       <h1>Miguel Karlo R. <em>Albaniel</em></h1>
       <p>
-        I deploy Macs and iPads for schools and businesses. I also build
-        software for the web.
+        I help schools and businesses manage Apple devices and identity
+        systems.<br class="wide" />
+        I build software for learning, attendance and network simulation.
       </p>
       <div id="tech" aria-hidden="true"><i></i><span>Jamf</span><i></i></div>
     </main>
+    <div id="scene-controls">
+      <button id="previous" aria-label="Previous station">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button id="next" aria-label="Next station">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <div id="mobile-label" role="status"></div>
+    </div>
     <nav aria-label="Portfolio stations">
       <button data-go="0"><small>01</small>Identity</button>
       <button data-go="1"><small>02</small>Operations</button>
@@ -101,26 +170,35 @@
     </nav>
     <footer>
       <div id="hint">Select a station to explore</div>
-      <div class="dock">
+      <div class="tour">
+        <button id="orbit" aria-pressed="false">Free orbit</button>
         <button id="demos">
           <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg>Try
           simulations
         </button>
+        <button id="diagnose">Troubleshoot</button>
+      </div>
+      <div class="dock">
+        <button id="explore">Explore my work</button>
+        <a href="./resume/">View résumé</a>
         <button id="contact-btn">
           <svg viewBox="0 0 24 24">
             <rect x="2" y="5" width="20" height="14" rx="3" />
             <path d="m3 6 9 7 9-7" /></svg
-          >Contact
+          >Contact me
         </button>
       </div>
     </footer>
     <noscript
-      ><a class="plain" href="./Miguel-Albaniel-Resume.pdf"
+      ><a class="plain" href="./resume/"
         >View résumé · Miguel Karlo R. Albaniel</a
       ></noscript
     >
     <dialog aria-labelledby="title">
       <div class="bar">
+        <button id="return" class="extra" aria-label="Back" hidden>
+          <svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>
+        </button>
         <span id="number" aria-hidden="true" class="extra"></span>
         <h2 id="title"></h2>
         <a
@@ -146,8 +224,13 @@
           <button data-view="certifications">Credentials</button>
           <button data-view="contact">Contact</button>
         </div>
+        <div id="tickets" class="extra" hidden></div>
         <div id="cases" class="extra" hidden></div>
         <div id="lab" hidden></div>
+        <div class="extra resources" hidden>
+          <button id="practice">Troubleshooting lab</button
+          ><a href="./samples/">Work samples</a>
+        </div>
         <div id="identity">
           <svg class="resume-mark" viewBox="0 0 93 48" aria-hidden="true">
             <use href="#monogram" />

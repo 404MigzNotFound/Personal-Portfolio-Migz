@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Engineering work samples · Miguel Karlo R. Albaniel</title>
+    <meta
+      name="description"
+      content="Explore a fictional school deployment, support decision tree, attendance API and database model. Includes a printable checklist and training slides."
+    />
+    <link
+      rel="canonical"
+      href="https://404migznotfound.github.io/Personal-Portfolio-Migz/samples/"
+    />
+    <meta
+      property="og:title"
+      content="Engineering work samples · Miguel Karlo R. Albaniel"
+    />
+    <meta
+      property="og:description"
+      content="Explore a fictional school deployment, support decision tree, attendance API and database model. Includes a printable checklist and training slides."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/samples/"
+    />
+    <meta
+      property="og:image"
+      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/portfolio.jpg"
+    />
+    <link rel="icon" href="../mka.svg" />
+    <link rel="stylesheet" href="../reader.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "url": "https://404migznotfound.github.io/Personal-Portfolio-Migz/samples/",
+        "author": {
+          "@type": "Person",
+          "name": "Miguel Karlo R. Albaniel",
+          "url": "https://404migznotfound.github.io/Personal-Portfolio-Migz/",
+          "image": "https://404migznotfound.github.io/Personal-Portfolio-Migz/profile.png",
+          "jobTitle": "Integration Engineer",
+          "worksFor": { "@type": "Organization", "name": "Power Mac Center" },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "Quezon City University"
+          },
+          "knowsAbout": [
+            "Apple device management",
+            "Jamf School",
+            "PHP",
+            "Flutter",
+            "JavaScript"
+          ],
+          "sameAs": [
+            "https://www.linkedin.com/in/miguel-karlo-albaniel/",
+            "https://github.com/404MigzNotFound"
+          ]
+        }
+      }
+    </script>
+    <script type="module" src="../reader.js"></script>
+  </head>
+  <body class="samples">
+    <header>
+      <a class="home" href="../"
+        ><img src="../mka.svg" alt="MKA" width="44" height="44" />Portfolio</a
+      >
+      <a href="../resume/">Résumé</a><button id="print" hidden>Print</button>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="meta">Miguel Karlo R. Albaniel · Field notes</div>
+        <h1>Engineering <em>work samples</em></h1>
+        <p class="lead">From an iPad pilot to a check-in API.</p>
+        <p>
+          These examples use a fictional school and sample records. They
+          illustrate my approach without sharing client documents or internal
+          systems.
+        </p>
+      </div>
+      <nav aria-label="Work samples">
+        <a href="#pilot">01 Pilot brief</a
+        ><a href="#deployment">02 Architecture</a>
+        <a href="#rollout">03 Checklist</a
+        ><a href="#diagnosis">04 Troubleshooting</a>
+        <a href="#database">05 Data model</a><a href="#api">06 API</a>
+        <a href="#training">07 Training</a
+        ><a href="#pipeline">08 Render pipeline</a>
+        <a href="#learning">09 Learning map</a
+        ><a href="#topology">10 Network simulator</a>
+      </nav>
+      <section id="pilot">
+        <div class="meta">01 / Proof of concept · Fictional pilot</div>
+        <h2>Can one class start a lesson on managed iPads?</h2>
+        <p>
+          Harbor School wants to test a reading app before equipping every
+          classroom. The pilot includes 25 managed iPads, one teacher and one
+          directory group.
+        </p>
+        <dl>
+          <dt>Scope</dt>
+          <dd>
+            Enroll the pilot devices in Jamf School, assign Atlas to Class 8 and
+            verify that a learner can open it. Other classes stay outside the
+            pilot.
+          </dd>
+          <dt>Participants</dt>
+          <dd>
+            The school IT lead owns enrollment and licenses. The teacher
+            confirms that the reading lesson opens.
+          </dd>
+          <dt>Pass conditions</dt>
+          <dd>
+            All 25 devices check in, show the app in inventory and launch the
+            lesson. A device outside the group receives no assignment.
+          </dd>
+          <dt>Evidence</dt>
+          <dd>
+            Record the inventory count, assignment scope, app version and
+            teacher’s test result. Use device labels in place of student names.
+          </dd>
+          <dt>Decision</dt>
+          <dd>
+            Hold expansion if any check fails. Remove the pilot assignment if
+            the wrong group receives the app. Retest before proceeding.
+          </dd>
+        </dl>
+        <a class="demo" href="../#cases/proof"
+          >Explore proof-of-concept work →</a
+        >
+      </section>
+      <section id="deployment">
+        <div class="meta">02 / Deployment architecture</div>
+        <h2>How an app reaches the classroom</h2>
+        <figure>
+          <div class="flow">
+            <span>Directory<small>Class membership</small></span
+            ><span
+              >Apple School Manager<small>Devices and app licenses</small></span
+            >
+          </div>
+          <div class="down">↓</div>
+          <div class="node">
+            Jamf School<small>Enrollment, scope and app assignment</small>
+          </div>
+          <div class="down">↓</div>
+          <div class="flow">
+            <span>Class 8 iPads<small>Receive Atlas</small></span
+            ><span>Other devices<small>Outside scope</small></span>
+          </div>
+          <figcaption>
+            Two inputs inform the assignment. A matching group and an available
+            license are both required for this pilot.
+          </figcaption>
+        </figure>
+        <a class="demo" href="../#lab/devices">Try enrolling a device →</a>
+      </section>
+      <section id="rollout">
+        <div class="meta">03 / Deployment checklist</div>
+        <h2>Prepare and verify the pilot</h2>
+        <p>
+          Mark each step during the exercise. The checklist resets on reload.
+        </p>
+        <div class="tasks">
+          <label
+            ><input type="checkbox" />Confirm the 25 device labels and the Class
+            8 roster.</label
+          >
+          <label
+            ><input type="checkbox" />Check the Atlas license count against the
+            roster.</label
+          >
+          <label
+            ><input type="checkbox" />Enroll one test iPad and verify its last
+            check-in.</label
+          >
+          <label
+            ><input type="checkbox" />Assign the app to the pilot group and
+            confirm installation.</label
+          >
+          <label
+            ><input type="checkbox" />Verify a device outside the group is
+            unaffected.</label
+          >
+          <label
+            ><input type="checkbox" />Check all 25 devices, then record the
+            teacher’s launch test.</label
+          >
+          <label
+            ><input type="checkbox" />Review exceptions and agree on a handover
+            or rollback.</label
+          >
+        </div>
+        <div class="actions">
+          <output id="progress" aria-live="polite"
+            >0 of 7 checks complete</output
+          ><button id="reset">Reset</button>
+        </div>
+      </section>
+      <section id="diagnosis">
+        <div class="meta">04 / Troubleshooting flowchart</div>
+        <h2>Why is Atlas missing?</h2>
+        <figure class="decision">
+          <div>
+            <span>Has the iPad checked in?</span
+            ><span>No → Finish enrollment and sync.</span>
+          </div>
+          <div class="down">Yes ↓</div>
+          <div>
+            <span>Is it in the assigned group?</span
+            ><span>No → Review the directory scope.</span>
+          </div>
+          <div class="down">Yes ↓</div>
+          <div>
+            <span>Is a license available?</span
+            ><span>No → Review the license pool.</span>
+          </div>
+          <div class="down">Yes ↓</div>
+          <div class="node">Inspect the install status and confirm launch.</div>
+          <figcaption>
+            After each correction, repeat the failed check before moving down
+            the tree.
+          </figcaption>
+        </figure>
+        <a class="demo" href="../#tickets/missing-app"
+          >Investigate the missing app →</a
+        >
+      </section>
+      <section id="database">
+        <div class="meta">05 / Attendance · Example database model</div>
+        <h2>One staff member, one check-in per day</h2>
+        <figure>
+          <div class="flow schema">
+            <span
+              >staff<small>id · primary key</small
+              ><small>display_name</small></span
+            ><strong>1 → many</strong>
+            <span
+              >attendance<small>id · primary key</small
+              ><small>staff_id · foreign key</small><small>school_day</small
+              ><small>checked_in_at</small></span
+            >
+          </div>
+          <figcaption>
+            Example schema. The unique pair (staff_id, school_day) keeps a retry
+            from creating a second record. The service derives the day using
+            school time in Asia/Manila.
+          </figcaption>
+        </figure>
+        <a class="demo" href="../#projects/attendance"
+          >Check in and inspect the administrator view →</a
+        >
+      </section>
+      <section id="api">
+        <div class="meta">06 / Example API contract · Fictional records</div>
+        <h2>Saving a check-in</h2>
+        <p>
+          The example client sends a staff identifier. The service validates the
+          request against the signed-in staff account and records server time.
+        </p>
+        <pre><code>POST /attendance
+Content-Type: application/json
+
+{"staff_id": "B"}</code></pre>
+        <pre><code>201 Created
+{"staff_id": "B", "school_day": "2026-09-08",
+ "checked_in_at": "08:01:02+08:00"}</code></pre>
+        <dl>
+          <dt>409 Conflict</dt>
+          <dd>
+            A check-in for this staff member and day already exists. Keep the
+            original time and show it in the log.
+          </dd>
+          <dt>GET /attendance</dt>
+          <dd>
+            For this sample, an administrator can read the day’s rows. After a
+            duplicate submission the count stays at one.
+          </dd>
+        </dl>
+        <p>
+          The endpoint names illustrate a possible contract. The simulation runs
+          locally.
+        </p>
+        <a class="demo" href="../#lab/attendance">Test the example API →</a>
+      </section>
+      <section id="training">
+        <div class="meta">07 / Client training excerpt</div>
+        <h2>A teacher’s first five minutes</h2>
+        <div id="slides" aria-live="polite">
+          <article>
+            <small>01 / 03 · Before class</small>
+            <h3>Check the device label.</h3>
+            <p>
+              Use the iPad assigned to Class 8. Connect to the school network.
+              Check that Atlas appears on the Home Screen or in the App Library.
+            </p>
+          </article>
+          <article>
+            <small>02 / 03 · Run a lesson</small>
+            <h3>Open the sample reading.</h3>
+            <p>
+              Launch Atlas and select the practice lesson. Confirm that the
+              first page opens before handing devices to the class.
+            </p>
+          </article>
+          <article>
+            <small>03 / 03 · Report a problem</small>
+            <h3>Give IT a useful starting point.</h3>
+            <p>
+              Report the device label, time and exact message. Say whether one
+              iPad or the whole class is affected. Leave student details out of
+              screenshots.
+            </p>
+          </article>
+        </div>
+        <div class="actions" id="pager" hidden>
+          <button>Previous slide</button><button>Next slide</button>
+        </div>
+      </section>
+      <section id="pipeline">
+        <div class="meta">08 / Portfolio · Rendering architecture</div>
+        <h2>The courtyard renderer</h2>
+        <figure>
+          <div class="flow">
+            <span
+              >Texture worker<small>Color, normals and roughness</small></span
+            ><span>Camera and scene<small>Visible instances</small></span>
+          </div>
+          <div class="down">↓</div>
+          <div class="node">Three.js WebGL renderer</div>
+          <div class="down">↓</div>
+          <div class="flow">
+            <span>Low<small>Direct render and light pools</small></span
+            ><span
+              >Medium and High<small>Planar reflection and bloom</small></span
+            >
+          </div>
+        </figure>
+        <a class="demo" href="../#projects/portfolio">Toggle live layers →</a>
+      </section>
+      <section id="learning">
+        <div class="meta">09 / Skillgrid · Learning flow</div>
+        <h2>Following a learning path</h2>
+        <figure>
+          <div class="flow">
+            <span>Track map<small>Choose a node</small></span
+            ><span>Lesson and lab<small>Experiment and answer</small></span
+            ><span>Progress<small>Save and return</small></span>
+          </div>
+          <figcaption>
+            Each lesson connects an explanation to a hands-on exercise. The
+            portfolio demo uses four sample questions and keeps its own
+            temporary progress.
+          </figcaption>
+        </figure>
+        <a class="demo" href="../#projects/skillgrid">Play the map →</a>
+      </section>
+      <section id="topology">
+        <div class="meta">10 / PacketForge · Simulation architecture</div>
+        <h2>Where does the packet stop?</h2>
+        <figure>
+          <div class="node">PC</div>
+          <div class="down">↓</div>
+          <div class="flow"><span>Router A</span><span>Router B</span></div>
+          <div class="down">↓</div>
+          <div class="node">Core → Server</div>
+          <figcaption>
+            The miniature stores links as a graph. Each send searches for a path
+            with the fewest hops and animates the packet along it. Break one
+            link and try the backup path.
+          </figcaption>
+        </figure>
+        <a class="demo" href="../#projects/packetforge">Edit the network →</a>
+      </section>
+    </main>
+    <footer>
+      <a href="../">Back to the courtyard</a
+      ><a href="../#contact">Contact Miguel</a>
+    </footer>
+  </body>
+</html>

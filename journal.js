@@ -173,17 +173,24 @@ function chooseProject(n) {
     project.hidden = i !== n;
     chooser[i].setAttribute("aria-pressed", i === n);
   });
+  stage?.resetLayers();
   const panel = $("#preview");
   panel.replaceChildren();
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=5"),
-    ({ preview }) => preview(panel, n),
+    () => import("./previews.js?v=6"),
+    ({ preview }) => preview(panel, n, () => stage),
   );
   content.scrollTop = 0;
 }
-chooser.forEach((b, i) => (b.onclick = () => chooseProject(i)));
+chooser.forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      chooseProject(i);
+      remember("projects", i);
+    }),
+);
 function shortcut(container, text, target) {
   const b = document.createElement("button");
   b.className = "extra jump";
@@ -270,13 +277,15 @@ for (const [i, entry] of education.entries()) {
 const work = $("#work");
 const tabs = all("#views button");
 function stationHeading() {
-  $("#title").textContent = labels[active] || "Résumé";
+  $("#title").textContent =
+    view === "tickets" ? "Troubleshooting" : labels[active] || "Résumé";
   $("#number").textContent = "0" + (active + 1);
   dialog.dataset.station = active;
   work.textContent = active === 1 ? "Experience" : "Projects";
   work.dataset.view = active === 1 ? "experience" : "projects";
   for (const tab of tabs) {
-    tab.hidden = !views[active]?.includes(tab.dataset.view);
+    tab.hidden =
+      view === "tickets" || !views[active]?.includes(tab.dataset.view);
     tab.setAttribute("aria-pressed", tab.dataset.view === view);
   }
 }
@@ -286,6 +295,26 @@ function switchView(id, initDemo = true, selection = 0) {
   stationHeading();
   for (const section of sections)
     section.hidden = active >= 0 && section.id !== id;
+  if (id !== "projects") stage?.resetLayers();
+  $("#views").hidden = id === "tickets";
+  const desk = $("#tickets");
+  desk.hidden = id !== "tickets";
+  $(".resources").hidden = ![
+    "lab",
+    "cases",
+    "experience",
+    "projects",
+    "tickets",
+  ].includes(id);
+  $("#practice").hidden = id === "tickets";
+  if (!desk.hidden)
+    loadPart(
+      desk,
+      id,
+      () => import("./tickets.js"),
+      (m) =>
+        m.startTickets(desk, selection, (n) => remember("tickets", n, true)),
+    );
   lab.hidden = id !== "lab";
   const cases = $("#cases");
   cases.hidden = id !== "cases";
@@ -304,14 +333,14 @@ function switchView(id, initDemo = true, selection = 0) {
     loadPart(
       cases,
       id,
-      () => import("./fieldwork.js"),
-      (m) => m.caseStudy(cases, selection, goTo),
+      () => import("./fieldwork.js?v=6"),
+      (m) => m.caseStudy(cases, selection, goTo, (n) => remember("cases", n)),
     );
   if (id === "skills" && !$("#skills .tool-icon"))
     loadPart(
       $("#skills"),
       id,
-      () => import("./fieldwork.js"),
+      () => import("./fieldwork.js?v=6"),
       (m) => m.skills(skillToggles, goTo),
     );
   if (id === "projects") chooseProject(selectedProject);
@@ -323,33 +352,43 @@ function switchLab(tab) {
   active = tab === 3 ? 2 : 1;
   switchView("lab", false);
   stage?.focus(active);
+  remember("lab", tab);
 }
 function goTo(index, id, selection) {
   active = index;
   switchView(id || views[index][0], true, selection);
+  remember(view, selection);
   stage?.focus(index);
-  $("#views button[aria-pressed=true]").focus({ preventScroll: true });
+  ($("#views button[aria-pressed=true]:not([hidden])") || $("#close")).focus({
+    preventScroll: true,
+  });
 }
-tabs.forEach((tab) => (tab.onclick = () => switchView(tab.dataset.view)));
+tabs.forEach((tab) => (tab.onclick = () => goTo(active, tab.dataset.view)));
 all("[data-to]").forEach(
   (button) => (button.onclick = () => goTo(+button.dataset.to)),
 );
-function show(index = -1, destination = "") {
+function show(index = -1, destination = "", selection = 0) {
   active = index;
   const resume = index < 0;
   $("#identity").hidden = !resume;
   $("#filters").hidden = resume;
   filter(true);
+  for (const c of cards) c.classList.remove("target");
   for (const d of all("section details")) d.open = resume;
   for (const project of projects) project.hidden = false;
   selectJob(0);
   skillToggles.forEach((b, i) => b.setAttribute("aria-expanded", i === 0));
-  selectedProject = 0;
+  selectedProject = destination === "projects" ? selection : 0;
   $(".download").hidden = copy.hidden = !resume;
   copy.textContent = "Copy all";
   $("#email-copy").textContent = "Copy";
   dialog.classList.toggle("drawer", !resume);
-  switchView(resume ? "resume" : destination || views[index][0]);
+  switchView(
+    resume ? "resume" : destination || views[index][0],
+    true,
+    selection,
+  );
+  remember(view, selection);
   if (!dialog.open) dialog.showModal();
   content.scrollTop = 0;
   stage?.focus(index, resume);
@@ -365,6 +404,15 @@ function sizePanel(full) {
 }
 $("#expand").onclick = () => sizePanel(!dialog.classList.contains("expanded"));
 dialog.onclose = () => {
+  if (dialog.open) return;
+  stage?.resetLayers();
+  if (location.hash) {
+    const depth = history.state?.portfolioDepth || 0;
+    if (depth) {
+      returningHome = true;
+      history.go(-depth);
+    } else history.replaceState(null, "", location.pathname + location.search);
+  }
   active = -1;
   view = "";
   sizePanel(false);
@@ -377,9 +425,17 @@ $("#close").onclick = () => dialog.close();
 $("#resume").onclick = () => show();
 $("#contact-btn").onclick = () => show(3, "contact");
 $("#demos").onclick = () => show(1, "lab");
+$("#diagnose").onclick = () => show(1, "tickets");
+$("#practice").onclick = () => goTo(1, "tickets", active === 2 ? 4 : 0);
+$("#explore").onclick = () => show(2);
+$("#return").onclick = () => history.back();
 copy.onclick = () => {
   content.querySelectorAll("details").forEach((d) => (d.open = true));
-  const links = new Set([...content.querySelectorAll("a")].map((a) => a.href));
+  const links = new Set(
+    [...content.querySelectorAll("a")]
+      .filter((a) => !a.closest(".extra"))
+      .map((a) => a.href),
+  );
   const value = content.innerText + "\n" + [...links].join("\n");
   copyText(copy, value);
 };
@@ -446,17 +502,148 @@ toggle.onclick = async () => {
     audio.paused ? "m16 10 5 5m0-5-5 5" : "M16 9q3 3 0 6M19 6q6 6 0 12",
   );
 };
+const slugs = ["attendance", "portfolio", "skillgrid", "packetforge"];
+const issues = [
+  "missing-app",
+  "directory",
+  "sign-in",
+  "unmanaged-mac",
+  "duplicate",
+];
+const demos = ["devices", "sign-in", "endpoint", "attendance"];
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+const credentialKeys = cards.map((c) =>
+  slug(c.dataset.issuer + "-" + getText(c.querySelector("h3"))),
+);
+const linkButton = (box, caption, path) => {
+  const b = document.createElement("button");
+  b.className = "extra cred-link";
+  b.textContent = caption;
+  b.onclick = () => {
+    const url = new URL(location.href);
+    url.hash = path;
+    copyText(b, url.href);
+    setTimeout(() => (b.textContent = caption), 2000);
+  };
+  box.append(b);
+};
+cards.forEach((c, i) =>
+  linkButton(c, "Copy credential link", "credential/" + credentialKeys[i]),
+);
+projects.forEach((project, i) => {
+  const links = document.createElement("div");
+  links.className = "extra details-actions";
+  linkButton(links, "Copy project link", "projects/" + slugs[i]);
+  const a = document.createElement("a");
+  a.href = "./samples/#" + ["database", "pipeline", "learning", "topology"][i];
+  a.textContent = "Architecture";
+  links.append(a);
+  project.append(links);
+});
+let restoring = false,
+  returningHome = false;
+function remember(id, n, replace = false) {
+  if (restoring) return;
+  const key =
+    id === "projects"
+      ? "projects/" + slugs[selectedProject]
+      : id === "tickets"
+        ? "tickets/" + issues[n || 0]
+        : id === "lab"
+          ? "lab/" + demos[active === 2 ? 3 : n || 0]
+          : id === "cases" && n === 1
+            ? "cases/proof"
+            : id;
+  const hash = "#" + key;
+  if (location.hash !== hash) {
+    const depth = (history.state?.portfolioDepth || 0) + (replace ? 0 : 1);
+    history[replace ? "replaceState" : "pushState"](
+      {
+        portfolioDepth: depth,
+        fromLink:
+          history.state?.fromLink ||
+          (!history.state?.portfolioDepth && !!location.hash),
+      },
+      "",
+      hash,
+    );
+  }
+  updateBack();
+}
+function updateBack() {
+  $("#return").hidden = !(
+    history.state?.portfolioDepth > 1 ||
+    (history.state?.portfolioDepth && history.state.fromLink)
+  );
+}
 function route() {
-  const target = sections.find((s) => "#" + s.id === location.hash);
-  if (target) show(+target.dataset.index, target.id);
-  else if (location.hash === "#resume") show();
-  else if (dialog.open) dialog.close();
+  if (returningHome) {
+    returningHome = false;
+    if (location.hash)
+      history.replaceState(null, "", location.pathname + location.search);
+    return;
+  }
+  restoring = true;
+  const [id, param] = location.hash.slice(1).split("/");
+  const section = sections.find((s) => s.id === id);
+  const lookup = (list) => Math.max(0, list.indexOf(param));
+  for (const c of cards) c.classList.remove("target");
+  if (section)
+    show(+section.dataset.index, id, id === "projects" ? lookup(slugs) : 0);
+  else if (id === "resume") show();
+  else if (id === "cases") show(1, id, param === "proof" ? 1 : 0);
+  else if (id === "tickets") show(1, id, lookup(issues));
+  else if (id === "lab") show(lookup(demos) === 3 ? 2 : 1, id, lookup(demos));
+  else if (id === "credential" && credentialKeys.includes(param)) {
+    show(3, "certifications");
+    const card = cards[credentialKeys.indexOf(param)];
+    card.classList.add("target");
+    card.scrollIntoView({ block: "center" });
+  } else if (dialog.open) dialog.close();
+  updateBack();
+  restoring = false;
 }
 route();
-window.addEventListener("hashchange", route);
+window.addEventListener("popstate", route);
+
+// Swipes originate on the sheet header. Native scrolling inside the sheet and
+// free orbit on the canvas retain their own independent pointer streams.
+const grip = $(".bar");
+let gesture;
+grip.onpointerdown = (e) => {
+  if (!e.isPrimary || e.target.closest("button,a") || !$("#expand").offsetWidth)
+    return;
+  grip.setPointerCapture(e.pointerId);
+  gesture = { y: e.clientY, full: dialog.classList.contains("expanded") };
+  dialog.classList.add("dragging");
+};
+grip.onpointermove = (e) => {
+  if (!gesture) return;
+  const dy = e.clientY - gesture.y;
+  dialog.style.transform =
+    "translateY(" + Math.max(-36, dy < 0 ? dy * 0.34 : dy) + "px)";
+};
+function release(e) {
+  if (!gesture) return;
+  dialog.style.transform = "";
+  dialog.classList.remove("dragging");
+  const dy = e.clientY - gesture.y;
+  if (e.type === "pointerup") {
+    if (dy < -36) sizePanel(true);
+    else if (dy > 48 && gesture.full) sizePanel(false);
+    else if (dy > 84) dialog.close();
+  }
+  gesture = null;
+}
+grip.onpointerup = grip.onpointercancel = release;
 quality.onchange = () => stage?.quality(quality.value);
 Promise.all([
-  import("./stage.js?v=5"),
+  import("./stage.js?v=6"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
 ])
   .then(([{ createStage }, layers]) => {

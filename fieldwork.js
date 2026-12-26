@@ -148,7 +148,7 @@ const cases = [
     link: "See the role and responsibilities",
   },
 ];
-export function caseStudy(panel, selected, go) {
+export function caseStudy(panel, selected, go, onSelect) {
   const study = cases[selected];
   panel.innerHTML = `<div class="study-switch" role="group" aria-label="Case studies">${cases.map((item, i) => `<button aria-pressed="${i === selected}" data-case="${i}">${item.name}</button>`).join("")}</div>
   <div class="micro">Power Mac Center · Integration Engineer</div>
@@ -165,7 +165,8 @@ export function caseStudy(panel, selected, go) {
   }
   for (const button of panel.querySelectorAll("[data-case]"))
     button.onclick = () => {
-      caseStudy(panel, +button.dataset.case, go);
+      caseStudy(panel, +button.dataset.case, go, onSelect);
+      onSelect(+button.dataset.case);
       panel
         .querySelector('[data-case][aria-pressed="true"]')
         .focus({ preventScroll: true });

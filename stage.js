@@ -1,4 +1,5 @@
-import { buildExhibits } from "./exhibits.js?v=5";
+import { surroundings, canopy } from "./weather.js";
+import { buildExhibits } from "./exhibits.js?v=6";
 import { makeVisibility } from "./visibility.js";
 import * as T from "three";
 
@@ -78,6 +79,7 @@ export function createStage(canvas, buttons, open, initial, layers) {
     });
     if (cellSize) visibility.add(group, cellSize);
     else scene.add(group);
+    return group;
   }
   const amber = glow("#ffc78a", 2.6),
     teal = glow("#a3dfe5", 2.3);
@@ -142,8 +144,8 @@ export function createStage(canvas, buttons, open, initial, layers) {
             0.03,
           ]);
   }
-  batch(box, glow(0x06101b), towers);
-  batch(box, glow(0xffdcad, 1.32), windows, 5);
+  const skyline = batch(box, glow(0x06101b), towers);
+  const offices = batch(box, glow(0xffdcad, 1.32), windows, 5);
   for (let side of [-1, 1]) {
     for (let j = 0; j < 11; j++) {
       const z = 9 - j * 3.6,
@@ -204,12 +206,7 @@ export function createStage(canvas, buttons, open, initial, layers) {
   batch(box, slate, pillars, 4);
   batch(box, metal, trim, 4);
   batch(box, amber, lights);
-  batch(
-    new T.OctahedronGeometry(),
-    new T.MeshStandardMaterial({ color: 0x35534e }),
-    leaves,
-    2.25,
-  );
+  batch(new T.OctahedronGeometry(), canopy(), leaves, 2.25);
   // Racks share one batch per finish, with individually phased activity LEDs.
   const cabinets = [],
     trays = [],
@@ -298,10 +295,11 @@ export function createStage(canvas, buttons, open, initial, layers) {
     targets = [],
     pools = [],
     crowns = [];
+  const beams = [];
   const beamGeometry = new T.CylinderGeometry(0.29, 1.95, 8, 32, 1, true);
   buttons.forEach((button, i) => {
     const x = (i - 1.5) * 4.42,
-      z = i === 0 || i === 3 ? 0 : -1.25;
+      z = [0.18, -1.16, -0.68, 0.23][i];
     const root = new T.Group();
     root.position.set(x, 0, z);
     scene.add(root);
@@ -330,6 +328,7 @@ export function createStage(canvas, buttons, open, initial, layers) {
       fragmentShader:
         "varying vec2 v;uniform vec3 tint;void main(){float a=pow(abs(cos(v.x*6.283)),2.)*pow(1.-v.y,1.6);gl_FragColor=vec4(tint,.14*a*smoothstep(0.,.14,v.y));}",
     });
+    beams.push(beam);
     mesh(beamGeometry, beam, 0, 5.37, z, 1, 1, 1).position.x = x;
     crowns.push(haze(x, 4.65, z + 0.55, color, 4, 2.5, 0.13));
     const pool = mesh(
@@ -352,6 +351,17 @@ export function createStage(canvas, buttons, open, initial, layers) {
     pools.push(pool);
     haze(x, 0.45, z + 1, color, 5, 1.1, 0.44);
     haze(x, 0.025, z + 1.4, color, 3, 0.25, 0.6);
+  });
+  const world = surroundings({
+    scene,
+    batch,
+    box,
+    plane,
+    metal,
+    slate,
+    glow,
+    halo,
+    stations,
   });
   const exhibits = buildExhibits({
     stations,
@@ -388,6 +398,29 @@ export function createStage(canvas, buttons, open, initial, layers) {
       depthWrite: false,
     }),
   );
+  // Local highlights on the existing streaks as they enter the shafts of light.
+  rain.material.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace(
+      "#include <color_vertex>",
+      `
+       #include <color_vertex>
+       float edge=abs(position.x)-6.8;
+       float pool=1.-smoothstep(.4,2.8,min(abs(edge),abs(abs(position.x)-2.2)));
+       vRain=pool*(1.-smoothstep(2.,6.,abs(position.z)))*(1.-smoothstep(3.,6.,position.y));
+    `,
+    );
+    s.vertexShader = "varying float vRain;\n" + s.vertexShader;
+    s.fragmentShader =
+      "varying float vRain;\n" +
+      s.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+      outgoingLight+=vec3(1.,.85,.6)*vRain*.87;
+      diffuseColor.a+=vRain*.095;
+      #include <opaque_fragment>
+    `,
+      );
+  };
   rain.frustumCulled = false;
   scene.add(rain);
   let distance,
@@ -406,15 +439,17 @@ export function createStage(canvas, buttons, open, initial, layers) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       a = w / h;
-    compact = (w <= 760 && h > 550) || a <= 0.8;
-    span = Math.max(11.8, (compact ? 20 : 22) / a);
+    compact = (w <= 760 && h >= w) || a <= 0.8;
+    updateSelection();
+    span = compact ? Math.max(14, 10 / a) : Math.max(10.65, 20.35 / a);
     stations.forEach((root, i) => {
       root.scale.setScalar(compact ? 1.15 : 1);
       crowns[i].position.y = 2.38 * root.scale.y;
       crowns[i].position.z = root.position.z - 0.55 * root.scale.y;
     });
     exhibits.resize();
-    distance = 16;
+    world.resize();
+    distance = 15.4;
     camera.aspect = a;
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan((span * 0.5) / distance));
     camera.updateProjectionMatrix();
@@ -476,33 +511,88 @@ export function createStage(canvas, buttons, open, initial, layers) {
     const hit = ray.intersectObjects(targets, false)[0];
     return hit ? targets.indexOf(hit.object) : -1;
   }
-  let drag;
+  let drag,
+    featured = 0,
+    overview = false,
+    hover = -1;
+  const orbitButton = document.querySelector("#orbit");
+  function updateSelection() {
+    orbitButton.textContent = overview ? "Station view" : "Free orbit";
+    orbitButton.setAttribute("aria-pressed", overview);
+    buttons.forEach((b, i) =>
+      b.classList.toggle("featured", compact && !overview && i === featured),
+    );
+    document.querySelector("#mobile-label").textContent = overview
+      ? "Drag to orbit"
+      : buttons[featured].getAttribute("aria-label");
+  }
+  function cycle(delta) {
+    featured = (featured + delta + 4) % 4;
+    overview = false;
+    dirty = true;
+    az = el = 0;
+    updateSelection();
+  }
+  orbitButton.onclick = () => {
+    overview = !overview;
+    dirty = true;
+    az = el = 0;
+    updateSelection();
+  };
+  document.querySelector("#previous").onclick = () => cycle(-1);
+  document.querySelector("#next").onclick = () => cycle(1);
+  function highlight(i) {
+    if (hover === i) return;
+    hover = i;
+    dirty = true;
+  }
+  canvas.onpointerleave = () => highlight(-1);
+  buttons.forEach((button, i) => {
+    button.onpointerenter = button.onfocus = () => highlight(i);
+    button.onpointerleave = button.onblur = () => highlight(-1);
+  });
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
+    highlight(pick(e));
     drag = { x: e.clientX, y: e.clientY, az, el, moved: false };
   };
   canvas.onpointermove = (e) => {
     if (!e.isPrimary) return;
     if (!drag) {
-      canvas.style.cursor = pick(e) < 0 ? "grab" : "pointer";
+      const id = pick(e);
+      highlight(id);
+      canvas.style.cursor = id < 0 ? "grab" : "pointer";
       return;
     }
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
     dirty = true;
     drag.moved ||= Math.hypot(dx, dy) > 5;
+    if (compact && !overview) return;
     az = T.MathUtils.clamp(drag.az - (dx * 1.55) / innerWidth, -0.73, 0.73);
     el = T.MathUtils.clamp(drag.el + (dy * 7) / innerHeight, -1.2, 5);
   };
-  canvas.onpointercancel = () => (drag = null);
+  canvas.onpointercancel = () => {
+    drag = null;
+    highlight(-1);
+  };
   canvas.onpointerup = (e) => {
     if (!drag || !e.isPrimary) return;
-    if (!drag.moved) {
+    const dx = e.clientX - drag.x;
+    if (
+      compact &&
+      !overview &&
+      Math.abs(dx) > 38 &&
+      Math.abs(dx) > Math.abs(e.clientY - drag.y)
+    )
+      cycle(dx < 0 ? 1 : -1);
+    else if (!drag.moved) {
       const index = pick(e);
       if (index >= 0) open(index);
     }
     drag = null;
+    highlight(-1);
   };
   canvas.ondblclick = () => {
     dirty = true;
@@ -535,10 +625,21 @@ export function createStage(canvas, buttons, open, initial, layers) {
     // Once the camera settles, the view, visibility cells and HUD stay
     // valid until focus, input, quality, or the canvas size changes.
     if (moving || dirty) {
-      if (active < 0) {
+      if (active < 0 && compact && !overview) {
+        const p = stations[featured].position;
+        target.set(p.x, 2.55, p.z);
+        eye.set(
+          p.x + 0.24,
+          2.14,
+          p.z + (distance * Math.max(14.4, 6.15 / camera.aspect)) / span,
+        );
+      } else if (active < 0) {
         const y = (compact ? 3.1 : 2.3) + span * (compact ? 0.032 : 0.047);
         target.set(0, y, 0);
-        eye.set(Math.sin(az) * distance, 2.16 + el, Math.cos(az) * distance);
+        const radius = compact
+          ? (distance * 20.8) / (span * camera.aspect)
+          : distance;
+        eye.set(Math.sin(az) * radius, 2.16 + el, Math.cos(az) * radius);
       } else {
         const p = stations[active].position;
         const offset = compact ? 0 : Math.min(2.4, camera.aspect * 1.55);
@@ -546,14 +647,22 @@ export function createStage(canvas, buttons, open, initial, layers) {
         eye.set(
           p.x + (compact ? 0 : 0.65),
           compact ? 3.0 : 2.3,
-          p.z + (compact ? (distance * 19) / span : (distance * 7.7) / span),
+          p.z +
+            (compact
+              ? (distance * Math.max(17.2, 5.75 / camera.aspect)) / span
+              : (distance * 7.7) / span),
         );
       }
       camera.position.lerp(eye, ease);
       aim.lerp(target, ease);
 
       // Shift the lens above the mobile sheet without tilting the station.
-      const goal = compact && active >= 0 ? 0.306 : 0;
+      const goal =
+        compact && active >= 0
+          ? 0.306
+          : compact && !overview && innerHeight <= 710
+            ? 0.04
+            : 0;
       shift += (goal - shift) * ease;
       moving =
         camera.position.distanceToSquared(eye) > 1e-12 ||
@@ -606,24 +715,48 @@ export function createStage(canvas, buttons, open, initial, layers) {
       uploadPrefix(attr, count * 2);
     }
     if (!reduced || dirty) {
+      world.animate(elapsed);
       animateWorld(elapsed, dt);
-      exhibits.animate(elapsed);
+      const lit = active >= 0 ? active : hover;
+      for (let i = 0; i < crowns.length; i++) {
+        const h = crowns[i].material;
+        h.opacity += ((lit === i ? 0.35 : 0.13) - h.opacity) * ease;
+      }
+      exhibits.animate(elapsed, lit, ease);
     }
     dirty = false;
     if (pipeline) pipeline.render(dt, transition, reduced, aim);
     else renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
+  const layerGroups = [
+    [rain.material, rippleMesh.material],
+    beams,
+    [skyline.material, offices.material],
+  ];
+  function layer(i, enabled) {
+    for (const mat of layerGroups[i]) mat.visible = enabled;
+    dirty = true;
+  }
   quality(initial);
   requestAnimationFrame(frame);
   return {
     quality,
+    layer,
+    resetLayers() {
+      layerGroups.forEach((_, i) => layer(i, true));
+    },
     identity(index) {
       exhibits.identity(index);
       dirty = true;
     },
     focus(index, resume = false) {
       if (index !== 0 && active === 0) exhibits.identity(0);
+      if (index >= 0) {
+        featured = index;
+        updateSelection();
+      }
+      hover = -1;
       paused = resume;
       transition = active === index ? 0 : 1;
       active = index;
