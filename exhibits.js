@@ -1,6 +1,65 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
+// Bake transforms only within a rigid assembly. Each assembly keeps its
+// existing pivot, so the screen bezels follow the floating device exactly.
+function pack(parent, parts) {
+  const batches = new Map();
+  for (const part of parts) {
+    if (
+      !part.isMesh ||
+      part.isInstancedMesh ||
+      !part.material.visible ||
+      part.material.transparent
+    )
+      continue;
+    const mat = part.material;
+    if (!batches.has(mat)) batches.set(mat, []);
+    batches.get(mat).push(part);
+  }
+  parent.updateWorldMatrix(true, true);
+  const relative = new T.Matrix4().copy(parent.matrixWorld).invert();
+  for (const [mat, items] of batches) {
+    if (items.length < 2) continue;
+    const base = items[0].geometry;
+    const matrices = items.map((item) =>
+      new T.Matrix4().multiplyMatrices(relative, item.matrixWorld),
+    );
+    if (items.every((item) => item.geometry === base)) {
+      const batch = new T.InstancedMesh(base, mat, items.length);
+      matrices.forEach((matrix, i) => batch.setMatrixAt(i, matrix));
+      parent.add(batch);
+    } else {
+      // Device shells mix indexed and non-indexed geometry. Transform the
+      // matching position, normal and UV streams once, before the first render.
+      const pieces = items.map((item, i) => {
+        const geo = item.geometry;
+        return (geo.index ? geo.toNonIndexed() : geo.clone()).applyMatrix4(
+          matrices[i],
+        );
+      });
+      const merged = new T.BufferGeometry();
+      for (const attr of ["position", "normal", "uv"]) {
+        const arrays = pieces.map((g) => g.getAttribute(attr).array);
+        const values = new Float32Array(
+          arrays.reduce((n, a) => n + a.length, 0),
+        );
+        let offset = 0;
+        for (const a of arrays) {
+          values.set(a, offset);
+          offset += a.length;
+        }
+        merged.setAttribute(
+          attr,
+          new T.BufferAttribute(values, base.getAttribute(attr).itemSize),
+        );
+      }
+      parent.add(new T.Mesh(merged, mat));
+    }
+    for (const item of items) item.removeFromParent();
+  }
+}
+
 // Each exhibit shares a single tooltip target, independent of its moving parts.
 export function buildExhibits({
   stations,
@@ -12,7 +71,6 @@ export function buildExhibits({
   box,
   plane,
   scene,
-  invalidate,
 }) {
   const palette = ["#88fff5", "#ffb654", "#5dfcbc", "#ffd985"];
   const dim = glow("#06121b"),
@@ -24,7 +82,15 @@ export function buildExhibits({
   const wheel = new T.CylinderGeometry(1, 1, 1, 48);
   const rim = new T.TorusGeometry(1, 0.013, 5, 72);
   const dot = new T.OctahedronGeometry(0.05);
-  const updates = [];
+  const updates = [],
+    cables = [];
+  const bases = new Map();
+  let identity;
+  function mount(root, mat, y, r, h) {
+    if (!bases.has(mat)) bases.set(mat, []);
+    bases.get(mat).push({ root, y, r, h });
+  }
+
   const group = (parent, x = 0, y = 0, z = 0) => {
     const g = new T.Group();
     parent.add(g);
@@ -62,7 +128,18 @@ export function buildExhibits({
   }
   function wire(p, points, m, width) {
     const path = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)));
-    mesh(new T.TubeGeometry(path, 28, width, 5, false), m, 0, 0, 0, 1, 1, 1, p);
+    const tube = mesh(
+      new T.TubeGeometry(path, 28, width, 5, false),
+      m,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      p,
+    );
+    if (m === metal) cables.push(tube);
     return path;
   }
   function display(role, accent) {
@@ -169,7 +246,7 @@ export function buildExhibits({
   stations.forEach((root, i) => {
     const light = glow(palette[i], 2.5),
       tint = glow(palette[i], 0.48);
-    const deck = (mat, y, r, h) => mesh(wheel, mat, 0, y, 0, r, h, r, root);
+    const deck = (mat, y, r, h) => mount(root, mat, y, r, h);
     deck(slate, 0.14, 1.81, 0.28);
     deck(light, 0.294, 1.74, 0.035);
     deck(metal, 0.4, 1.76, 0.17);
@@ -219,6 +296,7 @@ export function buildExhibits({
         1,
         track,
       );
+    pack(track, track.children);
     updates.push((t) => {
       track.rotation.y = t * 0.55 + i;
       inner.scale.setScalar(0.95 + Math.sin(2 * t) * 0.053);
@@ -227,13 +305,47 @@ export function buildExhibits({
         -root.position.x * 0.044 + Math.sin(t * 0.53 + i) * 0.12;
     });
     if (i === 0) {
-      const portrait = new T.TextureLoader().load("./profile.png", invalidate);
-      portrait.colorSpace = T.SRGBColorSpace;
+      // The MA mark is built from the header monogram. Switch the face
+      // when the visitor opens education or skills in the Identity drawer.
       mesh(wheel, metal, 0, 0, 0, 1.2, 0.16, 1.2, spindle).rotation.x =
         Math.PI / 2;
+      const symbols = [
+        "M2 29V4L14 21 26 4V29 M24 29L36 5 46 29 M30 22H43",
+        "M1 11 24 1 47 11 24 21Z M10 16V25Q24 34 38 25V16 M46 12V24",
+        "M13 6 2 16 13 26 M35 6 46 16 35 26 M28 1 20 31",
+      ];
+      const faces = [];
+      function face(i) {
+        return (faces[i] ??= texture(384, 384, (c) => {
+          const bg = c.createRadialGradient(192, 200, 0, 192, 200, 190);
+          bg.addColorStop(0, "#113d4d");
+          bg.addColorStop(1, "#03131e");
+          c.fillStyle = bg;
+          c.fillRect(0, 0, 384, 384);
+          c.fillStyle = "#5cf7eb55";
+          for (let y = 0; y < 384; y += 12)
+            for (let x = 0; x < 384; x += 12) c.fillRect(x, y, 1.4, 1.4);
+          c.strokeStyle = "#a4fff6";
+          c.shadowColor = "#00ffdc";
+          c.shadowBlur = 14;
+          c.lineWidth = 3.1;
+          c.lineJoin = "round";
+          c.lineCap = "round";
+          c.save();
+          c.translate(63, 106);
+          c.scale(5.35, 5.35);
+          c.stroke(new Path2D(symbols[i]));
+          c.restore();
+          c.fillStyle = "#a4fff6";
+          c.font = "bold 18px monospace";
+          c.textAlign = "center";
+          c.fillText(["M I G Z", "Q C U", "S K I L L S"][i], 192, 319);
+        }));
+      }
+      const badge = new T.MeshBasicMaterial({ map: face(0), fog: false });
       mesh(
         new T.CircleGeometry(1.13, 64),
-        new T.MeshBasicMaterial({ map: portrait, fog: false }),
+        badge,
         0,
         0,
         0.087,
@@ -242,13 +354,17 @@ export function buildExhibits({
         1,
         spindle,
       );
+      identity = (index) => {
+        badge.map = face(index);
+      };
       ring(spindle, 1.15, light, 0, 0, 0.09);
       const frame = group(spindle);
       dial(frame, 1.33, light, 80);
+      const arc = new T.TorusGeometry(1.48, 0.026, 6, 46, 1.47);
       for (let k = 0; k < 3; k++) {
-        const arc = new T.TorusGeometry(1.48, 0.026, 6, 46, 1.47);
         mesh(arc, tint, 0, 0, 0.025, 1, 1, 1, frame).rotation.z = k * 2.094;
       }
+      pack(frame, frame.children);
       const orbit = group(spindle, 0, -0.86, 0);
       orbit.rotation.x = 1.34;
       orbit.rotation.y = 0.06;
@@ -277,6 +393,12 @@ export function buildExhibits({
         -0.37,
       );
       device(spindle, -1.27, -0.44, 1.06, 0.49, 0.92, live, 0.29);
+      pack(
+        spindle,
+        spindle.children.flatMap((child) =>
+          child.isGroup ? child.children : [child],
+        ),
+      );
       const arch = ring(spindle, 1.47, tint, 0, 0.03, -0.48);
       arch.rotation.x = 0.24;
       for (let k = 0; k < 3; k++) {
@@ -312,9 +434,16 @@ export function buildExhibits({
       keys(spindle, -0.2, -0.729, 0.54, 1.34);
       rounded(spindle, silver, 0.24, 0.09, 0.37, 0.045, 0.8, -0.75, 0.63);
       mesh(box, light, 0, -0.87, 1.035, 2.86, 0.03, 0.015, spindle);
+      pack(
+        spindle,
+        spindle.children.flatMap((child) =>
+          child.isGroup ? child.children : [child],
+        ),
+      );
       const packets = group(spindle, 0, 1.28, -0.11);
       for (let k = -1; k <= 1; k++)
         mesh(box, tint, k * 0.62, 0, 0, 0.53, 0.032, 0.032, packets);
+      pack(packets, packets.children);
       const cursor = mesh(dot, light, 0, 0, 0, 1.5, 1.5, 1.5, packets);
       updates.push((t) => {
         cursor.position.x = Math.sin(t * 2) * 0.89;
@@ -346,11 +475,12 @@ export function buildExhibits({
         [0.214, 0.092, 0.8, 1.04],
       ])
         rounded(medal, light, w, 0.15, 0.144, 0.045, x, y, 0.29).rotation.z = a;
+      pack(medal, medal.children);
       const halo = group(spindle, 0, 0, -0.29);
       ring(halo, 1.38, tint);
       dial(halo, 1.52, light, 60);
+      const hex = new T.RingGeometry(0.32, 0.37, 6);
       for (const s of [-1, 1]) {
-        const hex = new T.RingGeometry(0.32, 0.37, 6);
         mesh(
           wheel,
           metal,
@@ -365,6 +495,7 @@ export function buildExhibits({
         mesh(hex, light, s * 1.1, -0.82, 0.36, 1, 1, 1, spindle);
         mesh(dot, white, s * 1.1, -0.82, 0.38, 3, 3, 2, spindle);
       }
+      pack(spindle, spindle.children);
       updates.push((t) => {
         medal.rotation.y = Math.sin(t * 0.68) * 0.48;
         halo.rotation.z = -t * 0.23;
@@ -382,6 +513,7 @@ export function buildExhibits({
         [b.x, 0.06, b.z],
       ];
       wire(scene, points, metal, 0.064);
+
       const path = wire(
         scene,
         points.map(([x, y, z]) => [x, y + 0.064, z]),
@@ -394,7 +526,30 @@ export function buildExhibits({
       );
     }
   });
-  return (t) => {
-    for (const update of updates) update(t);
+  pack(scene, cables);
+  // The four pedestals share finishes and only change size on resize.
+  const decks = Array.from(bases, ([material, items]) => {
+    const geometry = new T.InstancedMesh(wheel, material, items.length);
+    scene.add(geometry);
+    return { geometry, items };
+  });
+  const temp = new T.Matrix4();
+  return {
+    resize() {
+      for (const { geometry, items } of decks) {
+        items.forEach(({ root, y, r, h }, i) => {
+          const scale = root.scale.x;
+          temp.makeScale(scale * r, scale * h, scale * r);
+          temp.setPosition(root.position.x, y * scale, root.position.z);
+          geometry.setMatrixAt(i, temp);
+        });
+        geometry.instanceMatrix.needsUpdate = true;
+        geometry.computeBoundingSphere();
+      }
+    },
+    identity,
+    animate(t) {
+      for (const update of updates) update(t);
+    },
   };
 }

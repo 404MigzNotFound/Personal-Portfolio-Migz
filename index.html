@@ -14,8 +14,7 @@
       content="Miguel Karlo R. Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
     />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="preload" href="./profile.png" as="image" />
-    <link rel="stylesheet" href="./journal.css?v=2" />
+    <link rel="stylesheet" href="./journal.css?v=3" />
     <script type="importmap">
       {
         "imports": {
@@ -24,7 +23,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=2"></script>
+    <script type="module" src="./journal.js?v=3"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -111,6 +110,7 @@
     >
     <dialog aria-labelledby="title">
       <div class="bar">
+        <span id="number" aria-hidden="true" class="extra"></span>
         <h2 id="title"></h2>
         <a
           class="download"
@@ -125,14 +125,20 @@
         ><button aria-label="Close" id="close">×</button>
       </div>
       <div id="content">
-        <div class="switch" hidden>
-          <button id="activity">Simulation</button
-          ><button id="work">Experience</button>
+        <div id="views" class="extra" role="group" aria-label="Station views">
+          <button data-view="about">Profile</button>
+          <button data-view="education">Education</button>
+          <button data-view="skills">Skills</button>
+          <button id="work" data-view="experience">Experience</button>
+          <button id="activity" data-view="lab">Simulation</button>
+          <button data-view="certifications">Credentials</button>
+          <button data-view="contact">Contact</button>
         </div>
         <div id="lab" hidden></div>
         <div id="identity">
           <img
             src="./profile.png"
+            loading="lazy"
             alt="Miguel Karlo R. Albaniel"
             width="68"
             height="68"
@@ -147,11 +153,21 @@
         </div>
         <section id="about" data-index="0">
           <h2>About</h2>
+          <div class="extra identity-card">
+            <div class="identity-grid"></div>
+            <span class="micro">Quezon City · Philippines</span>
+            <h3>Miguel Karlo R. <em>Albaniel</em></h3>
+            <span>Integration Engineer · Power Mac Center</span>
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 48 32">
+                <path d="M2 29V4L14 21 26 4V29M24 29L36 5 46 29M30 22H43" />
+              </svg>
+            </div>
+          </div>
 
           <p>
-            I’m an integration engineer at Power Mac Center. I help schools and
-            businesses deploy iPads and Macs, connect them to existing services
-            and train the people who support them.
+            I help schools and businesses deploy iPads and Macs, connect them to
+            existing services and train the people who support them.
           </p>
           <p>
             I also build full-stack applications in PHP, Flutter and JavaScript.
@@ -179,9 +195,13 @@
             <span class="tag">Time Management</span>
             <span class="tag">Project Coordination</span>
           </div>
+          <button class="extra jump" data-to="1">
+            Explore my work <span>→</span>
+          </button>
         </section>
         <section id="education" data-index="0">
           <h2>Education</h2>
+
           <div class="log">
             <div class="log-entry">
               <div class="log-time">2021 — 2025</div>
@@ -189,7 +209,7 @@
               <div class="org">
                 Quezon City University · College of Computer Studies
               </div>
-              <p>Graduated Magna Cum Laude.</p>
+              <p>Magna Cum Laude</p>
             </div>
             <div class="log-entry">
               <div class="log-time">2019 — 2021</div>
@@ -198,12 +218,16 @@
                 Strand
               </h3>
               <div class="org">Krus na Ligas Senior High School</div>
-              <p>Valedictorian, graduated With Honors.</p>
+              <p>Valedictorian · With Honors</p>
             </div>
           </div>
+          <button class="extra jump" data-to="3">
+            View credentials <span>→</span>
+          </button>
         </section>
         <section id="skills" data-index="0">
           <h2>Skills</h2>
+
           <div class="groups">
             <div>
               <h3>Enterprise integration</h3>
@@ -250,26 +274,31 @@
             <div class="log-entry">
               <div class="log-time">April 2026 — Present</div>
               <h3>Integration Engineer</h3>
-              <div class="org">Power Mac Center · Pasig City, Philippines</div>
+              <div class="org">
+                <span class="resume-only">Power Mac Center · </span>Pasig City,
+                Philippines
+              </div>
               <ul>
                 <li>
-                  Design and deliver proofs of concept for iOS, macOS and
-                  iPadOS. Created the standard documentation template now used
-                  for Jamf School and Parallels engagements.
+                  <strong
+                    >Created the standard proof-of-concept template</strong
+                  >
+                  now used for Jamf School and Parallels engagements. I design
+                  and deliver proofs of concept across iOS, macOS and iPadOS.
                 </li>
                 <li>
-                  Deploy Apple solutions for businesses and schools. Resolve
-                  interoperability issues involving Jamf, Active Directory and
+                  <strong>Deploy Apple devices</strong> for schools and
+                  businesses. Resolve issues between Jamf, Active Directory and
                   volume-purchased app deployment (VPP).
                 </li>
                 <li>
-                  Lead client demonstrations and training on Jamf School,
-                  Parallels and iPad and Mac deployments.
+                  <strong>Train client teams</strong> on Jamf School, Parallels
+                  and iPad and Mac deployments through live demonstrations.
                 </li>
                 <li>
-                  Completed 13+ certifications in one review period, including
-                  Jamf Certified Associate, Hexnode Certified Expert and Okta
-                  presales accreditations.
+                  <strong>Completed 13+ certifications</strong> in one review
+                  period, including Jamf Certified Associate, Hexnode Certified
+                  Expert and Okta presales accreditations.
                 </li>
               </ul>
             </div>
@@ -317,14 +346,25 @@
         </section>
         <section id="projects" data-index="2">
           <h2>Featured projects</h2>
+          <div
+            id="chooser"
+            class="extra"
+            role="group"
+            aria-label="Choose a project"
+          >
+            <button data-project="0">Attendance</button
+            ><button data-project="1">Portfolio</button
+            ><button data-project="2">Skillgrid</button
+            ><button data-project="3">PacketForge</button>
+          </div>
+          <div id="preview" class="extra" aria-hidden="true"></div>
           <article id="quest-1">
             <div>
               <div class="quest-id"><span>01 · Deployed</span></div>
               <h3>Attendance Monitoring System</h3>
               <p>
-                A responsive attendance system built for internal use, replacing
-                a manual process with a proper web app and a real database
-                behind it.
+                Staff check in from a phone or browser. A PHP backend stores
+                each record in MySQL, replacing manual attendance tracking.
               </p>
               <div class="tags">
                 <span>PHP</span><span>Flutter</span><span>JavaScript</span
@@ -367,18 +407,18 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz"
-                  >Source ↗</a
+                  >Source</a
                 ><a
                   target="_blank"
                   rel="noopener"
                   href="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/"
-                  >Visit ↗</a
+                  >Visit</a
                 >
               </div>
               <h3>Integration Command Center</h3>
               <p>
-                A Three.js portfolio with hands-on simulations, a filterable
-                credential gallery and a recruiter résumé.
+                I built this portfolio in Three.js so visitors can try an IT
+                workflow or go straight to my résumé.
               </p>
               <div class="tags">
                 <span>HTML/CSS</span><span>Vanilla JS</span
@@ -444,12 +484,12 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/404MigzNotFound/skillgrid"
-                  >Source ↗</a
+                  >Source</a
                 ><a
                   target="_blank"
                   rel="noopener"
                   href="https://404migznotfound.github.io/skillgrid/"
-                  >Visit ↗</a
+                  >Visit</a
                 >
               </div>
               <h3>Skillgrid</h3>
@@ -496,12 +536,12 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/404MigzNotFound/packetforge"
-                  >Source ↗</a
+                  >Source</a
                 ><a
                   target="_blank"
                   rel="noopener"
                   href="https://404migznotfound.github.io/packetforge/"
-                  >Visit ↗</a
+                  >Visit</a
                 >
               </div>
               <h3>PacketForge</h3>
@@ -542,12 +582,22 @@
         </section>
         <section id="contact" data-index="3">
           <h2>Contact</h2>
-          <h3>Let’s talk.</h3>
+          <div class="extra micro">Quezon City · Philippines</div>
+          <h3>Let’s <em>talk.</em></h3>
           <p>
             I’m open to conversations about integration engineering, full-stack
             development and IT roles.
           </p>
-          <p class="address">albanielmiguel@gmail.com</p>
+          <div class="email-line">
+            <p class="address">albanielmiguel@gmail.com</p>
+            <button
+              class="extra"
+              id="email-copy"
+              aria-label="Copy email address"
+            >
+              Copy
+            </button>
+          </div>
           <div class="actions">
             <a class="action primary" href="mailto:albanielmiguel@gmail.com"
               ><span>Email me</span></a
@@ -571,6 +621,21 @@
 
         <section id="certifications" data-index="3">
           <h2>Credentials &amp; training</h2>
+          <div id="vault" class="extra">
+            <div class="micro">Filter by issuer</div>
+            <div
+              class="issuer-shortcuts"
+              role="group"
+              aria-label="Featured issuers"
+            ></div>
+            <input
+              id="find"
+              type="search"
+              autocomplete="off"
+              placeholder="Search titles, skills or issuers"
+              aria-label="Search credentials"
+            />
+          </div>
           <div id="filters" hidden>
             <label>Issuer<select id="issuer"></select></label>
             <label>Field<select id="field"></select></label>

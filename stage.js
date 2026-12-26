@@ -1,11 +1,6 @@
-import { buildExhibits } from "./exhibits.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { buildExhibits } from "./exhibits.js?v=3";
+import { makeVisibility } from "./visibility.js";
 import * as T from "three";
-import { Reflector } from "three/addons/objects/Reflector.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const rand = Math.random,
   V = T.Vector3;
@@ -107,7 +102,8 @@ export function createStage(canvas, buttons, open, initial) {
     return obj;
   }
   const dummy = new T.Object3D();
-  function batch(geometry, mat, items) {
+  const visibility = makeVisibility(scene, camera);
+  function batch(geometry, mat, items, cellSize = 0) {
     const group = new T.InstancedMesh(geometry, mat, items.length);
     items.forEach(([x, y, z, w, h, d, ry = 0, rz = 0], i) => {
       dummy.position.set(x, y, z);
@@ -117,7 +113,8 @@ export function createStage(canvas, buttons, open, initial) {
       group.setMatrixAt(i, dummy.matrix);
       group.setColorAt(i, new T.Color().setScalar(0.68 + 0.32 * rand()));
     });
-    scene.add(group);
+    if (cellSize) visibility.add(group, cellSize);
+    else scene.add(group);
   }
   const amber = glow("#ffb465", 3.1),
     teal = glow("#70fffa", 3);
@@ -140,7 +137,7 @@ export function createStage(canvas, buttons, open, initial) {
         rand() * 0.004,
       ]);
     }
-  batch(box, wet, tiles);
+  batch(box, wet, tiles, 4);
   const halo = texture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, "white");
@@ -183,7 +180,7 @@ export function createStage(canvas, buttons, open, initial) {
           ]);
   }
   batch(box, glow(0x06101b), towers);
-  batch(box, glow(0xffcf90, 1.55), windows);
+  batch(box, glow(0xffcf90, 1.55), windows, 5);
   for (let side of [-1, 1]) {
     for (let j = 0; j < 11; j++) {
       const z = 9 - j * 3.6,
@@ -241,13 +238,14 @@ export function createStage(canvas, buttons, open, initial) {
       }
     }
   }
-  batch(box, slate, pillars);
-  batch(box, metal, trim);
+  batch(box, slate, pillars, 4);
+  batch(box, metal, trim, 4);
   batch(box, amber, lights);
   batch(
     new T.OctahedronGeometry(),
     new T.MeshStandardMaterial({ color: 0x287363 }),
     leaves,
+    2.25,
   );
   // Racks share one batch per finish, with individually phased activity LEDs.
   const cabinets = [],
@@ -383,7 +381,7 @@ export function createStage(canvas, buttons, open, initial) {
     haze(x, 0.45, z + 1, color, 5, 1.1, 0.44);
     haze(x, 0.025, z + 1.4, color, 3, 0.25, 0.6);
   });
-  const animateExhibits = buildExhibits({
+  const exhibits = buildExhibits({
     stations,
     scene,
     mesh,
@@ -393,91 +391,13 @@ export function createStage(canvas, buttons, open, initial) {
     slate,
     glow,
     texture,
-    invalidate: () => {
-      dirty = true;
-    },
   });
-  // Only HDR light sources cross the bloom threshold. Text stays in the DOM.
-  const floor = new T.PlaneGeometry(55, 50);
-  let mirror,
-    composer,
-    bloom,
-    lens,
+  let pipeline = null,
     mode,
     low,
     auto,
-    slowFrames = 0;
-  function effects(enable) {
-    if (enable && !composer) {
-      mirror = new Reflector(floor, {
-        multisample: 0,
-        textureWidth: 1,
-        textureHeight: 1,
-      });
-      mirror.rotation.x = -Math.PI / 2;
-      const m = mirror.material;
-      m.transparent = true;
-      m.depthWrite = false;
-      m.uniforms.grain = { value: wet.normalMap };
-      m.fragmentShader =
-        "uniform sampler2D grain;\n" +
-        m.fragmentShader
-          .replace(
-            "vec4 base = texture2DProj( tDiffuse, vUv );",
-            `vec2 ripple=texture2D(grain,vUv.xy/vUv.w*vec2(6.,3.)).rg-.5;
-     vec4 base=texture2D(tDiffuse,vUv.xy/vUv.w+ripple*vec2(.036,.09));`,
-          )
-          .replace(
-            "vec4( blendOverlay( base.rgb, color ), 1.0 )",
-            "vec4(base.rgb,.43+ripple.x)",
-          );
-      scene.add(mirror);
-      composer = new EffectComposer(renderer);
-      composer.addPass(new RenderPass(scene, camera));
-      // Depth comes from the existing scene render. Blur distant highlights
-      // during camera moves without rendering another depth-only scene.
-      const depthTarget = composer.renderTarget2;
-      composer.readBuffer = depthTarget;
-      composer.writeBuffer = composer.renderTarget1;
-      depthTarget.depthTexture = new T.DepthTexture(
-        depthTarget.width,
-        depthTarget.height,
-      );
-      lens = new ShaderPass({
-        uniforms: {
-          tDiffuse: { value: null },
-          zMap: { value: null },
-          focus: { value: 16 },
-          power: { value: 0 },
-          aspect: { value: 1 },
-        },
-        vertexShader:
-          "varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: `uniform sampler2D tDiffuse,zMap;uniform float focus,power,aspect;varying vec2 v;
-       void main(){
-         float z=13./(130.-texture2D(zMap,v).r*129.9);
-         vec2 d=vec2(1./aspect,1.)*power*smoothstep(1.,8.,abs(focus-z));
-         vec4 col=texture2D(tDiffuse,v)*2.;
-         for(int i=0;i<6;i++){
-          float a=float(i)*1.0472;
-          col+=texture2D(tDiffuse,v+d*vec2(cos(a),sin(a)));
-         }
-         gl_FragColor=col*.125;
-       }`,
-      });
-      lens.uniforms.zMap.value = depthTarget.depthTexture;
-      composer.addPass(lens);
-      bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.36, 0.28, 0.85);
-      composer.addPass(bloom);
-      composer.addPass(new OutputPass());
-    } else if (!enable && composer) {
-      scene.remove(mirror);
-      mirror.dispose();
-      composer.passes.forEach((p) => p.dispose());
-      composer.dispose();
-      composer = mirror = null;
-    }
-  }
+    slowFrames = 0,
+    revision = 0;
   const drops = new Float32Array(1800 * 6);
   for (let j = 0; j < drops.length; j += 6) {
     drops[j] = rand() * 26 - 13;
@@ -521,6 +441,7 @@ export function createStage(canvas, buttons, open, initial) {
       crowns[i].position.y = 2.38 * root.scale.y;
       crowns[i].position.z = root.position.z - 0.55 * root.scale.y;
     });
+    exhibits.resize();
     distance = 16;
     camera.aspect = a;
     camera.fov = T.MathUtils.radToDeg(2 * Math.atan((span * 0.5) / distance));
@@ -530,15 +451,10 @@ export function createStage(canvas, buttons, open, initial) {
       : Math.min(devicePixelRatio, mode === "High" ? 1.5 : 1.2);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    if (composer) {
-      composer.setPixelRatio(dpr);
-      composer.setSize(w, h);
-      mirror
-        .getRenderTarget()
-        .setSize(Math.ceil(w * dpr * 0.5), Math.ceil(h * dpr * 0.5));
-    }
+    pipeline?.resize(w, h, dpr);
   }
-  function quality(value) {
+  async function quality(value) {
+    const request = ++revision;
     auto = value === "Auto";
     slowFrames = 0;
     mode = auto
@@ -552,9 +468,27 @@ export function createStage(canvas, buttons, open, initial) {
     rippleMesh.count = low ? 18 : 55;
     count = low ? 450 : mode === "High" ? 1800 : 960;
     rainGeo.setDrawRange(0, count * 2);
-    pools.forEach((pool) => (pool.visible = low));
-    effects(!low);
+    if (low) {
+      pipeline?.dispose();
+      pipeline = null;
+    }
+    pools.forEach((pool) => (pool.visible = !pipeline));
     resize();
+    if (!low && !pipeline) {
+      try {
+        const { createEffects } = await import("./effects.js");
+        // A user can switch to Low while these modules are in flight.
+        if (request !== revision) return;
+        pipeline = createEffects(renderer, scene, camera, wet);
+        pools.forEach((pool) => (pool.visible = false));
+        resize();
+      } catch (error) {
+        if (request !== revision) return;
+        console.warn("Enhanced graphics unavailable", error);
+        quality("Low");
+        document.querySelector("header select").value = "Low";
+      }
+    }
   }
 
   window.addEventListener("resize", resize);
@@ -618,7 +552,7 @@ export function createStage(canvas, buttons, open, initial) {
     const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.05);
     const ease = !last || reduced ? 1 : 1 - Math.exp(-dt * 5.8);
     last = now;
-    if (auto && !low) {
+    if (auto && pipeline) {
       slowFrames = dt > 0.03 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       if (slowFrames > 75) quality("Low");
     }
@@ -665,8 +599,10 @@ export function createStage(canvas, buttons, open, initial) {
     }
     if (!reduced || dirty) {
       animateWorld(elapsed, dt);
-      animateExhibits(elapsed);
+      exhibits.animate(elapsed);
     }
+    camera.updateMatrixWorld();
+    visibility.update(Boolean(pipeline));
     if (
       !compact &&
       active < 0 &&
@@ -674,7 +610,6 @@ export function createStage(canvas, buttons, open, initial) {
         camera.position.distanceToSquared(eye) > 0.000001 ||
         aim.distanceToSquared(target) > 0.000001)
     ) {
-      camera.updateMatrixWorld();
       for (let i = 0; i < stations.length; i++) {
         marker.copy(stations[i].position);
         marker.y = -0.54;
@@ -686,22 +621,20 @@ export function createStage(canvas, buttons, open, initial) {
       }
     }
     dirty = false;
-    if (composer) {
-      composer.readBuffer = composer.renderTarget2;
-      composer.writeBuffer = composer.renderTarget1;
-      lens.enabled = !reduced && transition > 0;
-      lens.uniforms.focus.value = camera.position.distanceTo(aim);
-      lens.uniforms.aspect.value = camera.aspect;
-      lens.uniforms.power.value = 0.003 * Math.sin(transition * Math.PI);
-      composer.render(dt);
-    } else renderer.render(scene, camera);
+    if (pipeline) pipeline.render(dt, transition, reduced, aim);
+    else renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   quality(initial);
   requestAnimationFrame(frame);
   return {
     quality,
+    identity(index) {
+      exhibits.identity(index);
+      dirty = true;
+    },
     focus(index, resume = false) {
+      if (index !== 0 && active === 0) exhibits.identity(0);
       paused = resume;
       transition = active === index ? 0 : 1;
       active = index;
