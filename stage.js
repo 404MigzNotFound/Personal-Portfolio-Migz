@@ -1,3 +1,5 @@
+import { buildExhibits } from "./exhibits.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -73,55 +75,7 @@ function surface(type, tint) {
     metalness: metal ? 0.72 : 0.16,
   });
 }
-function panel(i, path, color) {
-  const names = [
-    ["About", "& Education"],
-    ["Work", "Experience"],
-    ["Featured", "Projects"],
-    ["Certifications", "& Contact"],
-  ][i];
-  return texture(512, 896, (c) => {
-    const fill = c.createLinearGradient(0, 0, 0, 896);
-    fill.addColorStop(0, color + "24");
-    fill.addColorStop(0.52, "#051118");
-    fill.addColorStop(1, color + "19");
-    c.fillStyle = "#04101a";
-    c.fillRect(0, 0, 512, 896);
-    c.fillStyle = fill;
-    c.fillRect(0, 0, 512, 896);
-    c.fillStyle = color + "10";
-    for (let y = 0; y < 896; y += 6) c.fillRect(0, y, 512, 1);
-    c.textAlign = "center";
-    c.fillStyle = c.strokeStyle = c.shadowColor = color;
-    c.shadowBlur = 8;
-    c.font = "32px monospace";
-    c.fillText("0" + (i + 1), 256, 105);
-    for (const x of [76, 306]) c.fillRect(x, 94, 130, 2);
-    c.save();
-    c.translate(152, 190);
-    c.scale(8.67, 8.67);
-    c.lineWidth = 1.22;
-    c.lineCap = c.lineJoin = "round";
-    c.stroke(new Path2D(path));
-    c.restore();
-    c.shadowBlur = 0;
-    c.fillStyle = "#ecffff";
-    c.font = "500 62px Arial";
-    names.forEach((name, j) => c.fillText(name, 256, 532 + j * 74, 436));
-    c.lineWidth = 4;
-    c.beginPath();
-    c.arc(256, 758, 43, 0, Math.PI * 2);
-    c.stroke();
-    c.stroke(new Path2D("M236 758h40m-18-18 18 18-18 18"));
-    for (const x of [14, 498])
-      for (const y of [14, 882]) {
-        c.fillStyle = color;
-        c.fillRect(x, y, x === 14 ? 38 : -38, 5);
-        c.fillRect(x, y, 5, y === 14 ? 38 : -38);
-      }
-  });
-}
-export function createStage(canvas, icons, open, initial) {
+export function createStage(canvas, buttons, open, initial) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -130,8 +84,8 @@ export function createStage(canvas, icons, open, initial) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(44, 1, 0.1, 130);
-  scene.background = new T.Color(0x26505d);
-  scene.fog = new T.FogExp2(0x26505d, 0.032);
+  scene.background = new T.Color(0x1e404f);
+  scene.fog = new T.FogExp2(0x1e404f, 0.028);
   scene.add(new T.HemisphereLight(0xbdefff, 0x213340, 1.5));
   const moon = new T.DirectionalLight(0x97edff, 2.4);
   moon.position.set(-5, 12, 2);
@@ -161,11 +115,11 @@ export function createStage(canvas, icons, open, initial) {
       dummy.rotation.set(0, ry, rz);
       dummy.updateMatrix();
       group.setMatrixAt(i, dummy.matrix);
-      group.setColorAt(i, new T.Color().setScalar(0.65 + 0.35 * rand()));
+      group.setColorAt(i, new T.Color().setScalar(0.68 + 0.32 * rand()));
     });
     scene.add(group);
   }
-  const amber = glow("#ffb465", 5),
+  const amber = glow("#ffb465", 3.1),
     teal = glow("#70fffa", 3);
   const tiles = [],
     pillars = [],
@@ -264,7 +218,7 @@ export function createStage(canvas, icons, open, initial) {
         [x, 4.95, z, 0.43, 0.14, 0.43],
       );
       lights.push([x, 4.43, z, 0.27, 0.91, 0.27]);
-      haze(x, 4.42, z, "#ff923a", 3.7, 4.7, 0.65);
+      haze(x, 4.42, z, "#ff923a", 3.7, 4.7, 0.48);
       haze(x, 0.09, z, "#ff842f", 2.6, 0.48, 0.4);
     }
     for (let j = 0; j < 9; j++) {
@@ -295,46 +249,107 @@ export function createStage(canvas, icons, open, initial) {
     new T.MeshStandardMaterial({ color: 0x287363 }),
     leaves,
   );
+  // Racks share one batch per finish, with individually phased activity LEDs.
+  const cabinets = [],
+    trays = [],
+    pixels = [];
+  for (const x of [-8, -4.65, 0, 4.65, 8]) {
+    cabinets.push([x, 1.75, -5.9, 1.33, 3.5, 1.2]);
+    for (let row = 0; row < 13; row++) {
+      const y = 0.23 + 0.25 * row;
+      trays.push([x, y, -5.28, 1.23, 0.192, 0.08]);
+      for (let c = 0; c < 5; c++)
+        pixels.push([x - 0.49 + c * 0.116, y, -5.225, 0.053, 0.045, 0.04]);
+    }
+  }
+  batch(box, metal, cabinets);
+  batch(box, glow("#071421"), trays);
+  const leds = new T.InstancedMesh(box, glow("#73ffe6", 2.6), pixels.length);
+  pixels.forEach(([x, y, z, w, h, d], i) => {
+    dummy.rotation.set(0, 0, 0);
+    dummy.position.set(x, y, z);
+    dummy.scale.set(w, h, d);
+    dummy.updateMatrix();
+    leds.setMatrixAt(i, dummy.matrix);
+    leds.setColorAt(i, new T.Color().setScalar(rand()));
+  });
+  scene.add(leds);
+  const planeLight = mesh(box, amber, 0, 11, -28, 0.27, 0.12, 0.1);
+  const rippleMesh = new T.InstancedMesh(
+    new T.RingGeometry(0.95, 1, 24),
+    new T.MeshBasicMaterial({
+      color: 0x82c4db,
+      transparent: true,
+      opacity: 0.27,
+      depthWrite: false,
+    }),
+    55,
+  );
+  rippleMesh.frustumCulled = false;
+  const ripples = Array.from({ length: 55 }, () => ({
+    x: rand() * 20 - 10,
+    z: rand() * 12 - 2,
+    life: rand(),
+  }));
+  scene.add(rippleMesh);
+  const ledColor = new T.Color();
+  let updateLED = 0;
+  function animateWorld(t, dt) {
+    planeLight.position.x = ((t * 1.2) % 70) - 35;
+    planeLight.visible = t % 1.4 < 1.2;
+    if (t >= updateLED) {
+      for (let i = 0; i < 43; i++)
+        leds.setColorAt(
+          Math.floor(rand() * pixels.length),
+          ledColor.setScalar(rand() > 0.5 ? 1 : 0.025),
+        );
+      leds.instanceColor.needsUpdate = true;
+      updateLED = t + 0.23;
+    }
+    dummy.rotation.set(-Math.PI / 2, 0, 0);
+    for (let i = 0; i < rippleMesh.count; i++) {
+      const q = ripples[i];
+      q.life += dt * 1.32;
+      if (q.life > 1) {
+        q.x = rand() * 21 - 10.5;
+        q.z = rand() * 11 - 1;
+        q.life = 0;
+      }
+      dummy.position.set(q.x, 0.021, q.z);
+      dummy.scale.setScalar(q.life * 0.39);
+      dummy.updateMatrix();
+      rippleMesh.setMatrixAt(i, dummy.matrix);
+      rippleMesh.setColorAt(i, ledColor.setScalar(1 - q.life));
+    }
+    rippleMesh.instanceMatrix.needsUpdate = true;
+    rippleMesh.instanceColor.needsUpdate = true;
+  }
   const stations = [],
     targets = [],
     pools = [],
     crowns = [];
   const beamGeometry = new T.CylinderGeometry(0.29, 1.95, 8, 32, 1, true);
-  icons.forEach((path, i) => {
+  buttons.forEach((button, i) => {
     const x = (i - 1.5) * 4.42,
       z = i === 0 || i === 3 ? 0 : -1.25;
     const root = new T.Group();
     root.position.set(x, 0, z);
     scene.add(root);
     stations.push(root);
-    const color = ["#54fff5", "#ffba69", "#54fff5", "#ffba69"][i],
-      light = i % 2 ? amber : teal;
-    const block = (m, y, w, h, d) => mesh(box, m, 0, y, 0, w, h, d, root);
-    block(slate, 0.11, 3.38, 0.22, 2.02);
-    block(light, 0.24, 3.03, 0.056, 1.72);
-    block(metal, 0.34, 3.11, 0.15, 1.83);
-    block(slate, 2.54, 2.51, 4.2, 0.68);
-    block(light, 4.65, 2.53, 0.044, 0.71);
-    for (const sign of [-1, 1]) {
-      block(metal, 2.53, 0.13, 4.23, 0.86).position.x = sign * 1.24;
-      block(light, 2.53, 0.032, 4.19, 0.89).position.x = sign * 1.175;
-    }
-    const face = mesh(
-      plane,
-      new T.MeshBasicMaterial({
-        map: panel(i, path, color),
-        color: new T.Color().setScalar(1.16),
-        fog: false,
-      }),
+    const color = ["#5ce6fe", "#ffbc65", "#58ffc0", "#ffd985"][i];
+    button.style.setProperty("--accent", color);
+    const hit = mesh(
+      box,
+      new T.MeshBasicMaterial({ visible: false }),
       0,
-      2.54,
-      0.36,
-      2.31,
-      4.09,
-      1,
+      2.06,
+      0,
+      3.48,
+      4.14,
+      2,
       root,
     );
-    targets.push(face);
+    targets.push(hit);
     const beam = new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -345,8 +360,8 @@ export function createStage(canvas, icons, open, initial) {
       fragmentShader:
         "varying vec2 v;uniform vec3 tint;void main(){float a=pow(abs(cos(v.x*6.283)),2.)*pow(1.-v.y,1.6);gl_FragColor=vec4(tint,.14*a*smoothstep(0.,.14,v.y));}",
     });
-    mesh(beamGeometry, beam, 0, 8, z, 1, 1, 1).position.x = x;
-    crowns.push(haze(x, 4.65, z + 0.55, color, 4, 1.35, 0.19));
+    mesh(beamGeometry, beam, 0, 5.37, z, 1, 1, 1).position.x = x;
+    crowns.push(haze(x, 4.65, z + 0.55, color, 4, 2.5, 0.13));
     const pool = mesh(
       plane,
       new T.MeshBasicMaterial({
@@ -368,11 +383,26 @@ export function createStage(canvas, icons, open, initial) {
     haze(x, 0.45, z + 1, color, 5, 1.1, 0.44);
     haze(x, 0.025, z + 1.4, color, 3, 0.25, 0.6);
   });
+  const animateExhibits = buildExhibits({
+    stations,
+    scene,
+    mesh,
+    box,
+    plane,
+    metal,
+    slate,
+    glow,
+    texture,
+    invalidate: () => {
+      dirty = true;
+    },
+  });
   // Only HDR light sources cross the bloom threshold. Text stays in the DOM.
   const floor = new T.PlaneGeometry(55, 50);
   let mirror,
     composer,
     bloom,
+    lens,
     mode,
     low,
     auto,
@@ -404,6 +434,39 @@ export function createStage(canvas, icons, open, initial) {
       scene.add(mirror);
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
+      // Depth comes from the existing scene render. Blur distant highlights
+      // during camera moves without rendering another depth-only scene.
+      const depthTarget = composer.renderTarget2;
+      composer.readBuffer = depthTarget;
+      composer.writeBuffer = composer.renderTarget1;
+      depthTarget.depthTexture = new T.DepthTexture(
+        depthTarget.width,
+        depthTarget.height,
+      );
+      lens = new ShaderPass({
+        uniforms: {
+          tDiffuse: { value: null },
+          zMap: { value: null },
+          focus: { value: 16 },
+          power: { value: 0 },
+          aspect: { value: 1 },
+        },
+        vertexShader:
+          "varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+        fragmentShader: `uniform sampler2D tDiffuse,zMap;uniform float focus,power,aspect;varying vec2 v;
+       void main(){
+         float z=13./(130.-texture2D(zMap,v).r*129.9);
+         vec2 d=vec2(1./aspect,1.)*power*smoothstep(1.,8.,abs(focus-z));
+         vec4 col=texture2D(tDiffuse,v)*2.;
+         for(int i=0;i<6;i++){
+          float a=float(i)*1.0472;
+          col+=texture2D(tDiffuse,v+d*vec2(cos(a),sin(a)));
+         }
+         gl_FragColor=col*.125;
+       }`,
+      });
+      lens.uniforms.zMap.value = depthTarget.depthTexture;
+      composer.addPass(lens);
       bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.36, 0.28, 0.85);
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
@@ -447,15 +510,16 @@ export function createStage(canvas, icons, open, initial) {
     target = new V();
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function resize() {
+    dirty = true;
     const w = canvas.clientWidth,
       h = canvas.clientHeight,
       a = w / h;
     compact = (w <= 760 && h > 550) || a <= 0.8;
     span = Math.max(11.8, (compact ? 20 : 22) / a);
     stations.forEach((root, i) => {
-      root.scale.setScalar(compact ? 1.33 : 1);
-      crowns[i].position.y = 4.65 * root.scale.y;
-      crowns[i].position.z = root.position.z + 0.55 * root.scale.y;
+      root.scale.setScalar(compact ? 1.15 : 1);
+      crowns[i].position.y = 2.38 * root.scale.y;
+      crowns[i].position.z = root.position.z - 0.55 * root.scale.y;
     });
     distance = 16;
     camera.aspect = a;
@@ -485,14 +549,16 @@ export function createStage(canvas, icons, open, initial) {
         : "Medium"
       : value;
     low = mode === "Low";
+    rippleMesh.count = low ? 18 : 55;
     count = low ? 450 : mode === "High" ? 1800 : 960;
     rainGeo.setDrawRange(0, count * 2);
     pools.forEach((pool) => (pool.visible = low));
     effects(!low);
     resize();
   }
-  quality(initial);
+
   window.addEventListener("resize", resize);
+
   const ray = new T.Raycaster(),
     pointer = new T.Vector2();
   function pick(e) {
@@ -518,6 +584,7 @@ export function createStage(canvas, icons, open, initial) {
     }
     const dx = e.clientX - drag.x,
       dy = e.clientY - drag.y;
+    dirty = true;
     drag.moved ||= Math.hypot(dx, dy) > 5;
     az = T.MathUtils.clamp(drag.az - (dx * 1.55) / innerWidth, -0.73, 0.73);
     el = T.MathUtils.clamp(drag.el + (dy * 7) / innerHeight, -1.2, 5);
@@ -532,29 +599,42 @@ export function createStage(canvas, icons, open, initial) {
     drag = null;
   };
   canvas.ondblclick = () => {
+    dirty = true;
     az = el = 0;
   };
+  let elapsed = 0,
+    dirty = true,
+    paused = false,
+    transition = 0;
+  const marker = new V();
   let last = 0,
     shift = 0;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    if (document.hidden || paused || (reduced && !dirty)) {
+      last = 0;
+      requestAnimationFrame(frame);
+      return;
+    }
+    const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.05);
     const ease = !last || reduced ? 1 : 1 - Math.exp(-dt * 5.8);
     last = now;
     if (auto && !low) {
       slowFrames = dt > 0.03 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
       if (slowFrames > 75) quality("Low");
     }
+    if (!reduced) elapsed += dt;
+    transition = Math.max(0, transition - dt);
     if (active < 0) {
-      const y = (compact ? 3.1 : 2.38) + span * 0.061;
+      const y = (compact ? 3.1 : 2.3) + span * (compact ? 0.032 : 0.047);
       target.set(0, y, 0);
       eye.set(Math.sin(az) * distance, 2.16 + el, Math.cos(az) * distance);
     } else {
       const p = stations[active].position;
       const offset = compact ? 0 : Math.min(2.4, camera.aspect * 1.55);
-      target.set(p.x + offset, compact ? 3.28 : 2.5, p.z);
+      target.set(p.x + offset, compact ? 3.0 : 2.5, p.z);
       eye.set(
         p.x + (compact ? 0 : 0.65),
-        compact ? 3.28 : 2.3,
+        compact ? 3.0 : 2.3,
         p.z + (compact ? (distance * 19) / span : (distance * 7.7) / span),
       );
     }
@@ -583,15 +663,49 @@ export function createStage(canvas, icons, open, initial) {
       }
       attr.needsUpdate = true;
     }
-    if (composer) composer.render(dt);
-    else renderer.render(scene, camera);
+    if (!reduced || dirty) {
+      animateWorld(elapsed, dt);
+      animateExhibits(elapsed);
+    }
+    if (
+      !compact &&
+      active < 0 &&
+      (dirty ||
+        camera.position.distanceToSquared(eye) > 0.000001 ||
+        aim.distanceToSquared(target) > 0.000001)
+    ) {
+      camera.updateMatrixWorld();
+      for (let i = 0; i < stations.length; i++) {
+        marker.copy(stations[i].position);
+        marker.y = -0.54;
+        marker.project(camera);
+        buttons[i].style.left =
+          T.MathUtils.clamp((marker.x + 1) * 50, 8, 92) + "%";
+        buttons[i].style.top =
+          T.MathUtils.clamp((1 - marker.y) * 50, 63, 80) + "%";
+      }
+    }
+    dirty = false;
+    if (composer) {
+      composer.readBuffer = composer.renderTarget2;
+      composer.writeBuffer = composer.renderTarget1;
+      lens.enabled = !reduced && transition > 0;
+      lens.uniforms.focus.value = camera.position.distanceTo(aim);
+      lens.uniforms.aspect.value = camera.aspect;
+      lens.uniforms.power.value = 0.003 * Math.sin(transition * Math.PI);
+      composer.render(dt);
+    } else renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
-  frame(performance.now());
+  quality(initial);
+  requestAnimationFrame(frame);
   return {
     quality,
-    focus(index) {
+    focus(index, resume = false) {
+      paused = resume;
+      transition = active === index ? 0 : 1;
       active = index;
+      dirty = true;
       az = el = 0;
     },
   };

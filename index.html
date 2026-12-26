@@ -7,13 +7,15 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>
-      Miguel Karlo Albaniel — Integration Engineer &amp; Full Stack Developer
+      Miguel Karlo R. Albaniel — Integration Engineer &amp; Full-Stack Developer
     </title>
     <meta
       name="description"
-      content="Miguel Karlo Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
+      content="Miguel Karlo R. Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
     />
-    <link rel="stylesheet" href="./journal.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" href="./profile.png" as="image" />
+    <link rel="stylesheet" href="./journal.css?v=2" />
     <script type="importmap">
       {
         "imports": {
@@ -22,7 +24,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js"></script>
+    <script type="module" src="./journal.js?v=2"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -36,9 +38,21 @@
           stroke-width="4"
         >
           <path d="M2 29V4L14 21 26 4V29M24 29L36 5 46 29M30 22H43" /></svg
-        ><span>Portfolio</span></strong
+        ><span>Integration<br />Command Center</span></strong
       >
       <div class="location">Quezon City, PH <time></time></div>
+      <button
+        id="audio"
+        aria-label="Rain and equipment sounds"
+        title="Rain and equipment sounds"
+        aria-pressed="false"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path id="sound-icon" d="m16 10 5 5m0-5-5 5" />
+        </svg>
+      </button>
+      <audio preload="none" src="./courtyard.mp3" loop></audio>
       <label title="Graphics quality"
         ><svg viewBox="0 0 24 24">
           <path d="M3 7h10m4 0h4M3 17h4m4 0h10" />
@@ -54,37 +68,77 @@
       <button id="resume">
         <svg viewBox="0 0 24 24">
           <path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5" /></svg
-        >Dossier <span>/ Résumé</span>
+        >Résumé
       </button>
     </header>
+
     <main>
-      <div class="status">Open to conversations</div>
-      <h1>Miguel Karlo <em>Albaniel</em></h1>
+      <div class="status">
+        Integration Engineer <b>✦</b> Full-Stack Developer
+      </div>
+      <h1>Miguel Karlo R. <em>Albaniel</em></h1>
       <p>
-        Integration Engineer <b>✦</b> Full Stack Developer <b>✦</b> IT
-        Specialist
+        I build software and connect Apple devices, apps and identity systems
+        for schools and businesses.
       </p>
+      <div id="tech" aria-hidden="true"><i></i><span>Jamf</span><i></i></div>
     </main>
+    <nav aria-label="Portfolio stations">
+      <button data-go="0"><small>01</small>Identity</button>
+      <button data-go="1"><small>02</small>Operations</button>
+      <button data-go="2"><small>03</small>Engineering</button>
+      <button data-go="3"><small>04</small>Credentials</button>
+    </nav>
     <footer>
       <div id="hint">Select a station to explore</div>
-      <nav aria-label="Portfolio stations"></nav>
+      <div class="dock">
+        <button id="demos">
+          <svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" /></svg>Try
+          simulations
+        </button>
+        <button id="contact-btn">
+          <svg viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="3" />
+            <path d="m3 6 9 7 9-7" /></svg
+          >Contact
+        </button>
+      </div>
     </footer>
+    <noscript
+      ><a class="plain" href="./Miguel-Albaniel-Resume.pdf"
+        >View résumé · Miguel Karlo R. Albaniel</a
+      ></noscript
+    >
     <dialog aria-labelledby="title">
       <div class="bar">
         <h2 id="title"></h2>
-        <button id="copy">Copy all</button
+        <a
+          class="download"
+          download
+          href="./Miguel-Albaniel-Resume.pdf"
+          aria-label="Download résumé PDF"
+          >PDF ↓</a
+        >
+        <button id="copy">Copy all</button>
+        <button id="expand" aria-label="Expand drawer" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7" /></svg></button
         ><button aria-label="Close" id="close">×</button>
       </div>
       <div id="content">
+        <div class="switch" hidden>
+          <button id="activity">Simulation</button
+          ><button id="work">Experience</button>
+        </div>
+        <div id="lab" hidden></div>
         <div id="identity">
           <img
             src="./profile.png"
-            alt="Miguel Karlo Albaniel"
+            alt="Miguel Karlo R. Albaniel"
             width="68"
             height="68"
           />
           <div>
-            <h3>Miguel Karlo Albaniel</h3>
+            <h3>Miguel Karlo R. Albaniel</h3>
             Integration Engineer · Power Mac Center<br /><a
               href="mailto:albanielmiguel@gmail.com"
               >albanielmiguel@gmail.com</a
@@ -93,24 +147,17 @@
         </div>
         <section id="about" data-index="0">
           <h2>About</h2>
-          <article>
-            <h3>Full-stack code, systems that connect.</h3>
-            <p>
-              I build full-stack systems end to end — backend logic in PHP,
-              cross-platform apps in Flutter, and whatever the database layer
-              needs to hold it together. Lately that's meant attendance systems,
-              internal tooling, and this site itself, which I built from a blank
-              canvas instead of a template.
-            </p>
-            <p>
-              Bachelor of Science in Information Technology graduate (Magna Cum
-              Laude) with experience in full-stack development, technical
-              support, and government IT operations. Skilled in PHP, JavaScript,
-              Flutter, database management, and system troubleshooting. Known
-              for strong analytical thinking, reliability, and the ability to
-              deliver practical technical solutions in fast-paced environments.
-            </p>
-          </article>
+
+          <p>
+            I’m an integration engineer at Power Mac Center. I help schools and
+            businesses deploy iPads and Macs, connect them to existing services
+            and train the people who support them.
+          </p>
+          <p>
+            I also build full-stack applications in PHP, Flutter and JavaScript.
+            My work spans an attendance system for internal use, interactive
+            learning tools and a network simulator.
+          </p>
           <dl>
             <dt>Roles</dt>
             <dd>IT Specialist | Full Stack Developer | Integration Engineer</dd>
@@ -118,6 +165,8 @@
             <dd>Integration Engineer @ Power Mac Center</dd>
             <dt>Location</dt>
             <dd>Quezon City, Philippines</dd>
+            <dt>Interests</dt>
+            <dd>Emerging technologies · Digital media · Gaming</dd>
             <dt>Languages</dt>
             <dd>
               Filipino (Fluent)<br />English (Professional Working Proficiency)
@@ -129,11 +178,6 @@
             <span class="tag">Communication</span>
             <span class="tag">Time Management</span>
             <span class="tag">Project Coordination</span>
-          </div>
-          <div class="record">
-            <span>22 Certifications Earned</span
-            ><span>6 Core Technologies</span> <span>3 Professional Roles</span
-            ><span>BSIT, Class of 2025</span>
           </div>
         </section>
         <section id="education" data-index="0">
@@ -149,7 +193,10 @@
             </div>
             <div class="log-entry">
               <div class="log-time">2019 — 2021</div>
-              <h3>Senior High School, ICT Strand</h3>
+              <h3>
+                Senior High School, Information and Communication Technology
+                Strand
+              </h3>
               <div class="org">Krus na Ligas Senior High School</div>
               <p>Valedictorian, graduated With Honors.</p>
             </div>
@@ -158,6 +205,13 @@
         <section id="skills" data-index="0">
           <h2>Skills</h2>
           <div class="groups">
+            <div>
+              <h3>Enterprise integration</h3>
+              <p>
+                iOS · macOS · iPadOS · Jamf School · Parallels · Active
+                Directory · VPP app deployment
+              </p>
+            </div>
             <div>
               <h3>Programming &amp; Web Development</h3>
               <p>JavaScript · PHP · Java · HTML · CSS · Flutter</p>
@@ -197,6 +251,27 @@
               <div class="log-time">April 2026 — Present</div>
               <h3>Integration Engineer</h3>
               <div class="org">Power Mac Center · Pasig City, Philippines</div>
+              <ul>
+                <li>
+                  Design and deliver proofs of concept for iOS, macOS and
+                  iPadOS. Created the standard documentation template now used
+                  for Jamf School and Parallels engagements.
+                </li>
+                <li>
+                  Deploy Apple solutions for businesses and schools. Resolve
+                  interoperability issues involving Jamf, Active Directory and
+                  volume-purchased app deployment (VPP).
+                </li>
+                <li>
+                  Lead client demonstrations and training on Jamf School,
+                  Parallels and iPad and Mac deployments.
+                </li>
+                <li>
+                  Completed 13+ certifications in one review period, including
+                  Jamf Certified Associate, Hexnode Certified Expert and Okta
+                  presales accreditations.
+                </li>
+              </ul>
             </div>
             <div class="log-entry">
               <div class="log-time">July — December 2025</div>
@@ -277,8 +352,8 @@
                   </dd>
                   <dt>Role</dt>
                   <dd>
-                    Owned backend logic and database integration; contributed to
-                    front-end wiring.
+                    Owned backend logic and database integration and contributed
+                    to front-end wiring.
                   </dd>
                 </dl>
               </details>
@@ -300,10 +375,10 @@
                   >Visit ↗</a
                 >
               </div>
-              <h3>This Portfolio Site</h3>
+              <h3>Integration Command Center</h3>
               <p>
-                Built from scratch — no template, no framework — as a way to
-                actually demonstrate front-end skill rather than describe it.
+                A Three.js portfolio with hands-on simulations, a filterable
+                credential gallery and a recruiter résumé.
               </p>
               <div class="tags">
                 <span>HTML/CSS</span><span>Vanilla JS</span
@@ -467,11 +542,10 @@
         </section>
         <section id="contact" data-index="3">
           <h2>Contact</h2>
-          <h3>Let's build something.</h3>
+          <h3>Let’s talk.</h3>
           <p>
-            Open to conversations around full-stack development, integration
-            engineering, and IT roles. Reach out directly or find me on the
-            links below.
+            I’m open to conversations about integration engineering, full-stack
+            development and IT roles.
           </p>
           <p class="address">albanielmiguel@gmail.com</p>
           <div class="actions">
@@ -487,137 +561,248 @@
             >
             <a
               class="action"
-              href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/"
+              href="https://www.linkedin.com/in/miguel-karlo-albaniel/"
               target="_blank"
               rel="noopener"
               ><span>LinkedIn</span></a
             >
           </div>
         </section>
+
         <section id="certifications" data-index="3">
-          <h2>Certifications &amp; training</h2>
+          <h2>Credentials &amp; training</h2>
+          <div id="filters" hidden>
+            <label>Issuer<select id="issuer"></select></label>
+            <label>Field<select id="field"></select></label>
+            <label>Year<select id="year"></select></label>
+            <div class="result">
+              <output id="count" aria-live="polite"></output
+              ><button id="clear">Reset filters</button>
+            </div>
+          </div>
           <ul class="collection">
-            <li data-category="devices">
-              <div>
-                <h3>Jamf Certified Associate</h3>
-                <p>Jamf Pro · Jamf Protect · Jamf School — JAMF — May 2026</p>
-              </div>
+            <li data-issuer="Jamf" data-field="Consulting" data-year="2026">
+              <div class="stamp">Jamf · Sep 2026</div>
+              <h3>Jamf Management Consultant</h3>
+              <p>Credential · Consulting</p>
             </li>
-            <li data-category="devices">
-              <div>
-                <h3>Hexnode Certified Professional</h3>
-                <p>Windows · Android · iOS · macOS — Hexnode — May 2026</p>
-              </div>
+            <li data-issuer="Jamf" data-field="Consulting" data-year="2026">
+              <div class="stamp">Jamf · Sep 2026</div>
+              <h3>Jamf Management Engineer</h3>
+              <p>Credential · Consulting</p>
             </li>
-            <li data-category="devices">
-              <div>
-                <h3>Hexnode Certified Expert</h3>
-                <p>tvOS — Hexnode — June 2026</p>
-              </div>
+            <li data-issuer="Jamf" data-field="Consulting" data-year="2026">
+              <div class="stamp">Jamf · Sep 2026</div>
+              <h3>Jamf Security Consultant</h3>
+              <p>Credential · Consulting</p>
             </li>
-            <li data-category="devices">
-              <div>
-                <h3>Hexnode Certified Specialist</h3>
-                <p>Windows · Android · iOS · macOS — Hexnode — July 2026</p>
-              </div>
+            <li data-issuer="Okta" data-field="Identity" data-year="2026">
+              <div class="stamp">Okta · Sep 2026</div>
+              <h3>Workforce Identity</h3>
+              <p>Presales accreditation · Identity</p>
             </li>
-            <li data-category="courses">
-              <div>
-                <h3>Python Development Essentials</h3>
-                <p>
-                  MTF: Institute of Management, Technology and Finance · Udemy —
-                  February 2026
-                </p>
-              </div>
+            <li data-issuer="Okta" data-field="Identity" data-year="2026">
+              <div class="stamp">Okta · Sep 2026</div>
+              <h3>Auth0</h3>
+              <p>Presales accreditation · Identity</p>
             </li>
-            <li data-category="courses">
-              <div>
-                <h3>
-                  Digital Marketing AI: ChatGPT &amp; AI Driven Digital
-                  Marketing
-                </h3>
-                <p>ExpertEase Education · Udemy — February 2026</p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Platform</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="courses">
-              <div>
-                <h3>HTML &amp; CSS: The Complete Web Development Guide</h3>
-                <p>Udemy — January 2026</p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Endpoint Security</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="courses">
-              <div>
-                <h3>Accenture Skills to Succeed Academy</h3>
-                <p>
-                  Certificate of Achievement (17 Learning Modules) · Accenture —
-                  February 2022
-                </p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ AI Security</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>
-                  QCU Student Research Conference: Synergy 2025 – Poster
-                  Presentation: E-COMPOSTHINK
-                </h3>
-                <p>Quezon City University — April 2025</p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Services</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>
-                  IGNITE Summit Seminar – Navigating the Digital Frontier:
-                  Trends, Innovation, and Cybersecurity in the Modern IT
-                  Landscape
-                </h3>
-                <p>Quezon City University Auditorium — December 2023</p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Ecosystem</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>
-                  DICT Startup Mentor Bootcamp – Securing the Future of the
-                  Startup Ecosystem through Mentorship
-                </h3>
-                <p>
-                  Department of Information and Communications Technology (DICT)
-                  — June 2023
-                </p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ for Sovereign and Private Cloud (SPC)</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>
-                  Leadership Seminar – Workshop on Leadership for Peace and
-                  Development
-                </h3>
-                <p>
-                  HIVE Hotel and Convention Place, Quezon City — January 2023
-                </p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Cyber Risk Exposure Management (CREM)</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>
-                  DICT Webinar – Cybersecurity Essentials: Security Practices in
-                  the New Normal
-                </h3>
-                <p>
-                  Department of Information and Communications Technology (DICT)
-                  — March 2022
-                </p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Cloud Security</h3>
+              <p>Certified Foundation · Security</p>
             </li>
-            <li data-category="seminars">
-              <div>
-                <h3>DICT Webinar – Cybersecurity 101</h3>
-                <p>
-                  Department of Information and Communications Technology (DICT)
-                  — March 2022
-                </p>
-              </div>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Identity Security</h3>
+              <p>Certified Foundation · Security</p>
+            </li>
+            <li data-issuer="TrendAI" data-field="Security" data-year="2026">
+              <div class="stamp">TrendAI · Sep 2026</div>
+              <h3>Vision One™ Threat Intelligence</h3>
+              <p>Certified Foundation · Security</p>
+            </li>
+            <li data-issuer="Hexnode" data-field="Devices" data-year="2026">
+              <div class="stamp">Hexnode · Aug 2026</div>
+              <h3>Hexnode Certified Expert — UEM Mastery</h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Okta" data-field="Identity" data-year="2026">
+              <div class="stamp">Okta · Aug 2026</div>
+              <h3>Workflows</h3>
+              <p>Presales accreditation · Identity</p>
+            </li>
+            <li data-issuer="Okta" data-field="Identity" data-year="2026">
+              <div class="stamp">Okta · Aug 2026</div>
+              <h3>Access Gateway</h3>
+              <p>Presales accreditation · Identity</p>
+            </li>
+            <li data-issuer="Hexnode" data-field="Devices" data-year="2026">
+              <div class="stamp">Hexnode · Jul 2026</div>
+              <h3>
+                Hexnode Certified Specialist — Windows, Android, iOS, macOS
+              </h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Hexnode" data-field="Devices" data-year="2026">
+              <div class="stamp">Hexnode · Jun 2026</div>
+              <h3>Hexnode Certified Expert — tvOS</h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Hexnode" data-field="Devices" data-year="2026">
+              <div class="stamp">Hexnode · May 2026</div>
+              <h3>
+                Hexnode Certified Professional — Windows, Android, iOS, macOS
+              </h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Jamf" data-field="Devices" data-year="2026">
+              <div class="stamp">Jamf · May 2026</div>
+              <h3>Jamf Certified Associate — Jamf Pro</h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Jamf" data-field="Devices" data-year="2026">
+              <div class="stamp">Jamf · May 2026</div>
+              <h3>Jamf Certified Associate — Jamf School</h3>
+              <p>Certification · Devices</p>
+            </li>
+            <li data-issuer="Jamf" data-field="Security" data-year="2026">
+              <div class="stamp">Jamf · May 2026</div>
+              <h3>Jamf Certified Associate — Jamf Protect</h3>
+              <p>Certification · Security</p>
+            </li>
+            <li data-issuer="Udemy" data-field="Development" data-year="2026">
+              <div class="stamp">Udemy · Feb 2026</div>
+              <h3>
+                Python Development Essentials · MTF Institute of Management,
+                Technology and Finance
+              </h3>
+              <p>Course · Development</p>
+            </li>
+            <li
+              data-issuer="Udemy"
+              data-field="AI &amp; media"
+              data-year="2026"
+            >
+              <div class="stamp">Udemy · Feb 2026</div>
+              <h3>
+                Digital Marketing AI: ChatGPT &amp; AI Driven Digital Marketing
+                · ExpertEase Education
+              </h3>
+              <p>Course · AI &amp; media</p>
+            </li>
+            <li data-issuer="Udemy" data-field="Development" data-year="2026">
+              <div class="stamp">Udemy · Jan 2026</div>
+              <h3>HTML &amp; CSS: The Complete Web Development Guide</h3>
+              <p>Course · Development</p>
+            </li>
+            <li
+              data-issuer="Quezon City University"
+              data-field="Professional"
+              data-year="2025"
+            >
+              <div class="stamp">Quezon City University · Apr 2025</div>
+              <h3>
+                QCU Student Research Conference · Synergy 2025 — E-COMPOSTHINK
+              </h3>
+              <p>Poster presentation · Professional</p>
+            </li>
+            <li
+              data-issuer="Quezon City University"
+              data-field="Security"
+              data-year="2023"
+            >
+              <div class="stamp">Quezon City University · Dec 2023</div>
+              <h3>
+                IGNITE Summit — Navigating the Digital Frontier: Trends,
+                Innovation, and Cybersecurity in the Modern IT Landscape ·
+                University Auditorium
+              </h3>
+              <p>Seminar · Security</p>
+            </li>
+            <li data-issuer="DICT" data-field="Professional" data-year="2023">
+              <div class="stamp">DICT · Jun 2023</div>
+              <h3>
+                Startup Mentor Bootcamp — Securing the Future of the Startup
+                Ecosystem through Mentorship
+              </h3>
+              <p>Bootcamp · Professional</p>
+            </li>
+            <li
+              data-issuer="Leadership Seminar"
+              data-field="Professional"
+              data-year="2023"
+            >
+              <div class="stamp">Leadership Seminar · Jan 2023</div>
+              <h3>
+                Leadership for Peace and Development · HIVE Hotel and Convention
+                Place, Quezon City
+              </h3>
+              <p>Workshop · Professional</p>
+            </li>
+            <li data-issuer="DICT" data-field="Security" data-year="2022">
+              <div class="stamp">DICT · Mar 2022</div>
+              <h3>
+                Cybersecurity Essentials: Security Practices in the New Normal
+              </h3>
+              <p>Webinar · Security</p>
+            </li>
+            <li data-issuer="DICT" data-field="Security" data-year="2022">
+              <div class="stamp">DICT · Mar 2022</div>
+              <h3>Cybersecurity 101</h3>
+              <p>Webinar · Security</p>
+            </li>
+            <li
+              data-issuer="Accenture"
+              data-field="Professional"
+              data-year="2022"
+            >
+              <div class="stamp">Accenture · Feb 2022</div>
+              <h3>
+                Skills to Succeed Academy · 17 modules on IT, cloud computing,
+                AI, blockchain, development and workplace technology
+              </h3>
+              <p>Certificate of Achievement · Professional</p>
             </li>
           </ul>
+          <small
+            >DICT · Department of Information and Communications
+            Technology</small
+          >
         </section>
       </div>
     </dialog>
