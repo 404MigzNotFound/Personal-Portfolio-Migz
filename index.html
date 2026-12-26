@@ -1,351 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Miguel Karlo Albaniel — IT Specialist &amp; Full Stack Developer</title>
-<meta name="description" content="Portfolio of Miguel Karlo Albaniel — IT Specialist, Full Stack Developer, and Integration Engineer.">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0A0E'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' fill='%23E5C985' text-anchor='middle'%3EMA%3C/text%3E%3C/svg%3E">
-
-<meta property="og:type" content="website">
-<meta property="og:title" content="Miguel Karlo Albaniel — IT Specialist & Full Stack Developer">
-<meta property="og:description" content="IT Specialist, Full Stack Developer, and Integration Engineer. Full-stack development, MDM/device management certifications, and IT operations.">
-<meta property="og:image" content="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/profile.png">
-<meta property="og:url" content="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Miguel Karlo Albaniel — IT Specialist & Full Stack Developer">
-<meta name="twitter:description" content="IT Specialist, Full Stack Developer, and Integration Engineer.">
-<meta name="twitter:image" content="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/profile.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link rel="preload" href="terrace.webp" as="image">
-<link rel="preload" href="duelist.webp" as="image">
-<link rel="preload" href="guardians.webp" as="image">
-<link rel="preload" href="medallion.webp" as="image">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="journal.css?v=630c2ee473ae">
-<link rel="stylesheet" href="expedition.css?v=549808e4099c">
-<script defer src="stage.js?v=7e93f28518f0"></script>
-<script defer src="journal.js?v=4ba3f6062974"></script>
-</head>
-<body class="codex">
-
-  <a class="skip" href="#hero">Skip to journal</a>
-  <div id="scene" aria-hidden="true">
-    <div class="painting"></div>
-    <div class="shade"></div>
-  </div>
-  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="library" aria-hidden="true">
-    <defs>
-      <linearGradient id="gilt" x1=".2" y1="0" x2=".84" y2="1">
-        <stop stop-color="#a67939"/><stop offset=".32" stop-color="#f9e4a1"/>
-        <stop offset=".56" stop-color="#c8a45d"/><stop offset=".8" stop-color="#f6d997"/><stop offset="1" stop-color="#ac762d"/>
-      </linearGradient>
-      <symbol id="compass" viewBox="0 0 64 64" stroke="url(#gilt)" stroke-width="1.2">
-        <circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="22" stroke-dasharray="25 9.558" transform="rotate(12 32 32)"/>
-        <path d="M32 1 38 26 61 32 38 38 32 63 26 38 3 32 26 26Z M12 12 32 23 52 12 41 32 52 52 32 41 12 52 23 32Z"/>
-        <path fill="url(#gilt)" stroke="none" d="M32 1V32L26 26Z M61 32H32L38 26Z M32 63V32L38 38Z M3 32H32L26 38Z M12 12 28 25 25 28Z M52 12 36 25 39 28Z M52 52 36 39 39 36Z M12 52 28 39 25 36Z"/>
-        <path fill="#211a14" d="M32 25 39 32 32 39 25 32Z"/>
-        <path fill="currentColor" d="M32 29 34 32 32 35 30 32Z"/>
-      </symbol>
-      <symbol id="flourish" viewBox="0 0 142 26" stroke-width="1">
-        <path d="M0 13H37L57 9 71 20 85 9 105 13H142 M22 13 54 17 71 5 88 17 120 13"/>
-        <path d="M71 1 74 10 84 13 74 16 71 25 68 16 58 13 68 10ZM40 13l4 -2 4 2 -4 2ZM94 13l4 -2 4 2 -4 2Z" fill="currentColor"/>
-      </symbol>
-
-      <symbol id="mail" viewBox="0 0 24 24">
-        <path d="M1.5 5H22.5V19H1.5Z M2 5.5 12 13 22 5.5M2 18.5 9.4 11M22 18.5 14.6 11"/>
-      </symbol>
-      <symbol id="sword" viewBox="0 0 28 28">
-        <path d="M8 16 21.5 3.5 26 2 24.5 6.5 12 20ZM10 18 23 5M4 14 6 14 14 22 14 24M8 18 2 24 4 26 10 20M2 23 5 26"/>
-      </symbol>
-      <symbol id="book" viewBox="0 0 24 24">
-        <path d="M12 6Q7 3 1.5 4V19Q7 18 12 21Q17 18 22.5 19V4Q17 3 12 6V21M4.5 8Q7 7.5 9 9M15 9Q17 7.5 19.5 8M4.5 12Q7 11.5 9 13M15 13Q17 11.5 19.5 12"/>
-      </symbol>
-      <symbol id="laurel" viewBox="0 0 48 48" stroke-width="1.25">
-        <g id="branch">
-          <path d="M16 7C3 17 8 35 21 39L29 43"/>
-          <path fill="currentColor" stroke="none" d="M12 12Q13 6 20 4Q18 11 12 12 M9 18Q5 14 9 8Q12 13 9 18 M9 22Q9 14 16 13Q15 20 9 22 M9 26Q3 24 3 16Q9 20 9 26 M11 31Q8 24 15 20Q16 27 11 31 M13 34Q5 34 3 27Q10 28 13 34 M18 37Q11 35 17 27Q20 32 18 37 M24 40Q15 44 10 38Q15 36 24 40"/>
-        </g>
-        <use href="#branch" transform="translate(48 0) scale(-1 1)"/>
-        <path d="M24 10 26.4 18.5 32 21 26.4 23.5 24 32 21.6 23.5 16 21 21.6 18.5Z"/>
-        <path d="M24 11V31L21.6 23 17 21 21.6 19Z" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="medal" viewBox="0 0 48 48" stroke-width="1.6">
-        <path d="M18 28 10 43 17 40 20 45 24 32 28 45 31 40 38 43 30 28"/>
-        <path d="M24 3 28 6 33 6 35 11 39 14 38 19 39 23 35 26 33 30 28 30 24 33 20 30 15 30 13 26 9 23 10 18 9 14 13 11 15 6 20 6Z"/>
-        <circle cx="24" cy="18" r="10"/>
-        <path fill="currentColor" stroke="none" d="M24 10 26 16 31 18 26 20 24 26 22 20 17 18 22 16Z"/>
-      </symbol>
-      <symbol id="stack" viewBox="0 0 48 48" stroke-width="1.7">
-        <path d="M24 5 44 16 24 27 4 16ZM12 20 4 24 24 35 44 24 36 20M12 28 4 32 24 43 44 32 36 28M24 27V35M24 35V43"/>
-        <path d="M24 11 33 16 24 21 15 16Z" fill="currentColor" stroke="none"/>
-      </symbol>
-      <symbol id="pin" viewBox="0 0 24 24">
-        <path d="M4.5 10A7.5 7.5 0 0 1 19.5 10Q19.5 14 12 22Q4.5 14 4.5 10Z"/><circle cx="12" cy="10" r="2.5"/>
-      </symbol>
-      <symbol id="down" viewBox="0 0 36 20" stroke-width="1.1">
-        <path d="M1 4 18 15 35 4M9 3 18 9 27 3"/><path d="M18 12 21 15 18 18 15 15Z" fill="currentColor"/>
-      </symbol>
-      <symbol id="shield" viewBox="0 0 24 24">
-        <path d="M12 1 21 5V11Q21 18 12 23Q3 18 3 11V5ZM8 11 11 14 16 8"/>
-      </symbol>
-      <symbol id="quill" viewBox="0 0 24 24">
-        <path d="M2 22 17 7 M6 18Q5 9 12 5Q16 2 23 1L20 10 14 12 18 13Q14 18 6 18Z"/>
-      </symbol>
-      <symbol id="clock" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="10"/><path d="M12 5V12L17 15M2 12H4M20 12H22M12 20V22"/>
-      </symbol>
-      <symbol id="map" viewBox="0 0 24 24">
-        <path d="M2 5 9 2 15 5 22 2V19L15 22 9 19 2 22ZM9 2V19M15 5V22"/>
-      </symbol>
-      <symbol id="network" viewBox="0 0 24 24">
-        <path d="M12 1 16 5 12 9 8 5ZM5 14 9 18 5 22 1 18ZM19 14 23 18 19 22 15 18ZM5 14V10H19V14M12 9V10"/>
-      </symbol>
-      <symbol id="github" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.73 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5.01 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.42.2 2.47.1 2.73.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.95.68 1.92 0 1.39-.01 2.51-.01 2.85 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></symbol>
-      <symbol id="linkedin" viewBox="0 0 24 24" stroke="none" fill="currentColor"><path d="M6.94 5a1.94 1.94 0 1 1-3.88 0 1.94 1.94 0 0 1 3.88 0ZM3.4 8.75h3.48V21H3.4V8.75Zm6.2 0h3.34v1.68h.05c.47-.88 1.6-1.8 3.29-1.8 3.52 0 4.17 2.32 4.17 5.33V21h-3.48v-5.44c0-1.3-.02-2.96-1.8-2.96-1.8 0-2.08 1.41-2.08 2.87V21H9.6V8.75Z"/></symbol>
-      <symbol id="spell" viewBox="0 0 40 40">
-        <path d="M20 1 24 15 38 20 24 24 20 39 16 24 2 20 16 15Z M20 10 22 18 30 20 22 22 20 30 18 22 10 20 18 18Z" fill="currentColor" fill-rule="evenodd" stroke="none"/>
-        <path d="M7 4V12M3 8H11M32 27V37M27 32H37M31 7 34 10 31 13 28 10Z M10 31 12 33 10 35 8 33Z"/>
-      </symbol>
-      <symbol id="enemy" viewBox="0 0 32 32" fill="none"><path d="M16 1 24 11 31 6 27 18 16 31 5 18 1 6 8 11ZM16 8 20 16 16 24 12 16Z"/><path d="M5 18 12 16M27 18 20 16"/></symbol>
-      <symbol id="sigil" viewBox="0 0 40 40">
-        <path d="M20 1 32 14 20 27 8 14ZM8 14L20 38 32 14M14 20 7 13 1 20 13 33 20 27 27 33 39 20 33 13 26 20Z"/>
-        <path fill="currentColor" d="M20 9 24 14 20 19 16 14Z"/>
-      </symbol>
-    </defs>
-  </svg>
-
-  <header class="hud">
-    <a class="brand" href="#hero" aria-label="Expedition Migz, back to prologue">
-      <svg class="icon" aria-hidden="true"><use href="#compass"/></svg><span>Expedition <em>//</em> <b>Migz</b></span>
-    </a>
-    <a class="static-contact" href="#contact">Contact</a>
-    <div id="modes" role="group" aria-label="Portfolio mode">
-      <button id="play" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#sword"/></svg>Play Expedition</button>
-      <button id="codex" aria-label="Instant Dossier / Codex" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Instant Dossier <span>/ Codex</span></button>
-    </div>
-    <div class="tools">
-      <button id="dispatch" aria-label="Dispatch"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><span>Dispatch</span></button>
-      <a href="https://github.com/404MigzNotFound" target="_blank" rel="noopener" aria-label="GitHub">
-        <svg class="icon" aria-hidden="true"><use href="#github"/></svg>
-      </a>
-      <a href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg>
-      </a>
-      <button type="button" id="audio" aria-label="Sound effects" aria-pressed="false" title="Toggle sound effects">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M2 9H6L12 4V20L6 15H2Z"/>
-        <path class="off" d="M16 9 22 15M16 15 22 9"/>
-        <path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>
-      </svg><span>Sound <b>off</b></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>
+      Miguel Karlo Albaniel — Integration Engineer &amp; Full Stack Developer
+    </title>
+    <meta
+      name="description"
+      content="Miguel Karlo Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
+    />
+    <link rel="stylesheet" href="./journal.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./journal.js"></script>
+  </head>
+  <body>
+    <canvas id="plaza" aria-hidden="true"></canvas>
+    <header>
+      <strong
+        ><svg
+          viewBox="0 0 48 32"
+          width="44"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+        >
+          <path d="M2 29V4L14 21 26 4V29M24 29L36 5 46 29M30 22H43" /></svg
+        ><span>Portfolio</span></strong
+      >
+      <div class="location">Quezon City, PH <time></time></div>
+      <label title="Graphics quality"
+        ><svg viewBox="0 0 24 24">
+          <path d="M3 7h10m4 0h4M3 17h4m4 0h10" />
+          <circle cx="15" cy="7" r="2.5" />
+          <circle cx="9" cy="17" r="2.5" /></svg
+        ><select aria-label="Graphics quality">
+          <option>Auto</option>
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select></label
+      >
+      <button id="resume">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5" /></svg
+        >Dossier <span>/ Résumé</span>
       </button>
-      <button type="button" id="chapters" aria-label="Chapter menu" aria-controls="spine" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></button>
-    </div>
-
-
-  </header>
-    <section id="battle" aria-label="Expedition battle" hidden>
-    <div class="arena">
-      <canvas id="battlefield" aria-label="Migz faces the guardian on the academy terrace" role="img"></canvas>
-      <div class="vignette"></div>
-      <div class="stage-head">
-        <div>
-          <p class="kicker"><span class="star"></span><span id="number">Encounter I</span></p>
-          <h1 id="encounter" tabindex="-1">The Academy &amp; Origin</h1>
-        </div>
-        <nav id="map" aria-label="Expedition Map">
-          <div class="map-label"><svg class="icon" aria-hidden="true"><use href="#map"/></svg> Expedition Map</div>
-          <div class="stops"></div>
-        </nav>
+    </header>
+    <main>
+      <div class="status">Open to conversations</div>
+      <h1>Miguel Karlo <em>Albaniel</em></h1>
+      <p>
+        Integration Engineer <b>✦</b> Full Stack Developer <b>✦</b> IT
+        Specialist
+      </p>
+    </main>
+    <footer>
+      <div id="hint">Select a station to explore</div>
+      <nav aria-label="Portfolio stations"></nav>
+    </footer>
+    <dialog aria-labelledby="title">
+      <div class="bar">
+        <h2 id="title"></h2>
+        <button id="copy">Copy all</button
+        ><button aria-label="Close" id="close">×</button>
       </div>
-      <div class="enemy-tag">
-        <div><svg class="icon" aria-hidden="true"><use href="#enemy"/></svg><span id="boss"></span><span id="enemyHP"></span></div>
-        <meter id="enemyMeter" aria-label="Guardian HP"></meter>
-      </div>
-      <div id="defend" hidden>
-        <div class="tier" id="threat"></div>
-        <button id="parry" aria-label="Parry, press Space or tap">
-          <span class="ring"></span><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>
-          <strong>Parry</strong>
-        </button>
-        <div class="tier" id="hint"></div>
-      </div>
-    </div>
-    <div class="dock">
-      <section class="party" aria-label="Player status">
-        <div class="avatar"><img src="profile.png" alt="Miguel Karlo Albaniel"><img src="medallion.webp" alt=""></div>
-        <div class="vitals">
-          <div class="player"><strong>Migz</strong><span>LVL 23</span></div>
-          <div class="class-name">Integration Engineer</div>
-          <div class="gauge"><b>HP</b><meter aria-label="Migz HP" id="health" max="100" value="100"></meter><span id="hp"></span></div>
-          <div class="gauge"><b>AP</b><div id="apMeter" aria-hidden="true"></div><span id="ap"></span></div>
-        </div>
-        <div id="passives" aria-label="Equipped Pictos"></div>
-      </section>
-      <div class="commands">
-        <div class="turn-head">
-          <div class="tier" id="turn">Turn 01</div>
-          <div id="phase">Your turn</div>
-          <button id="auto" role="switch" aria-checked="true" aria-label="Auto-parry">Auto-parry<i></i></button>
-        </div>
-        <div class="choices">
-          <button id="strike" class="action primary">
-            <svg class="icon" aria-hidden="true"><use href="#sword"/></svg>
-            <span>Strike<small>+1 AP</small></span><kbd>1</kbd>
-          </button>
-          <button id="skillsButton" class="action">
-            <svg class="icon" aria-hidden="true"><use href="#spell"/></svg>
-            <span>Skills<small>Spend AP</small></span><kbd>2</kbd>
-          </button>
-          <button id="pictos" aria-label="Pictos &amp; Luminas · Loadout" class="action">
-            <svg class="icon" aria-hidden="true"><use href="#sigil"/></svg>
-            <span>Pictos <span>&amp; Luminas</span><small>Loadout</small></span><kbd>3</kbd>
-          </button>
-        </div>
-        <div class="battle-note">
-          <svg class="icon" aria-hidden="true"><use href="#quill"/></svg>
-          <span id="note" aria-live="polite" aria-atomic="true"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-  <dialog id="booklet" aria-labelledby="panel-title">
-    <div class="page-inset">
-      <header>
-        <p class="kicker" id="panel-label"></p>
-        <h2 id="panel-title"></h2>
-        <button id="close" aria-label="Close" autofocus>×</button>
-      </header>
-      <div id="contents"></div>
-      <div id="decisions"></div>
-    </div>
-  </dialog>
-  <div class="backdrop" hidden></div>
-  <nav id="spine" aria-label="Expedition chapters">
-    <div class="spine-title"><svg class="icon" aria-hidden="true"><use href="#book"/></svg> Chapters</div>
-    <ol>
-      <li><a href="#hero" aria-current="location"><i aria-hidden="true"></i><span>I.</span> Prologue</a></li>
-      <li><a href="#about"><i aria-hidden="true"></i><span>II.</span> Dossier</a></li>
-      <li><a href="#education"><i aria-hidden="true"></i><span>III.</span> Academy</a></li>
-      <li><a href="#skills"><i aria-hidden="true"></i><span>IV.</span> Pictos &amp; Luminas</a></li>
-      <li><a href="#experience"><i aria-hidden="true"></i><span>V.</span> Chronicles</a></li>
-      <li><a href="#projects"><i aria-hidden="true"></i><span>VI.</span> Expeditions</a></li>
-      <li><a href="#certifications"><i aria-hidden="true"></i><span>VII.</span> Seals</a></li>
-      <li><a href="#contact"><i aria-hidden="true"></i><span>VIII.</span> Dispatch</a></li>
-    </ol>
-  </nav>
-
-  <main id="resume">
-    <section id="hero" class="page" aria-labelledby="name" tabindex="-1">
-      <div class="opening">
-        <div class="identity">
-          <p class="kicker chapter-one"><span class="star"></span> Expedition Journal</p>
-          <h1 id="name">Miguel Karlo <em>Albaniel</em></h1>
-          <div class="rank"><span>LVL 23</span><i></i>Integration Engineer</div>
-        </div>
-        <div class="portrait">
-          <svg class="dial" viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">
-            <circle r="221" stroke-dasharray="1 5.943" stroke-width="5"/>
-            <circle r="227" stroke-width=".8"/><circle r="232" stroke-dasharray="101 20.475" stroke-width=".65"/>
-            <path id="needle" d="M0 -243L5 -228 0 -214 -5 -228Z M0 -214V-171" fill="#33251c"/>
-            <use href="#needle" transform="rotate(45)"/><use href="#needle" transform="rotate(90)"/>
-            <use href="#needle" transform="rotate(135)"/><use href="#needle" transform="rotate(180)"/>
-            <use href="#needle" transform="rotate(225)"/><use href="#needle" transform="rotate(270)"/>
-            <use href="#needle" transform="rotate(315)"/>
-          </svg>
-          <div class="cameo"><img src="profile.png" alt="Portrait of Miguel Karlo Albaniel" fetchpriority="high" width="440" height="440"></div>
-          <img class="frame" src="medallion.webp" alt="" width="960" height="960">
-        </div>
-        <div class="attributes">
-          <div class="rule" aria-hidden="true"><span class="star"></span></div>
-          <ul class="stats">
-            <li><svg class="icon" aria-hidden="true"><use href="#laurel"/></svg><div><strong>Magna</strong> Cum Laude</div></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#medal"/></svg><div><strong>14+</strong> Certifications</div></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#stack"/></svg><div><strong>4</strong> Core Stacks</div></li>
-          </ul>
-          <div class="actions">
-            <a class="action primary" href="#projects"><svg class="icon" aria-hidden="true"><use href="#sword"/></svg><span>Embark <small>/</small> View Quests</span></a>
-            <a class="action" href="#contact"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><span>Send Dispatch</span></a>
+      <div id="content">
+        <div id="identity">
+          <img
+            src="./profile.png"
+            alt="Miguel Karlo Albaniel"
+            width="68"
+            height="68"
+          />
+          <div>
+            <h3>Miguel Karlo Albaniel</h3>
+            Integration Engineer · Power Mac Center<br /><a
+              href="mailto:albanielmiguel@gmail.com"
+              >albanielmiguel@gmail.com</a
+            >
           </div>
         </div>
-      </div>
-      <div class="bottom">
-        <a href="#about" class="explore">Scroll to explore<svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
-        <span><svg class="icon" aria-hidden="true"><use href="#pin"/></svg>Quezon City, PH</span>
-      </div>
-    </section>
-
-    <div class="copybar"><button id="copy-resume"><svg class="icon" aria-hidden="true"><use href="#book"/></svg> <span aria-live="polite">Copy résumé</span></button><a href="mailto:albanielmiguel@gmail.com">albanielmiguel@gmail.com</a></div>
-    <section class="page" id="about" aria-labelledby="about-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter II <i></i> About</p>
-          <h2 id="about-title">Dossier</h2>
-        </header>
-        <div class="dossier">
+        <section id="about" data-index="0">
+          <h2>About</h2>
           <article>
             <h3>Full-stack code, systems that connect.</h3>
-            <p>I build full-stack systems end to end — backend logic in PHP, cross-platform apps in Flutter, and whatever the database layer needs to hold it together. Lately that's meant attendance systems, internal tooling, and this site itself, which I built from a blank canvas instead of a template.</p>
-            <p>Bachelor of Science in Information Technology graduate (Magna Cum Laude) with experience in full-stack development, technical support, and government IT operations. Skilled in PHP, JavaScript, Flutter, database management, and system troubleshooting. Known for strong analytical thinking, reliability, and the ability to deliver practical technical solutions in fast-paced environments.</p>
+            <p>
+              I build full-stack systems end to end — backend logic in PHP,
+              cross-platform apps in Flutter, and whatever the database layer
+              needs to hold it together. Lately that's meant attendance systems,
+              internal tooling, and this site itself, which I built from a blank
+              canvas instead of a template.
+            </p>
+            <p>
+              Bachelor of Science in Information Technology graduate (Magna Cum
+              Laude) with experience in full-stack development, technical
+              support, and government IT operations. Skilled in PHP, JavaScript,
+              Flutter, database management, and system troubleshooting. Known
+              for strong analytical thinking, reliability, and the ability to
+              deliver practical technical solutions in fast-paced environments.
+            </p>
           </article>
           <dl>
-            <dt>Roles</dt><dd>IT Specialist | Full Stack Developer | Integration Engineer</dd>
-            <dt>Currently</dt><dd>Integration Engineer @ Power Mac Center</dd>
-            <dt>Location</dt><dd>Quezon City, Philippines</dd>
-            <dt>Languages</dt><dd>Filipino (Fluent)<br>English (Professional Working Proficiency)</dd>
+            <dt>Roles</dt>
+            <dd>IT Specialist | Full Stack Developer | Integration Engineer</dd>
+            <dt>Currently</dt>
+            <dd>Integration Engineer @ Power Mac Center</dd>
+            <dt>Location</dt>
+            <dd>Quezon City, Philippines</dd>
+            <dt>Languages</dt>
+            <dd>
+              Filipino (Fluent)<br />English (Professional Working Proficiency)
+            </dd>
           </dl>
-        </div>
-        <div class="talents">
-          <span class="tag">Analytical Thinking</span>
-        <span class="tag">Technical Problem Solving</span>
-        <span class="tag">Communication</span>
-        <span class="tag">Time Management</span>
-        <span class="tag">Project Coordination</span>
-        </div>
-        <div class="record">
-          <span>22 Certifications Earned</span><span>6 Core Technologies</span>
-          <span>3 Professional Roles</span><span>BSIT, Class of 2025</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="education" aria-labelledby="education-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter III <i></i> Education</p>
-          <h2 id="education-title">Academy</h2>
-        </header>
-        <div class="log">
-          <div class="log-entry">
-            <div class="log-time">2021 — 2025</div>
-            <h3>Bachelor of Science in Information Technology</h3>
-            <div class="org">Quezon City University · College of Computer Studies</div>
-            <p>Graduated Magna Cum Laude.</p>
+          <div class="talents">
+            <span class="tag">Analytical Thinking</span>
+            <span class="tag">Technical Problem Solving</span>
+            <span class="tag">Communication</span>
+            <span class="tag">Time Management</span>
+            <span class="tag">Project Coordination</span>
           </div>
-          <div class="log-entry">
-            <div class="log-time">2019 — 2021</div>
-            <h3>Senior High School, ICT Strand</h3>
-            <div class="org">Krus na Ligas Senior High School</div>
-            <p>Valedictorian, graduated With Honors.</p>
+          <div class="record">
+            <span>22 Certifications Earned</span
+            ><span>6 Core Technologies</span> <span>3 Professional Roles</span
+            ><span>BSIT, Class of 2025</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="skills" aria-labelledby="skills-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter IV <i></i> Stack</p>
-          <h2 id="skills-title">Pictos &amp; Luminas</h2>
-        </header>
-        <div class="matrix">
-          <div class="runes" role="group" aria-label="Equip a skill"></div>
-          <aside id="equipped" aria-label="Equipped skill" aria-live="polite" aria-atomic="true"></aside>
-        </div>
-        <details class="inventory" open>
-          <summary>Full skill inventory</summary>
+        </section>
+        <section id="education" data-index="0">
+          <h2>Education</h2>
+          <div class="log">
+            <div class="log-entry">
+              <div class="log-time">2021 — 2025</div>
+              <h3>Bachelor of Science in Information Technology</h3>
+              <div class="org">
+                Quezon City University · College of Computer Studies
+              </div>
+              <p>Graduated Magna Cum Laude.</p>
+            </div>
+            <div class="log-entry">
+              <div class="log-time">2019 — 2021</div>
+              <h3>Senior High School, ICT Strand</h3>
+              <div class="org">Krus na Ligas Senior High School</div>
+              <p>Valedictorian, graduated With Honors.</p>
+            </div>
+          </div>
+        </section>
+        <section id="skills" data-index="0">
+          <h2>Skills</h2>
           <div class="groups">
             <div>
               <h3>Programming &amp; Web Development</h3>
@@ -357,11 +168,17 @@
             </div>
             <div>
               <h3>Tools &amp; Platforms</h3>
-              <p>GitHub (Version Control) · Microsoft Office Suite (Advanced) · Adobe Acrobat</p>
+              <p>
+                GitHub (Version Control) · Microsoft Office Suite (Advanced) ·
+                Adobe Acrobat
+              </p>
             </div>
             <div>
               <h3>API &amp; Systems</h3>
-              <p>API Integration · System Troubleshooting (Hardware &amp; Software)</p>
+              <p>
+                API Integration · System Troubleshooting (Hardware &amp;
+                Software)
+              </p>
             </div>
             <div>
               <h3>Design &amp; Media Tools</h3>
@@ -372,227 +189,437 @@
               <p>AI Tools &amp; Prompt Engineering</p>
             </div>
           </div>
-        </details>
-      </div>
-    </section>
-
-    <section class="page" id="experience" aria-labelledby="experience-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter V <i></i> Experience · Expedition Logs</p>
-          <h2 id="experience-title">Chronicles</h2>
-        </header>
-        <div class="log">
-          <div class="log-entry">
-            <div class="log-time">April 2026 — Present</div>
-            <h3>Integration Engineer</h3>
-            <div class="org">Power Mac Center · Pasig City, Philippines</div>
+        </section>
+        <section id="experience" data-index="1">
+          <h2>Work experience</h2>
+          <div class="log">
+            <div class="log-entry">
+              <div class="log-time">April 2026 — Present</div>
+              <h3>Integration Engineer</h3>
+              <div class="org">Power Mac Center · Pasig City, Philippines</div>
+            </div>
+            <div class="log-entry">
+              <div class="log-time">July — December 2025</div>
+              <h3>Information Technology Specialist IV</h3>
+              <div class="org">
+                DENR – Environmental Management Bureau, NCR · Quezon City,
+                Philippines
+              </div>
+              <ul>
+                <li>
+                  Produced graphic and communication materials using Adobe
+                  Photoshop and Canva
+                </li>
+                <li>
+                  Provided technical support for hardware, software, and
+                  Microsoft Office systems
+                </li>
+                <li>Assisted in maintaining office IT operations</li>
+              </ul>
+            </div>
+            <div class="log-entry">
+              <div class="log-time">August 2024 — April 2025</div>
+              <h3>Full Stack Programming Intern</h3>
+              <div class="org">
+                RGS Recovery Management and Collection Services, Inc. · Quezon
+                City, Philippines
+              </div>
+              <ul>
+                <li>
+                  Developed a responsive attendance monitoring system using PHP,
+                  Flutter, and JavaScript
+                </li>
+                <li>
+                  Implemented GitHub-based version control and collaborative
+                  workflows
+                </li>
+                <li>
+                  Assisted in backend development and database integration
+                </li>
+              </ul>
+            </div>
           </div>
-          <div class="log-entry">
-            <div class="log-time">July — December 2025</div>
-            <h3>Information Technology Specialist IV</h3>
-            <div class="org">DENR – Environmental Management Bureau, NCR · Quezon City, Philippines</div>
-            <ul>
-              <li>Produced graphic and communication materials using Adobe Photoshop and Canva</li>
-              <li>Provided technical support for hardware, software, and Microsoft Office systems</li>
-              <li>Assisted in maintaining office IT operations</li>
-            </ul>
-          </div>
-          <div class="log-entry">
-            <div class="log-time">August 2024 — April 2025</div>
-            <h3>Full Stack Programming Intern</h3>
-            <div class="org">RGS Recovery Management and Collection Services, Inc. · Quezon City, Philippines</div>
-            <ul>
-              <li>Developed a responsive attendance monitoring system using PHP, Flutter, and JavaScript</li>
-              <li>Implemented GitHub-based version control and collaborative workflows</li>
-              <li>Assisted in backend development and database integration</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="projects" aria-labelledby="projects-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter VI <i></i> Projects · Quest Dossiers</p>
-          <h2 id="projects-title">Expeditions</h2>
-        </header>
-        <div class="quests">
+        </section>
+        <section id="projects" data-index="2">
+          <h2>Featured projects</h2>
           <article id="quest-1">
-            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></div>
             <div>
-              <div class="quest-id"><span>Quest 01 · Deployed</span></div>
+              <div class="quest-id"><span>01 · Deployed</span></div>
               <h3>Attendance Monitoring System</h3>
-              <p>A responsive attendance system built for internal use, replacing a manual process with a proper web app and a real database behind it.</p>
-              <div class="tags"><span>PHP</span><span>Flutter</span><span>JavaScript</span><span>MySQL</span></div>
-              <details open>
-                <summary>Tactical Breakdown</summary>
+              <p>
+                A responsive attendance system built for internal use, replacing
+                a manual process with a proper web app and a real database
+                behind it.
+              </p>
+              <div class="tags">
+                <span>PHP</span><span>Flutter</span><span>JavaScript</span
+                ><span>MySQL</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
                 <dl>
-                  <dt>Problem</dt><dd>Attendance was tracked manually, with no shared source of truth across staff.</dd>
-                  <dt>Approach</dt><dd>PHP backend handling auth and record logic, MySQL for storage, a Flutter front end for a responsive cross-device UI.</dd>
-                  <dt>Workflow</dt><dd>Built collaboratively on GitHub — branching, PR review, and merge conflicts were part of the day-to-day, not just version history.</dd>
-                  <dt>Role</dt><dd>Owned backend logic and database integration; contributed to front-end wiring.</dd>
+                  <dt>Problem</dt>
+                  <dd>
+                    Attendance was tracked manually, with no shared source of
+                    truth across staff.
+                  </dd>
+                  <dt>Approach</dt>
+                  <dd>
+                    PHP backend handling auth and record logic, MySQL for
+                    storage, a Flutter front end for a responsive cross-device
+                    UI.
+                  </dd>
+                  <dt>Workflow</dt>
+                  <dd>
+                    Built collaboratively on GitHub — branching, PR review, and
+                    merge conflicts were part of the day-to-day, not just
+                    version history.
+                  </dd>
+                  <dt>Role</dt>
+                  <dd>
+                    Owned backend logic and database integration; contributed to
+                    front-end wiring.
+                  </dd>
                 </dl>
               </details>
             </div>
           </article>
           <article id="quest-2">
-            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
             <div>
-              <div class="quest-id"><span>Quest 02 · Live</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz">Source ↗</a><a target="_blank" rel="noopener" href="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/">Visit ↗</a></div>
+              <div class="quest-id">
+                <span>02 · Live</span
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://github.com/404MigzNotFound/Personal-Portfolio-Migz"
+                  >Source ↗</a
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://404MigzNotFound.github.io/Personal-Portfolio-Migz/"
+                  >Visit ↗</a
+                >
+              </div>
               <h3>This Portfolio Site</h3>
-              <p>Built from scratch — no template, no framework — as a way to actually demonstrate front-end skill rather than describe it.</p>
-              <div class="tags"><span>HTML/CSS</span><span>Vanilla JS</span><span>Canvas API</span></div>
-              <details open>
-                <summary>Tactical Breakdown</summary>
+              <p>
+                Built from scratch — no template, no framework — as a way to
+                actually demonstrate front-end skill rather than describe it.
+              </p>
+              <div class="tags">
+                <span>HTML/CSS</span><span>Vanilla JS</span
+                ><span>Canvas API</span><span>Three.js</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
                 <dl>
-                  <dt>Problem</dt><dd>How can a portfolio show how I build interfaces while keeping my work easy to find?</dd>
-                  <dt>Approach</dt><dd>Give each section a chapter link, pair skills with real work, and let visitors open the details of each project.</dd>
-                  <dt>Workflow</dt><dd>Draw the embers on one canvas, synthesize optional sound in the browser, and publish static files on GitHub Pages.</dd>
-                  <dt>Role</dt><dd>Designed and developed the portfolio from scratch.</dd>
+                  <dt>Problem</dt>
+                  <dd>
+                    How can a portfolio show how I build interfaces while
+                    keeping my work easy to find?
+                  </dd>
+                  <dt>Approach</dt>
+                  <dd>
+                    The previous edition paired skills with real work and used
+                    chapter links and expandable project notes. The current
+                    edition adds a Three.js courtyard and a copyable résumé
+                    view.
+                  </dd>
+                  <dt>Workflow</dt>
+                  <dd>
+                    The previous edition drew embers on one canvas and
+                    synthesized optional audio in the browser. Both editions
+                    publish static files on GitHub Pages.
+                  </dd>
+                  <dt>Role</dt>
+                  <dd>Designed and developed the portfolio from scratch.</dd>
                 </dl>
                 <h4>First edition · Technical notes</h4>
-                <dl><dt>Rendering</dt><dd>Ambient particle network drawn on a single canvas, animated via requestAnimationFrame, with proximity-based line links and cursor attraction.</dd><dt>Navigation</dt><dd>CSS scroll-snap paging with an IntersectionObserver-driven scrollspy syncing the nav, side dots, and page counter in real time.</dd><dt>Motion</dt><dd>Staggered reveal animations triggered per-section on scroll, respecting prefers-reduced-motion throughout.</dd><dt>Stack</dt><dd>Zero build step, zero dependencies — one HTML file, hosted free on GitHub Pages.</dd></dl>
+                <dl>
+                  <dt>Rendering</dt>
+                  <dd>
+                    Ambient particle network drawn on a single canvas, animated
+                    via requestAnimationFrame, with proximity-based line links
+                    and cursor attraction.
+                  </dd>
+                  <dt>Navigation</dt>
+                  <dd>
+                    CSS scroll-snap paging with an IntersectionObserver-driven
+                    scrollspy syncing the nav, side dots, and page counter in
+                    real time.
+                  </dd>
+                  <dt>Motion</dt>
+                  <dd>
+                    Staggered reveal animations triggered per-section on scroll,
+                    respecting prefers-reduced-motion throughout.
+                  </dd>
+                  <dt>Stack</dt>
+                  <dd>
+                    Zero build step, zero dependencies — one HTML file, hosted
+                    free on GitHub Pages.
+                  </dd>
+                </dl>
               </details>
             </div>
           </article>
           <article id="quest-3">
-            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#map"/></svg></div>
             <div>
-              <div class="quest-id"><span>Quest 03 · Learning platform</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/skillgrid">Source ↗</a><a target="_blank" rel="noopener" href="https://404migznotfound.github.io/skillgrid/">Visit ↗</a></div>
+              <div class="quest-id">
+                <span>03 · Learning platform</span
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://github.com/404MigzNotFound/skillgrid"
+                  >Source ↗</a
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://404migznotfound.github.io/skillgrid/"
+                  >Visit ↗</a
+                >
+              </div>
               <h3>Skillgrid</h3>
-              <p>An interactive learning map with eight tracks, from networking and cybersecurity to music and game development.</p>
-              <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Interactive labs</span></div>
-              <details open>
-                <summary>Tactical Breakdown</summary>
+              <p>
+                An interactive learning map with eight tracks, from networking
+                and cybersecurity to music and game development.
+              </p>
+              <div class="tags">
+                <span>JavaScript</span><span>Canvas</span
+                ><span>Interactive labs</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
                 <dl>
-                  <dt>Problem</dt><dd>A list of lessons makes it hard to see how a concept works in practice.</dd>
-                  <dt>Approach</dt><dd>Place lessons and interactive labs along distinct paths on isometric islands.</dd>
-                  <dt>Workflow</dt><dd>Choose a track, explore a lesson, try its sandbox and sync progress before moving on.</dd>
-                  <dt>Role</dt><dd>Built the learning maps, lab interactions and progress system.</dd>
+                  <dt>Problem</dt>
+                  <dd>
+                    A list of lessons makes it hard to see how a concept works
+                    in practice.
+                  </dd>
+                  <dt>Approach</dt>
+                  <dd>
+                    Place lessons and interactive labs along distinct paths on
+                    isometric islands.
+                  </dd>
+                  <dt>Workflow</dt>
+                  <dd>
+                    Choose a track, explore a lesson, try its sandbox and sync
+                    progress before moving on.
+                  </dd>
+                  <dt>Role</dt>
+                  <dd>
+                    Built the learning maps, lab interactions and progress
+                    system.
+                  </dd>
                 </dl>
               </details>
             </div>
           </article>
           <article id="quest-4">
-            <div class="quest-mark"><svg class="icon" aria-hidden="true"><use href="#network"/></svg></div>
             <div>
-              <div class="quest-id"><span>Quest 04 · Network simulator</span><a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/packetforge">Source ↗</a><a target="_blank" rel="noopener" href="https://404migznotfound.github.io/packetforge/">Visit ↗</a></div>
+              <div class="quest-id">
+                <span>04 · Network simulator</span
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://github.com/404MigzNotFound/packetforge"
+                  >Source ↗</a
+                ><a
+                  target="_blank"
+                  rel="noopener"
+                  href="https://404migznotfound.github.io/packetforge/"
+                  >Visit ↗</a
+                >
+              </div>
               <h3>PacketForge</h3>
-              <p>A browser-based network simulator for building topologies and watching packets move between devices.</p>
-              <div class="tags"><span>JavaScript</span><span>Canvas</span><span>Web Audio</span></div>
-              <details open>
-                <summary>Tactical Breakdown</summary>
+              <p>
+                A browser-based network simulator for building topologies and
+                watching packets move between devices.
+              </p>
+              <div class="tags">
+                <span>JavaScript</span><span>Canvas</span><span>Web Audio</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
                 <dl>
-                  <dt>Problem</dt><dd>A diagram alone cannot show where a packet stops when a network is misconfigured.</dd>
-                  <dt>Approach</dt><dd>Connect simulated hardware on an isometric workbench and animate live traffic through it.</dd>
-                  <dt>Workflow</dt><dd>Wire devices, change network settings and trace packets to check the result against a mission objective.</dd>
-                  <dt>Role</dt><dd>Built the simulation, workbench interface and guided networking missions.</dd>
+                  <dt>Problem</dt>
+                  <dd>
+                    A diagram alone cannot show where a packet stops when a
+                    network is misconfigured.
+                  </dd>
+                  <dt>Approach</dt>
+                  <dd>
+                    Connect simulated hardware on an isometric workbench and
+                    animate live traffic through it.
+                  </dd>
+                  <dt>Workflow</dt>
+                  <dd>
+                    Wire devices, change network settings and trace packets to
+                    check the result against a mission objective.
+                  </dd>
+                  <dt>Role</dt>
+                  <dd>
+                    Built the simulation, workbench interface and guided
+                    networking missions.
+                  </dd>
                 </dl>
               </details>
             </div>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="page" id="certifications" aria-labelledby="certifications-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter VII <i></i> Certifications</p>
-          <h2 id="certifications-title">Seals</h2>
-        </header>
-        <div class="filters" role="group" aria-label="Filter certification seals">
-          <button type="button" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-filter="devices" aria-pressed="false">Device Management</button>
-          <button type="button" data-filter="courses" aria-pressed="false">Courses &amp; Training</button>
-          <button type="button" data-filter="seminars" aria-pressed="false">Seminars &amp; Bootcamps</button>
-        </div>
-        <span id="count" class="sr" role="status"></span>
-        <ul class="collection">
-          <li data-category="devices">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
-            <div><h3>Jamf Certified Associate</h3><p>Jamf Pro · Jamf Protect · Jamf School — JAMF — May 2026</p></div>
-          </li>
-          <li data-category="devices">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
-            <div><h3>Hexnode Certified Professional</h3><p>Windows · Android · iOS · macOS — Hexnode — May 2026</p></div>
-          </li>
-          <li data-category="devices">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
-            <div><h3>Hexnode Certified Expert</h3><p>tvOS — Hexnode — June 2026</p></div>
-          </li>
-          <li data-category="devices">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></div>
-            <div><h3>Hexnode Certified Specialist</h3><p>Windows · Android · iOS · macOS — Hexnode — July 2026</p></div>
-          </li>
-          <li data-category="courses">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
-            <div><h3>Python Development Essentials</h3><p>MTF: Institute of Management, Technology and Finance · Udemy — February 2026</p></div>
-          </li>
-          <li data-category="courses">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
-            <div><h3>Digital Marketing AI: ChatGPT &amp; AI Driven Digital Marketing</h3><p>ExpertEase Education · Udemy — February 2026</p></div>
-          </li>
-          <li data-category="courses">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
-            <div><h3>HTML &amp; CSS: The Complete Web Development Guide</h3><p>Udemy — January 2026</p></div>
-          </li>
-          <li data-category="courses">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#book"/></svg></div>
-            <div><h3>Accenture Skills to Succeed Academy</h3><p>Certificate of Achievement (17 Learning Modules) · Accenture — February 2022</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>QCU Student Research Conference: Synergy 2025 – Poster Presentation: E-COMPOSTHINK</h3><p>Quezon City University — April 2025</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>IGNITE Summit Seminar – Navigating the Digital Frontier: Trends, Innovation, and Cybersecurity in the Modern IT Landscape</h3><p>Quezon City University Auditorium — December 2023</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>DICT Startup Mentor Bootcamp – Securing the Future of the Startup Ecosystem through Mentorship</h3><p>Department of Information and Communications Technology (DICT) — June 2023</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>Leadership Seminar – Workshop on Leadership for Peace and Development</h3><p>HIVE Hotel and Convention Place, Quezon City — January 2023</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>DICT Webinar – Cybersecurity Essentials: Security Practices in the New Normal</h3><p>Department of Information and Communications Technology (DICT) — March 2022</p></div>
-          </li>
-          <li data-category="seminars">
-            <div class="wax" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#quill"/></svg></div>
-            <div><h3>DICT Webinar – Cybersecurity 101</h3><p>Department of Information and Communications Technology (DICT) — March 2022</p></div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="page" id="contact" aria-labelledby="contact-title" tabindex="-1">
-      <div class="leaf">
-        <header class="chapter-title">
-          <p class="kicker">Chapter VIII <i></i> Contact</p>
-          <h2 id="contact-title">Dispatch</h2>
-        </header>
-        <div class="letter">
+        </section>
+        <section id="contact" data-index="3">
+          <h2>Contact</h2>
           <h3>Let's build something.</h3>
-          <p>Open to conversations around full-stack development, integration engineering, and IT roles. Reach out directly or find me on the links below.</p>
+          <p>
+            Open to conversations around full-stack development, integration
+            engineering, and IT roles. Reach out directly or find me on the
+            links below.
+          </p>
           <p class="address">albanielmiguel@gmail.com</p>
           <div class="actions">
-            <a class="action primary" href="mailto:albanielmiguel@gmail.com"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg><span>Email me</span></a>
-            <a class="action" href="https://github.com/404MigzNotFound" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
-            <a class="action" href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#linkedin"/></svg><span>LinkedIn</span></a>
+            <a class="action primary" href="mailto:albanielmiguel@gmail.com"
+              ><span>Email me</span></a
+            >
+            <a
+              class="action"
+              href="https://github.com/404MigzNotFound"
+              target="_blank"
+              rel="noopener"
+              ><span>GitHub</span></a
+            >
+            <a
+              class="action"
+              href="https://www.linkedin.com/in/miguel-karlo-albaniel-29b8a5231/"
+              target="_blank"
+              rel="noopener"
+              ><span>LinkedIn</span></a
+            >
           </div>
-        </div>
-        <footer><span>© 2026 Miguel Karlo Albaniel.</span><span>● Online</span><a href="#hero">Back to prologue ↑</a></footer>
+        </section>
+        <section id="certifications" data-index="3">
+          <h2>Certifications &amp; training</h2>
+          <ul class="collection">
+            <li data-category="devices">
+              <div>
+                <h3>Jamf Certified Associate</h3>
+                <p>Jamf Pro · Jamf Protect · Jamf School — JAMF — May 2026</p>
+              </div>
+            </li>
+            <li data-category="devices">
+              <div>
+                <h3>Hexnode Certified Professional</h3>
+                <p>Windows · Android · iOS · macOS — Hexnode — May 2026</p>
+              </div>
+            </li>
+            <li data-category="devices">
+              <div>
+                <h3>Hexnode Certified Expert</h3>
+                <p>tvOS — Hexnode — June 2026</p>
+              </div>
+            </li>
+            <li data-category="devices">
+              <div>
+                <h3>Hexnode Certified Specialist</h3>
+                <p>Windows · Android · iOS · macOS — Hexnode — July 2026</p>
+              </div>
+            </li>
+            <li data-category="courses">
+              <div>
+                <h3>Python Development Essentials</h3>
+                <p>
+                  MTF: Institute of Management, Technology and Finance · Udemy —
+                  February 2026
+                </p>
+              </div>
+            </li>
+            <li data-category="courses">
+              <div>
+                <h3>
+                  Digital Marketing AI: ChatGPT &amp; AI Driven Digital
+                  Marketing
+                </h3>
+                <p>ExpertEase Education · Udemy — February 2026</p>
+              </div>
+            </li>
+            <li data-category="courses">
+              <div>
+                <h3>HTML &amp; CSS: The Complete Web Development Guide</h3>
+                <p>Udemy — January 2026</p>
+              </div>
+            </li>
+            <li data-category="courses">
+              <div>
+                <h3>Accenture Skills to Succeed Academy</h3>
+                <p>
+                  Certificate of Achievement (17 Learning Modules) · Accenture —
+                  February 2022
+                </p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>
+                  QCU Student Research Conference: Synergy 2025 – Poster
+                  Presentation: E-COMPOSTHINK
+                </h3>
+                <p>Quezon City University — April 2025</p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>
+                  IGNITE Summit Seminar – Navigating the Digital Frontier:
+                  Trends, Innovation, and Cybersecurity in the Modern IT
+                  Landscape
+                </h3>
+                <p>Quezon City University Auditorium — December 2023</p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>
+                  DICT Startup Mentor Bootcamp – Securing the Future of the
+                  Startup Ecosystem through Mentorship
+                </h3>
+                <p>
+                  Department of Information and Communications Technology (DICT)
+                  — June 2023
+                </p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>
+                  Leadership Seminar – Workshop on Leadership for Peace and
+                  Development
+                </h3>
+                <p>
+                  HIVE Hotel and Convention Place, Quezon City — January 2023
+                </p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>
+                  DICT Webinar – Cybersecurity Essentials: Security Practices in
+                  the New Normal
+                </h3>
+                <p>
+                  Department of Information and Communications Technology (DICT)
+                  — March 2022
+                </p>
+              </div>
+            </li>
+            <li data-category="seminars">
+              <div>
+                <h3>DICT Webinar – Cybersecurity 101</h3>
+                <p>
+                  Department of Information and Communications Technology (DICT)
+                  — March 2022
+                </p>
+              </div>
+            </li>
+          </ul>
+        </section>
       </div>
-    </section>
-
-  </main>
-  <div class="counter" aria-hidden="true"><b>01</b><i></i>08</div>
-  
-</body>
+    </dialog>
+  </body>
 </html>
