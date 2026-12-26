@@ -25,7 +25,11 @@ const cards = all(".collection li");
 const fields = ["issuer", "field", "year"];
 const filters = fields.map((k) => $("#" + k));
 const getText = (el) => el.textContent.trim().replace(/\s+/g, " ");
-const indexText = cards.map((c) => getText(c).toLowerCase());
+const dictNote = $("#dict-note");
+const indexText = cards.map((c) => {
+  const issuer = c.dataset.issuer === "DICT" ? getText(dictNote) : "";
+  return (getText(c) + " " + issuer).toLowerCase();
+});
 const find = $("#find");
 const badges = new Map([
   ["Devices", "M7 2H17V22H7ZM11 19H13"],
@@ -77,6 +81,9 @@ function filter(reset = false) {
       words.some((w) => !indexText[i].includes(w));
     if (!card.hidden) count++;
   });
+  dictNote.hidden = !cards.some(
+    (card) => card.dataset.issuer === "DICT" && !card.hidden,
+  );
   for (const b of featured)
     b.setAttribute("aria-pressed", b.value === $("#issuer").value);
   $("#count").textContent = count
