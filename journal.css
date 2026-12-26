@@ -2142,6 +2142,22 @@ main p {
 body:not(.ready) nav {
   justify-content: center;
 }
+/* This frame is fetched only when the live courtyard cannot start. */
+.still #plaza {
+  cursor: default;
+  background: url("./courtyard.jpg") center / 100% 100% no-repeat;
+}
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (min-height: 651px) {
+  .still nav {
+    top: min(74%, calc(100% - 170px));
+    left: 5.5%;
+    width: 89%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: center;
+    gap: 0;
+  }
+}
 #scene-controls,
 #orbit,
 .tour {
@@ -2335,6 +2351,20 @@ body:has(dialog[open]) #scene-controls {
   h1 {
     margin: 0.25em 0;
   }
+  .still #plaza {
+    --span: min(310vw, 145dvh);
+    background-size: var(--span) auto;
+    background-position:
+      calc(50vw - var(--station) * var(--span))
+      calc(49dvh - 0.303 * var(--span));
+    mask-image: radial-gradient(
+      ellipse calc(0.165 * var(--span)) 30dvh at 50% 49%,
+      black 57%, transparent
+    );
+    transition: background-position 300ms ease;
+    cursor: grab;
+  }
+  body.still #scene-controls,
   body.ready #scene-controls {
     display: block;
   }
@@ -2484,6 +2514,19 @@ body:has(dialog[open]) #scene-controls {
   }
 }
 @media (max-height: 650px) and (orientation: landscape) {
+  .still #plaza {
+    background-size: 100% 100%;
+    background-position: center;
+    mask-image: none;
+  }
+  .still nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    justify-items: center;
+    width: 89%;
+    left: 5.5%;
+    bottom: max(14%, 56px);
+  }
   footer {
     bottom: max(3px, env(safe-area-inset-bottom));
     flex-direction: row;
@@ -2518,6 +2561,7 @@ body:has(dialog[open]) #scene-controls {
     font-size: 12px;
   }
   #scene-controls,
+  body.still #scene-controls,
   body.ready #scene-controls,
   #orbit,
   body.ready #orbit {

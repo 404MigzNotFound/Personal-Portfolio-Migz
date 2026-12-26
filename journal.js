@@ -642,6 +642,49 @@ function release(e) {
 }
 grip.onpointerup = grip.onpointercancel = release;
 quality.onchange = () => stage?.quality(quality.value);
+
+// Keep the station carousel usable when the GPU or the Three.js CDN is unavailable.
+function useStillCourtyard() {
+  const canvas = $("#plaza");
+  const centers = [0.166, 0.39, 0.61, 0.834];
+  let selected = Math.max(0, active);
+  let start;
+  document.body.classList.add("still");
+  quality.parentElement.hidden = true;
+  function select(index) {
+    selected = (index + stations.length) % stations.length;
+    canvas.style.setProperty("--station", centers[selected]);
+    stations.forEach((b, i) => b.classList.toggle("featured", i === selected));
+    $("#mobile-label").textContent = labels[selected];
+  }
+  select(selected);
+  $("#previous").onclick = () => select(selected - 1);
+  $("#next").onclick = () => select(selected + 1);
+  canvas.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    start = e;
+  };
+  canvas.onpointercancel = () => (start = null);
+  canvas.onpointerup = (e) => {
+    if (e.pointerId !== start?.pointerId) return;
+    const dx = e.clientX - start.clientX;
+    const dy = e.clientY - start.clientY;
+    start = null;
+    const compact = $("#previous").offsetWidth > 0;
+    if (compact && Math.abs(dx) > Math.max(32, Math.abs(dy))) {
+      select(selected + (dx < 0 ? 1 : -1));
+    } else if (Math.hypot(dx, dy) < 10) {
+      const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+      if (compact && y > 0.34 && y < 0.65) show(selected);
+      if (!compact && y > 0.39 && y < 0.76) {
+        const index = centers.findIndex((center) => Math.abs(center - x) < 0.1);
+        if (index >= 0) show(index);
+      }
+    }
+  };
+}
+
 Promise.all([
   import("./stage.js?v=6"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
@@ -655,6 +698,5 @@ Promise.all([
   })
   .catch((error) => {
     console.warn(error);
-    quality.parentElement.hidden = true;
-    $("#hint").textContent = "Select a section to explore";
+    useStillCourtyard();
   });
