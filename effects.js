@@ -68,7 +68,7 @@ export function createEffects(renderer, scene, camera, wet) {
   });
   lens.uniforms.zMap.value = depthTarget.depthTexture;
   composer.addPass(lens);
-  bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.36, 0.28, 0.85);
+  bloom = new UnrealBloomPass(new T.Vector2(1, 1), 0.255, 0.23, 0.85);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 

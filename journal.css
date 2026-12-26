@@ -1,3 +1,21 @@
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/space-grotesk.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/ibm-plex-mono.woff2") format("woff2");
+}
 * {
   box-sizing: border-box;
 }
@@ -6,19 +24,21 @@
 }
 :root {
   color-scheme: dark;
-  --ice: #97fcf0;
+  --ice: #b3d9ee;
+  --display: "Space Grotesk", Arial, sans-serif;
   --accent: var(--ice);
-  --line: 1px solid #cbfaff33;
+  --line: 1px solid #d3ddea33;
   font:
-    16px Arial,
+    16px "IBM Plex Sans",
+    Arial,
     sans-serif;
   color: #f5fcff;
-  background: #061116;
+  background: #0a101b;
 }
 body {
   margin: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 60%, #215161, transparent 70%);
+  background: radial-gradient(ellipse at 50% 60%, #394864, transparent 70%);
   height: 100dvh;
   overscroll-behavior: none;
 }
@@ -36,11 +56,11 @@ body:after {
   pointer-events: none;
   background:
     linear-gradient(
-      #01080de3,
+      #070a12da,
       rgba(2, 11, 16, 0.4) 29%,
       transparent 48%,
       transparent 66%,
-      #02090df7
+      #070c15f7
     ),
     radial-gradient(ellipse, transparent 49%, #01081088);
 }
@@ -86,13 +106,15 @@ dt,
 .workbench small,
 #tech,
 .result {
-  font: 11px/1.4 monospace;
+  font:
+    11px/1.4 "IBM Plex Mono",
+    monospace;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 header strong {
   margin-right: auto;
-  font-weight: bold;
+  font-weight: 400;
   text-align: left;
   gap: 14px;
 }
@@ -131,12 +153,15 @@ header label,
   border: var(--line);
   border-radius: 40px;
   color: inherit;
-  background: #0b1a21da;
+  background: #151c28db;
 }
 button,
 select,
 .download {
-  font: 600 14px Arial;
+  font:
+    600 14px "IBM Plex Sans",
+    Arial,
+    sans-serif;
   min-height: 44px;
   padding: 0 17px;
 }
@@ -144,7 +169,7 @@ button:hover,
 header label:hover,
 .download:hover,
 .dock button:hover {
-  background: #24555a;
+  background: #344155;
 }
 :focus-visible {
   outline: 3px solid white;
@@ -180,7 +205,7 @@ select {
   color: inherit;
 }
 option {
-  background: #10212b;
+  background: #151c29;
 }
 #resume,
 .run button:first-child {
@@ -211,7 +236,7 @@ main {
   letter-spacing: 0.2em;
 }
 h1 {
-  font-size: min(6.55vw, 9.35dvh);
+  font-size: min(6.55vw, 9dvh);
   font-weight: 500;
   letter-spacing: -0.062em;
   margin: 0.12em 0 0.18em;
@@ -219,13 +244,13 @@ h1 {
 }
 em {
   font-family: Georgia, serif;
-  color: #b4fff6;
+  color: #e7d6bc;
   letter-spacing: -0.055em;
 }
 main p {
   font-size: clamp(15px, 1.17vw, 19px);
   letter-spacing: 0.01em;
-  color: #ddedf0;
+  color: #e2e5e9;
   margin: 0 auto;
   text-wrap: balance;
   padding: 0 10px;
@@ -268,7 +293,7 @@ footer {
 .dock {
   padding: 4px;
   gap: 2px;
-  background: #061217ce;
+  background: #0b111bcf;
   backdrop-filter: blur(20px);
 }
 .dock button {
@@ -285,13 +310,15 @@ nav {
   justify-content: center;
 }
 nav button {
-  background: linear-gradient(155deg, #1a3139f5, #08141ce8);
+  background: linear-gradient(155deg, #26303ef5, #101622ed);
   box-shadow: 0 5px 25px #0009;
   backdrop-filter: blur(12px);
   justify-content: center;
 }
 nav small {
-  font: 12px monospace;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
   color: var(--accent);
 }
 nav button:hover,
@@ -329,7 +356,7 @@ dialog {
   border-radius: 22px;
   color: inherit;
   box-shadow: 0 16px 70px #0009;
-  background: #07151df2;
+  background: #111722f5;
   backdrop-filter: blur(18px);
 }
 dialog::backdrop {
@@ -451,7 +478,10 @@ li + li {
 #filters select {
   width: 100%;
   padding: 0 6px;
-  font: 16px Arial;
+  font:
+    16px "IBM Plex Sans",
+    Arial,
+    sans-serif;
   display: block;
   margin-top: 4px;
   border-radius: 9px;
@@ -633,7 +663,7 @@ dialog:not(.drawer) #experience .log-entry:first-child {
     top: 15%;
   }
   h1 {
-    font-size: 8.45vw;
+    font-size: 8.12vw;
     margin: 0.32em 0;
   }
   main p {
@@ -755,7 +785,7 @@ dialog:not(.drawer) #experience .log-entry:first-child {
     top: 13%;
   }
   h1 {
-    font-size: 9dvh;
+    font-size: min(9dvh, 8.5vw);
     margin: 0;
   }
   main p {
@@ -957,34 +987,36 @@ dialog:not(.drawer) .extra {
 .drawer #skills h3,
 .drawer #experience :is(.log-time, h3),
 .drawer #experience .log-entry:not(.current) > :not(.role),
-.drawer .skill[aria-expanded="false"] ~ p {
+.drawer #skills .skill[aria-expanded="false"] ~ p {
   display: none;
 }
 .drawer {
-  --accent: #8ff5f2;
+  --accent: #add9f2;
   --ice: var(--accent);
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--accent) 7%, #091920) 0%,
-    #08171efb 40%,
-    #08131dfc
+    color-mix(in srgb, var(--accent) 7%, #161d28) 0%,
+    #111824fc 40%,
+    #101520fc
   );
   border-color: color-mix(in srgb, var(--accent) 24%, #1c2c30);
 }
 .drawer[data-station="1"] {
-  --accent: #ffca84;
+  --accent: #f1c18a;
 }
 .drawer[data-station="2"] {
-  --accent: #78f6c2;
+  --accent: #9addc0;
 }
 .drawer[data-station="3"] {
-  --accent: #ffdf9f;
+  --accent: #efd098;
 }
 #number,
 .micro,
 .drawer .stamp,
 .drawer .log-time {
-  font: 11px/1.4 monospace;
+  font:
+    11px/1.4 "IBM Plex Mono",
+    monospace;
   text-transform: uppercase;
   letter-spacing: 0.11em;
   color: var(--accent);
@@ -1003,7 +1035,7 @@ dialog:not(.drawer) .extra {
   letter-spacing: -0.045em;
 }
 .drawer #content {
-  height: min(650px, 90dvh);
+  height: min(680px, 90dvh);
   padding-top: 0;
   scroll-padding-top: 66px;
   scrollbar-gutter: stable;
@@ -1027,10 +1059,10 @@ dialog:not(.drawer) .extra {
   top: 0;
   z-index: 3;
   display: flex;
-  gap: 22px;
+  gap: clamp(12px, 3vw, 22px);
   border-bottom: var(--line);
   margin-bottom: 18px;
-  background: linear-gradient(#0b1d25fa, #0b1d25f7);
+  background: #151d29;
 }
 #views button {
   border: 0;
@@ -1063,7 +1095,7 @@ dialog:not(.drawer) .extra {
   isolation: isolate;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 90% 15%, #144c53, transparent 77%), #07151b;
+    radial-gradient(ellipse at 90% 15%, #344a65, transparent 77%), #141d29;
   margin-bottom: 18px;
 }
 .identity-card {
@@ -1076,8 +1108,8 @@ dialog:not(.drawer) .extra {
   inset: 0;
   z-index: -1;
   background-image:
-    linear-gradient(#8ff5f217 1px, transparent 1px),
-    linear-gradient(90deg, #8ff5f217 1px, transparent 1px);
+    linear-gradient(#add9f217 1px, transparent 1px),
+    linear-gradient(90deg, #add9f217 1px, transparent 1px);
   background-size: 23px 23px;
   mask-image: linear-gradient(75deg, transparent 30%, black);
 }
@@ -1103,26 +1135,24 @@ dialog:not(.drawer) .extra {
   transform: translateY(-50%);
   width: 25%;
   aspect-ratio: 1;
-  border: 1px solid #95fff770;
+  border: 1px solid #c9d7e480;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #08242c;
-  box-shadow: 0 0 38px #60f2da24;
+  background: #151e2f;
+  box-shadow: 0 0 38px #92b2d51a;
 }
 .seal:after {
   content: "";
   position: absolute;
   inset: 6px;
   border-radius: 50%;
-  border: 2px dashed #8ff7ef85;
+  border: 2px dashed #e0d4c180;
   animation: orbit 36s linear infinite;
 }
 .seal svg {
-  width: 53%;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 4;
+  width: 66%;
+  fill: #ffefd3;
 }
 @keyframes orbit {
   to {
@@ -1150,6 +1180,7 @@ dialog:not(.drawer) .extra {
   padding: 5px 9px;
 }
 .jump {
+  border-radius: 0;
   background: transparent;
   border: 0;
   justify-content: space-between;
@@ -1260,7 +1291,9 @@ dialog:not(.drawer) .extra {
   right: 3px;
   top: 50%;
   transform: translateY(-50%);
-  font: 22px monospace;
+  font:
+    22px "IBM Plex Mono",
+    monospace;
   color: var(--accent);
 }
 [aria-expanded="true"]:is(.role, .skill):after {
@@ -1335,7 +1368,7 @@ dialog:not(.drawer) .extra {
 }
 .drawer #preview {
   background:
-    radial-gradient(ellipse at 50% 100%, #0e4f46, transparent), #031519;
+    radial-gradient(ellipse at 50% 100%, #244237, transparent), #111c23;
   margin: 0 0 6px;
 }
 .drawer #preview:before {
@@ -1356,7 +1389,9 @@ dialog:not(.drawer) .extra {
   fill: white;
   stroke: none;
   text-anchor: middle;
-  font: 13px monospace;
+  font:
+    13px "IBM Plex Mono",
+    monospace;
 }
 #preview .trace {
   fill: none;
@@ -1409,7 +1444,10 @@ dialog:not(.drawer) .extra {
   margin-right: auto;
 }
 .drawer .quest-id a {
-  font: 600 13px/44px Arial;
+  font:
+    600 13px/44px "IBM Plex Sans",
+    Arial,
+    sans-serif;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1513,12 +1551,15 @@ dialog:not(.drawer) .extra {
 }
 #find {
   width: 100%;
-  background: #06131a;
+  background: #0d131e;
   border: var(--line);
   border-radius: 10px;
   padding: 0 12px;
   min-height: 44px;
-  font: 16px Arial;
+  font:
+    16px "IBM Plex Sans",
+    Arial,
+    sans-serif;
   margin-bottom: 10px;
 }
 .drawer .collection {
@@ -1620,7 +1661,7 @@ dialog:not(.drawer) .extra {
     font-size: 11px;
   }
   .identity-card h3 {
-    font-size: 27px;
+    font-size: 26px;
   }
   .drawer #contact .address {
     font-size: 14px;
@@ -1628,5 +1669,462 @@ dialog:not(.drawer) .extra {
   .drawer #about dl {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+/* Type and monogram */
+h1,
+h2,
+h3,
+h4,
+.employer,
+.school,
+.skill,
+.issuer-shortcuts strong {
+  font-family: var(--display);
+}
+h1 {
+  color: #fcf9f1;
+}
+h1 em {
+  color: #e7d6bc;
+  margin-left: 0.07em;
+}
+header strong svg {
+  color: #f6efdf;
+}
+.resume-mark {
+  order: 2;
+  width: 62px;
+  margin-left: auto;
+  fill: #ebd8ba;
+  flex-shrink: 0;
+}
+.byline svg {
+  width: 115px;
+  fill: none;
+  stroke: #ecdabb;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.drawer .identity-card {
+  border-color: #abbcd236;
+}
+.drawer #about dl {
+  margin-top: 12px;
+}
+.drawer .micro {
+  letter-spacing: 0.075em;
+}
+.drawer .issuer-icon {
+  fill: currentColor !important;
+  stroke: none !important;
+  border-radius: 10px !important;
+}
+.drawer .skill {
+  font-family: var(--display);
+}
+.drawer .school {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  color: #f4f3ed;
+  margin: 4px 0;
+}
+.drawer #education .log h3,
+.drawer .skill[aria-expanded="false"] ~ .application {
+  display: none;
+}
+.drawer .school-notes,
+.application {
+  color: #d9dfe7;
+  margin: 10px 0;
+}
+.drawer .school-notes {
+  padding: 8px 0 0;
+}
+.drawer .tool-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  vertical-align: middle;
+  stroke-width: 1.45;
+  color: var(--accent);
+  margin-right: 12px;
+}
+.drawer #skills .skill {
+  display: flex;
+  align-items: center;
+  padding-left: 0;
+  gap: 0;
+}
+.drawer .groups p {
+  color: #b8c3d1;
+  font-size: 14px;
+}
+.drawer .groups .application {
+  margin: 0 0 6px;
+}
+.drawer .application .jump,
+.school-notes .jump {
+  display: flex;
+  line-height: 1.35;
+  text-align: left;
+}
+.drawer #skills .skill[aria-expanded="true"] .tool-icon path,
+.study-route [aria-pressed="true"] path {
+  stroke-dasharray: 175;
+  animation: ink 0.72s ease-out;
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 175;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.drawer [aria-busy="true"]:empty {
+  min-height: 90px;
+}
+.drawer [aria-busy="true"]:empty:after {
+  content: "Loading…";
+  display: block;
+  padding: 20px 8px;
+}
+.drawer #about > p,
+.drawer .log-entry.current li,
+.drawer #projects article > div > p,
+.drawer .school-notes,
+.drawer .application,
+.step-text,
+.step-text p,
+.drawer details[open] dl {
+  animation: slide-in 0.3s both ease-out;
+}
+.drawer #about > p:nth-of-type(2),
+.drawer .log-entry.current li:nth-child(2),
+.drawer #projects article > div > p,
+.step-text p {
+  animation-delay: 60ms;
+}
+.drawer .log-entry.current li:nth-child(n + 3) {
+  animation-delay: 105ms;
+}
+/* Work samples */
+.study-switch,
+.study-route,
+.trial,
+.answers,
+#chronology {
+  display: flex;
+  gap: 6px;
+}
+.study-switch button,
+.study-route button,
+.trial button,
+.answers button,
+#chronology button {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 0 5px;
+  background: #0b101957;
+  color: #cdd4dd;
+  font-size: 13px;
+}
+.study-switch button:hover,
+.study-route button:hover,
+.trial button:hover,
+.answers button:hover,
+#chronology button:hover {
+  background: #ffffff14;
+}
+.study-switch button[aria-pressed="true"],
+.trial button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: #ffffff09;
+}
+.study-switch {
+  margin: 0 0 24px;
+}
+#cases h3 {
+  font-size: clamp(25px, 3.1vw, 33px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  margin: 8px 0 12px;
+  color: #faf6ec;
+  text-wrap: balance;
+}
+#cases p {
+  margin: 0 0 15px;
+  line-height: 1.55;
+}
+.study-route {
+  margin: 18px 0;
+  position: relative;
+  isolation: isolate;
+}
+.study-route:before,
+#chronology:before {
+  content: "";
+  height: 1px;
+  background: var(--line-color, #d3ddea50);
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  z-index: -1;
+}
+.study-route button {
+  padding: 0;
+  flex-direction: column;
+  border: none;
+  gap: 8px;
+  background: none;
+  font-size: 13px;
+}
+.study-route:before {
+  top: 24px;
+}
+.study-route button:hover {
+  background: none;
+  color: var(--accent);
+}
+.study-route .tool-icon {
+  height: 48px;
+  width: 48px;
+  padding: 10px;
+  margin: 0;
+  border: var(--line);
+  border-radius: 50%;
+  color: inherit;
+  background: #111923;
+  transition: transform 0.25s ease;
+}
+.study-route [aria-pressed="true"] .tool-icon {
+  color: #191512;
+  background: var(--accent);
+  transform: scale(1.055);
+}
+.study-route [aria-pressed="true"] {
+  color: var(--accent);
+}
+.step-text {
+  padding: 16px 0 0;
+  border-top: var(--line);
+}
+.step-text h4 {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  color: #fff8ef;
+  margin: 6px 0;
+}
+.drawer #cases .jump {
+  border-top: var(--line);
+  width: 100%;
+  margin: 0;
+  text-align: left;
+}
+#chronology {
+  isolation: isolate;
+  position: relative;
+  margin: 8px 0 16px;
+}
+#chronology:before {
+  top: 12px;
+}
+#chronology button {
+  position: relative;
+  flex-direction: column;
+  background: transparent;
+  font-family: "IBM Plex Mono", monospace;
+  gap: 5px;
+  border: none;
+  min-height: 48px;
+  font-weight: 400;
+}
+#chronology button:before {
+  content: "";
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  background: #151c28;
+  border: 2px solid #aeb6c0;
+  box-shadow: 0 0 0 4px #151c28;
+  border-radius: 50%;
+}
+#chronology button[aria-pressed="true"],
+#chronology button:hover {
+  color: var(--accent);
+}
+#chronology button[aria-pressed="true"]:before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+#connection {
+  border-top: var(--line);
+  padding: 10px 0 2px;
+}
+#connection .jump {
+  width: 100%;
+  text-align: left;
+}
+#connection > span {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: #c6cdd4;
+}
+/* A drawing and its controls form one surface. */
+#preview svg {
+  max-height: 150px;
+}
+#preview .mini {
+  background: #111d23;
+  border-top: var(--line);
+  padding: 10px 14px 13px;
+}
+.mini .micro {
+  display: block;
+  margin-bottom: 7px;
+}
+.mini button {
+  font-size: 13px;
+  line-height: 1.1;
+  padding: 0 2px;
+}
+.mini .feedback {
+  font-size: 14px;
+  line-height: 1.38;
+  margin-top: 10px;
+}
+.mini .record {
+  display: flex;
+  justify-content: space-between;
+  color: var(--accent);
+  border-top: var(--line);
+  padding-top: 5px;
+  margin-top: 6px;
+}
+.mini .answers {
+  margin-top: 10px;
+}
+.mini .answers + div:not(:empty) {
+  margin-top: 10px;
+}
+#preview .island {
+  stroke: currentColor;
+  stroke-width: 1.35;
+}
+#preview .render-layer,
+#preview .island {
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.24s ease;
+}
+#preview .island:hover,
+#preview .render-layer:hover,
+#preview .selected {
+  opacity: 1;
+}
+#preview .render-layer.selected .hovering {
+  fill: #296253;
+  stroke: #e8fff2;
+  stroke-width: 2;
+}
+#preview .selected .beacon {
+  r: 5px;
+}
+#preview .disconnected .current {
+  visibility: hidden;
+}
+#preview .disconnected .trace {
+  stroke: #ffb38e;
+  stroke-dasharray: 3 7;
+}
+#preview .parcel {
+  fill: #ffcf71;
+  stroke: #fff;
+}
+#preview .duplicate .pen {
+  stroke: #ffb38e;
+}
+.drawer #projects summary {
+  cursor: pointer;
+}
+.drawer #preview text {
+  font-size: 12px;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  header strong svg {
+    width: 52px;
+  }
+  .resume-mark {
+    display: none;
+  }
+  .drawer .school {
+    font-size: 19px;
+  }
+  .drawer .jump {
+    font-size: 14px;
+  }
+}
+@media (max-width: 390px), (min-width: 761px) and (max-width: 880px) {
+  #views button {
+    font-size: 13px;
+  }
+  #views {
+    gap: 12px;
+  }
+  .trial,
+  .study-route {
+    gap: 4px;
+  }
+  .mini button {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+  .study-route button {
+    font-size: 12px;
+  }
+  #preview .mini {
+    padding: 10px 7px;
+  }
+  .drawer #cases .micro,
+  .drawer #about .micro {
+    font-size: 10px;
+  }
+  .drawer #title {
+    font-size: 16px;
+  }
+  .drawer .log-entry .role {
+    font-size: 14px;
+  }
+  #chooser button {
+    font-size: 11.5px;
+  }
+  .drawer #skills .skill {
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  header strong svg {
+    width: 42px;
+  }
+  .status {
+    font-size: 9px;
+    letter-spacing: 0.045em;
+  }
+  #chooser button {
+    font-size: 10.8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
   }
 }

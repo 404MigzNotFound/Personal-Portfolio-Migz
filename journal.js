@@ -1,5 +1,3 @@
-import { makeLabs } from "./labs.js";
-import { preview } from "./previews.js";
 const $ = (q) => document.querySelector(q);
 const all = (q) => [...document.querySelectorAll(q)];
 const dialog = $("dialog"),
@@ -17,7 +15,7 @@ const labels = [
 const stations = all("nav button");
 const views = [
   ["about", "education", "skills"],
-  ["experience", "lab"],
+  ["cases", "experience", "lab"],
   ["projects", "lab"],
   ["certifications", "contact"],
 ];
@@ -40,13 +38,21 @@ const badges = new Map([
   ],
   ["Development", "M7 6L1 12L7 18M17 6L23 12L17 18M14 3L10 21"],
 ]);
+// Issuer marks from Simple Icons (CC0), used only to identify course providers.
+const issuerMarks = {
+  Okta: "M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z",
+  Udemy:
+    "M12 0L5.81 3.573v3.574l6.189-3.574 6.191 3.574V3.573zM5.81 10.148v8.144c0 1.85.589 3.243 1.741 4.234S10.177 24 11.973 24s3.269-.482 4.448-1.474c1.179-.991 1.768-2.439 1.768-4.314v-8.064h-3.242v7.85c0 2.036-1.509 3.055-2.948 3.055-1.428 0-2.947-.991-2.947-3.027v-7.878z",
+  Accenture: "m.66 16.95 13.242-4.926L.66 6.852V0l22.68 9.132v5.682L.66 24Z",
+};
 for (const card of cards) {
+  const mark = issuerMarks[card.dataset.issuer];
   const path =
     badges.get(card.dataset.field) ||
     "M12 2A7 7 0 1 0 12 16A7 7 0 1 0 12 2ZM8 15V22L12 19L16 22V15M9 9L11 11L15 7";
   card.insertAdjacentHTML(
     "afterbegin",
-    `<svg class="badge extra" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`,
+    `<svg class="badge extra ${mark ? "issuer-icon" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="${mark || path}"/></svg>`,
   );
 }
 filters.forEach((input, i) => {
@@ -68,6 +74,37 @@ const featured = ["Jamf", "Hexnode", "Okta", "TrendAI"].map((name) => {
   $(".issuer-shortcuts").append(b);
   return b;
 });
+const years = [...$("#year").options]
+  .slice(1)
+  .reverse()
+  .map(({ value }) => {
+    const button = document.createElement("button");
+    button.textContent = value;
+    button.value = value;
+    button.onclick = () => {
+      $("#year").value = $("#year").value === value ? "" : value;
+      filter();
+    };
+    $("#chronology").append(button);
+    return button;
+  });
+const connections = {
+  Jamf: ["Apple deployments", "Open the deployment case", 1, "cases"],
+  Hexnode: ["Device management", "Try a fleet simulation", 1, "lab", 0],
+  Okta: ["Identity and access", "Try the sign-in simulation", 1, "lab", 1],
+  TrendAI: ["Endpoint security", "Try the response simulation", 1, "lab", 2],
+  "Quezon City University": [
+    "Academic work",
+    "View my education",
+    0,
+    "education",
+  ],
+  Development: ["Development", "Explore my projects", 2, "projects"],
+  Security: ["Security", "Try the response simulation", 1, "lab", 2],
+  Identity: ["Identity and access", "Try the sign-in simulation", 1, "lab", 1],
+  Devices: ["Device management", "Explore Apple deployments", 1, "cases"],
+  Consulting: ["Consulting", "Explore proof of concept work", 1, "cases", 1],
+};
 function filter(reset = false) {
   if (reset) {
     find.value = "";
@@ -81,6 +118,20 @@ function filter(reset = false) {
       words.some((w) => !indexText[i].includes(w));
     if (!card.hidden) count++;
   });
+  for (const b of years)
+    b.setAttribute("aria-pressed", b.value === $("#year").value);
+  const related =
+    connections[$("#issuer").value] || connections[$("#field").value];
+  const box = $("#connection");
+  box.hidden = !count || !related;
+  box.replaceChildren();
+  if (!box.hidden) {
+    const [title, link, station, part, selection] = related;
+    const label = document.createElement("span");
+    label.textContent = title;
+    box.append(label);
+    shortcut(box, link, () => goTo(station, part, selection));
+  }
   dictNote.hidden = !cards.some(
     (card) => card.dataset.issuer === "DICT" && !card.hidden,
   );
@@ -92,6 +143,24 @@ function filter(reset = false) {
 }
 find.oninput = () => filter();
 $("#clear").onclick = () => filter(true);
+// Keep deferred modules from replacing a newer selection if imports cross.
+const requests = new WeakMap();
+async function loadPart(panel, id, loader, paint) {
+  const ticket = {};
+  requests.set(panel, ticket);
+  panel.setAttribute("aria-busy", "true");
+  try {
+    const module = await loader();
+    if (requests.get(panel) === ticket && view === id) paint(module);
+  } catch (error) {
+    if (requests.get(panel) === ticket)
+      panel.textContent =
+        "Couldn’t load the interactive view. Reopen this tab to retry.";
+    console.warn(error);
+  } finally {
+    if (requests.get(panel) === ticket) panel.removeAttribute("aria-busy");
+  }
+}
 let stage,
   active = -1,
   view = "about",
@@ -104,7 +173,14 @@ function chooseProject(n) {
     project.hidden = i !== n;
     chooser[i].setAttribute("aria-pressed", i === n);
   });
-  $("#preview").innerHTML = preview(n);
+  const panel = $("#preview");
+  panel.replaceChildren();
+  loadPart(
+    panel,
+    "projects",
+    () => import("./previews.js?v=5"),
+    ({ preview }) => preview(panel, n),
+  );
   content.scrollTop = 0;
 }
 chooser.forEach((b, i) => (b.onclick = () => chooseProject(i)));
@@ -141,6 +217,7 @@ function selectJob(selected) {
     jobToggles[i].setAttribute("aria-expanded", i === selected);
   });
 }
+shortcut(jobs[0], "Walk through a deployment", () => goTo(1, "cases"));
 shortcut(jobs[0], "Simulate device enrollment", () => goTo(1, "lab"));
 shortcut(jobs[2], "Explore attendance system", () => {
   selectedProject = 0;
@@ -157,6 +234,39 @@ const skillToggles = all("#skills .groups > div").map((row, i) => {
   row.prepend(b);
   return b;
 });
+// The two education records remain visible in full in the résumé.
+const education = all("#education .log-entry");
+for (const [i, entry] of education.entries()) {
+  const title = entry.querySelector("h3");
+  const b = document.createElement("button");
+  b.className = "extra skill school";
+  b.textContent = getText(title);
+  b.setAttribute("aria-expanded", i === 0);
+  const more = document.createElement("div");
+  more.className = "extra school-notes";
+  more.id = "study-" + i;
+  b.setAttribute("aria-controls", more.id);
+  b.onclick = () => {
+    more.hidden = !more.hidden;
+    b.setAttribute("aria-expanded", !more.hidden);
+  };
+  more.hidden = i !== 0;
+  if (!i) {
+    more.textContent =
+      "I presented E-COMPOSTHINK as a poster at the 2025 QCU Student Research Conference.";
+    shortcut(more, "See the QCU entries", () => {
+      goTo(3, "certifications");
+      filter(true);
+      $("#issuer").value = "Quezon City University";
+      filter();
+    });
+  } else {
+    more.textContent =
+      "I studied Information and Communication Technology in senior high, then went on to study IT at Quezon City University.";
+  }
+  title.after(b);
+  entry.append(more);
+}
 const work = $("#work");
 const tabs = all("#views button");
 function stationHeading() {
@@ -170,26 +280,53 @@ function stationHeading() {
     tab.setAttribute("aria-pressed", tab.dataset.view === view);
   }
 }
-function switchView(id, initDemo = true) {
+let simulations;
+function switchView(id, initDemo = true, selection = 0) {
   view = id;
   stationHeading();
   for (const section of sections)
     section.hidden = active >= 0 && section.id !== id;
   lab.hidden = id !== "lab";
-  if (!lab.hidden && initDemo) simulations(active === 2 ? 3 : 0);
+  const cases = $("#cases");
+  cases.hidden = id !== "cases";
+  if (!lab.hidden && initDemo) {
+    loadPart(
+      lab,
+      id,
+      () => import("./labs.js?v=5"),
+      ({ makeLabs }) => {
+        simulations ??= makeLabs(lab, switchLab);
+        simulations(active === 2 ? 3 : selection);
+      },
+    );
+  }
+  if (!cases.hidden)
+    loadPart(
+      cases,
+      id,
+      () => import("./fieldwork.js"),
+      (m) => m.caseStudy(cases, selection, goTo),
+    );
+  if (id === "skills" && !$("#skills .tool-icon"))
+    loadPart(
+      $("#skills"),
+      id,
+      () => import("./fieldwork.js"),
+      (m) => m.skills(skillToggles, goTo),
+    );
   if (id === "projects") chooseProject(selectedProject);
   if (id === "experience" && !$(".log-entry.current")) selectJob(0);
   if (active === 0) stage?.identity(views[0].indexOf(view));
   content.scrollTop = 0;
 }
-const simulations = makeLabs(lab, (tab) => {
+function switchLab(tab) {
   active = tab === 3 ? 2 : 1;
   switchView("lab", false);
   stage?.focus(active);
-});
-function goTo(index, id) {
+}
+function goTo(index, id, selection) {
   active = index;
-  switchView(id || views[index][0]);
+  switchView(id || views[index][0], true, selection);
   stage?.focus(index);
   $("#views button[aria-pressed=true]").focus({ preventScroll: true });
 }
@@ -229,6 +366,7 @@ function sizePanel(full) {
 $("#expand").onclick = () => sizePanel(!dialog.classList.contains("expanded"));
 dialog.onclose = () => {
   active = -1;
+  view = "";
   sizePanel(false);
   stage?.focus(-1);
 };
@@ -317,9 +455,12 @@ function route() {
 route();
 window.addEventListener("hashchange", route);
 quality.onchange = () => stage?.quality(quality.value);
-import("./stage.js?v=3")
-  .then(({ createStage }) => {
-    stage = createStage($("#plaza"), stations, show, quality.value);
+Promise.all([
+  import("./stage.js?v=5"),
+  import("./surfaces.js").then((m) => m.loadSurfaces()),
+])
+  .then(([{ createStage }, layers]) => {
+    stage = createStage($("#plaza"), stations, show, quality.value, layers);
     if (active === 0) stage.identity(views[0].indexOf(view));
     stage.focus(active, dialog.open && active < 0);
     document.body.classList.add("ready");

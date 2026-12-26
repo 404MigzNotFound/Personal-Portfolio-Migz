@@ -11,27 +11,68 @@ function attendance() {
  ${label(73, 108, "Flutter")}${label(200, 108, "PHP API")}${label(327, 108, "MySQL")}`;
 }
 function portfolio() {
-  return [0, 1, 2, 3]
-    .map((i) => {
-      const x = 65 + i * 90;
-      return `<g transform="translate(${x} 82)">
-    <ellipse rx="35" ry="9"/><ellipse cy="-5" rx="29" ry="8"/>
-    <g class="hovering" style="animation-delay:-${i * 0.51}s"><path d="M-23-24V-50L0-62 23-50V-24L0-12Z"/><path fill="none" d="M-23-50L0-38 23-50M0-38V-12"/></g>
-   </g>${label(x, 111, ["Identity", "Operations", "Lab", "Vault"][i])}`;
-    })
-    .join("");
-}
-function islands() {
   return (
-    route("M60 75L151 43 249 75 340 43") +
-    [60, 151, 249, 340]
+    `<defs>
+   <linearGradient id="metal" x2=".9" y2=".8"><stop stop-color="#7e99ab"/><stop offset="0.55" stop-color="#466c79"/><stop offset="1" stop-color="#233b4c"/></linearGradient>
+   <radialGradient id="lit"><stop stop-color="#88efbf" stop-opacity=".58"/><stop offset="1" stop-color="#88efbf" stop-opacity="0"/></radialGradient>
+  </defs>` +
+    [0, 1, 2, 3]
+      .map((i) => {
+        const body = `<path style="fill:${i ? "url(#metal)" : "none"}" d="M-23-24V-50L0-62 23-50V-24L0-12Z"/><path fill="none" d="M-23-50L0-38 23-50M0-38V-12"/>`;
+        return `<g class="render-layer" transform="translate(${56 + i * 96} 76)">
+    <rect x="-45" y="-76" width="90" height="124" fill="transparent" stroke="none"/>
+    ${i === 3 ? '<circle cy="-34" r="42" fill="url(#lit)" stroke="none"/>' : ""}
+    <ellipse rx="35" ry="9" fill="#1c313d"/><ellipse cy="-5" rx="29" ry="8" fill="#102930"/>
+    ${i > 1 ? `<g transform="translate(0 -11) scale(1 -.38)" opacity=".44">${body}</g>` : ""}
+    <g class="hovering" style="animation-delay:-${i * 0.51}s">${body}</g>
+    ${label(0, 38, ["Mesh", "Metal", "Mirror", "Light"][i])}</g>`;
+      })
+      .join("")
+  );
+}
+// Isometric miniature. Each island has its own palette and landmark.
+function islands() {
+  const positions = [
+    [53, 85],
+    [150, 54],
+    [249, 88],
+    [346, 54],
+  ];
+  const colors = ["#86dbff", "#f4c58b", "#a2d8a7", "#cea8ff"];
+  function block(x, y, w, h) {
+    return `<g transform="translate(${x} ${y})">
+    <path d="M${-w} 0v${-h}l${w} ${-w / 2} ${w} ${w / 2}v${h}l${-w} ${w / 2}Z" fill="#172838"/>
+    <path d="M${-w} ${-h}l${w} ${w / 2} ${w} ${-w / 2} ${-w} ${-w / 2}Z" fill="currentColor" fill-opacity=".55"/>
+    <path d="M0 ${w / 2 - h}v${h}" /></g>`;
+  }
+  return (
+    route("M53 85L150 54 249 88 346 54") +
+    positions
       .map(
-        (x, i) =>
-          `<g transform="translate(${x} ${i % 2 ? 43 : 75})">
- <path d="M-37 0V8L0 26 37 8V0L0 18Z"/><path d="M-37 0L0-18 37 0 0 18Z"/>
- <path d="M-12 -5V-19L0-25 12-19V-5L0 1Z"/><path d="M-12-19L0-13 12-19M0-13V0" fill="none"/>
- <circle class="beacon" style="animation-delay:-${i * 0.57}s" cy="-31" r="3"/>
- </g>`,
+        (
+          [x, y],
+          i,
+        ) => `<g class="island" style="color:${colors[i]}" transform="translate(${x} ${y})">
+    <path d="M-42 0V12L0 32 42 12V0L0 20Z" fill="#0d1621"/><path d="M-42 0L0-20 42 0 0 20Z" fill="currentColor" fill-opacity=".24"/>
+    <path d="M-42 6L0 26 42 6M0 20V32" fill="none" opacity=".5"/>
+    <g class="hovering" style="animation-delay:-${i * 0.44}s">${
+      [
+        block(0, -7, 13, 25) +
+          block(-17, 1, 9, 14) +
+          block(8, 6, 10, 16) +
+          '<path d="M0-39v-11M-6-20v-6M-3-19v-6"/>',
+        block(0, 0, 16, 22) + '<path d="M-9-25v-6a9 9 0 0 1 18 0v7M-9-14v6"/>',
+        [-20, -10, 0, 10, 20]
+          .map((x, n) =>
+            block(x, 5 - Math.abs(x) * 0.45, 5, [7, 14, 25, 18, 10][n]),
+          )
+          .join(""),
+        block(0, -5, 15, 15) +
+          block(-17, 3, 9, 22) +
+          block(15, 3, 9, 22) +
+          '<path d="M0-27v-16l11 4-11 4"/>',
+      ][i]
+    }</g><circle class="beacon" cx="24" cy="-20" r="2.7" style="animation-delay:-${i * 0.57}s"/></g>`,
       )
       .join("")
   );
@@ -45,7 +86,9 @@ function network() {
     [346, 58],
   ];
   return (
-    route("M53 57L147 32 245 58H346M53 57L147 87 245 58") +
+    `<g class="primary-path">${route("M53 57L147 32 245 58")}</g>
+     <g class="backup-path">${route("M53 57L147 87 245 58")}</g>` +
+    route("M245 58H346") +
     nodes
       .map(
         ([x, y], i) =>
@@ -55,6 +98,177 @@ function network() {
       .join("")
   );
 }
-export function preview(index) {
-  return `<svg viewBox="0 0 400 124" focusable="false">${[attendance, portfolio, islands, network][index]()}</svg>`;
+const actions = [
+  ["Staff A", "Staff B", "Reset"],
+  ["Geometry", "Materials", "Reflections", "Bloom"],
+  ["Network", "Security", "Music", "Games"],
+  ["Link A", "Link B", "Send packet"],
+];
+const lessons = [
+  [
+    "Networking",
+    "Which device routes traffic between networks?",
+    ["Switch", "Router"],
+    1,
+    "A router selects the next hop between networks.",
+  ],
+  [
+    "Security",
+    "Which sign-in uses two different factors?",
+    ["Two passwords", "Password + key"],
+    1,
+    "A password is something you know. A security key is something you have.",
+  ],
+  [
+    "Music",
+    "How many semitones make an octave?",
+    ["12", "7"],
+    0,
+    "An octave spans twelve semitones.",
+  ],
+  [
+    "Game development",
+    "What changes velocity over time?",
+    ["Acceleration", "Position"],
+    0,
+    "Apply acceleration over each time step to update velocity.",
+  ],
+];
+const layers = [
+  "Repeated pavers and pillars share geometry. Each instance carries its own position, rotation and scale.",
+  "Three maps describe each surface. Color sets its base tone, normals catch the light and roughness spreads the reflection.",
+  "Medium and High mirror the courtyard into a half-resolution texture. The wet stone’s normal map distorts that reflection.",
+  "Bright lights bloom on Medium and High. ACES tone mapping shapes the final highlights, while the text stays in HTML.",
+];
+export function preview(panel, n) {
+  const caption = [
+    "Check in sample staff",
+    "Explore the rendering pipeline",
+    "Choose a sample lesson",
+    "Switch links to reroute traffic",
+  ][n];
+  panel.innerHTML = `<svg aria-hidden="true" viewBox="0 0 400 124" focusable="false">${[attendance, portfolio, islands, network][n]()}</svg>
+    <div class="mini"><span class="micro">${caption}</span>
+    <div class="trial" role="group" aria-label="${caption}">${actions[n].map((item, i) => `<button data-action="${i}">${item}</button>`).join("")}</div>
+    <div class="feedback" aria-live="polite"></div></div>`;
+  const buttons = [...panel.querySelectorAll("[data-action]")];
+  const svg = panel.querySelector("svg");
+  const feedback = panel.querySelector(".feedback");
+  function select(i, selector) {
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+    svg
+      .querySelectorAll(selector)
+      .forEach((node, j) => node.classList.toggle("selected", i === j));
+  }
+  function message(str) {
+    feedback.textContent = str;
+  }
+  const records = new Set();
+  function checkIn(i) {
+    if (i === 2) records.clear();
+    const duplicate = records.has(i);
+    if (i < 2) records.add(i);
+    const label =
+      i === 2
+        ? "Local log cleared"
+        : duplicate
+          ? "409 · Duplicate rejected"
+          : "201 · Check-in recorded";
+    message(label + " · " + records.size + "/2");
+    for (const j of records)
+      feedback.insertAdjacentHTML(
+        "beforeend",
+        `<div class="record"><span>${actions[0][j]}</span>Present</div>`,
+      );
+    svg.classList.toggle("duplicate", duplicate);
+  }
+  function lesson(i) {
+    select(i, ".island");
+    const [title, question, answers, correct, explanation] = lessons[i];
+    feedback.innerHTML = `<strong>${title}</strong> · ${question}
+      <div class="answers">${answers.map((a) => `<button>${a}</button>`).join("")}</div><div role="status"></div>`;
+    feedback.querySelectorAll("button").forEach(
+      (b, index) =>
+        (b.onclick = () => {
+          feedback.querySelector('[role="status"]').textContent =
+            index === correct
+              ? "Correct. " + explanation
+              : [
+                  "A switch connects devices on a local network. Try the device that joins different networks.",
+                  "Both passwords are something you know. Look for a physical factor.",
+                  "Seven is the number of notes in a major scale. Count all the half steps.",
+                  "Position describes where an object is. What makes it speed up?",
+                ][i];
+        }),
+    );
+  }
+  const links = [true, true];
+  function sendPacket(i) {
+    if (i >= 0 && i < 2) links[i] = !links[i];
+    svg.querySelector(".parcel")?.remove();
+    ["primary-path", "backup-path"].forEach((key, index) => {
+      buttons[index].setAttribute("aria-pressed", links[index]);
+      svg
+        .querySelector("." + key)
+        .classList.toggle("disconnected", !links[index]);
+    });
+    const path = links[0]
+      ? "M53 57L147 32 245 58H346"
+      : links[1]
+        ? "M53 57L147 87 245 58H346"
+        : "M53 57";
+    const status = links[0] ? "Link A" : links[1] ? "Link B" : "No route";
+    if (i !== 2)
+      return message(
+        status +
+          (links.some(Boolean)
+            ? " selected. Send a packet to test the route."
+            : " available. Enable a link to reconnect."),
+      );
+    const connected = links.some(Boolean);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const circle = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "circle",
+    );
+    circle.setAttribute("r", 5);
+    circle.setAttribute("class", "parcel");
+    svg.append(circle);
+    const result = connected
+      ? "Delivered via " + status + " · 3 hops"
+      : "Dropped at the source · Both links are down";
+    if (reduced || !connected) {
+      circle.setAttribute("cx", connected ? 346 : 53);
+      circle.setAttribute("cy", connected ? 58 : 57);
+      return message(result);
+    }
+    message("Sending via " + status + "…");
+    const move = document.createElementNS(svg.namespaceURI, "animateMotion");
+    move.setAttribute("path", path);
+    move.setAttribute("begin", "indefinite");
+    move.setAttribute("dur", "1.15s");
+    move.setAttribute("fill", "freeze");
+    move.addEventListener("endEvent", () => {
+      if (circle.isConnected) message(result);
+    });
+    circle.append(move);
+    move.beginElement();
+  }
+  const run = [
+    checkIn,
+    (i) => {
+      select(i, ".render-layer");
+      message(layers[i]);
+    },
+    lesson,
+    sendPacket,
+  ][n];
+  buttons.forEach((b, i) => (b.onclick = () => run(i)));
+  // SVG targets mirror the native controls underneath for touch and keyboard access.
+  svg.querySelectorAll(".island,.render-layer").forEach((node, i) => {
+    node.onclick = () => run(i);
+  });
+  if (n === 0) message("0/2 present · Tap a name to add a local record.");
+  else if (n === 3) sendPacket(-1);
+  else run(0);
 }

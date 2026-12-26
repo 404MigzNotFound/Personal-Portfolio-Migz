@@ -72,7 +72,7 @@ export function buildExhibits({
   plane,
   scene,
 }) {
-  const palette = ["#88fff5", "#ffb654", "#5dfcbc", "#ffd985"];
+  const palette = ["#9adbed", "#fcba70", "#83d9b9", "#ffdb95"];
   const dim = glow("#06121b"),
     ink = glow("#101c28"),
     white = glow("#dcfffe", 1.3);
@@ -244,7 +244,7 @@ export function buildExhibits({
     p.add(k);
   };
   stations.forEach((root, i) => {
-    const light = glow(palette[i], 2.5),
+    const light = glow(palette[i], 2.15),
       tint = glow(palette[i], 0.48);
     const deck = (mat, y, r, h) => mount(root, mat, y, r, h);
     deck(slate, 0.14, 1.81, 0.28);
@@ -305,12 +305,12 @@ export function buildExhibits({
         -root.position.x * 0.044 + Math.sin(t * 0.53 + i) * 0.12;
     });
     if (i === 0) {
-      // The MA mark is built from the header monogram. Switch the face
+      // The MKA mark is built from the header monogram. Switch the face
       // when the visitor opens education or skills in the Identity drawer.
       mesh(wheel, metal, 0, 0, 0, 1.2, 0.16, 1.2, spindle).rotation.x =
         Math.PI / 2;
       const symbols = [
-        "M2 29V4L14 21 26 4V29 M24 29L36 5 46 29 M30 22H43",
+        document.querySelector("#monogram").getAttribute("d"),
         "M1 11 24 1 47 11 24 21Z M10 16V25Q24 34 38 25V16 M46 12V24",
         "M13 6 2 16 13 26 M35 6 46 16 35 26 M28 1 20 31",
       ];
@@ -318,25 +318,31 @@ export function buildExhibits({
       function face(i) {
         return (faces[i] ??= texture(384, 384, (c) => {
           const bg = c.createRadialGradient(192, 200, 0, 192, 200, 190);
-          bg.addColorStop(0, "#113d4d");
-          bg.addColorStop(1, "#03131e");
+          bg.addColorStop(0, "#22324a");
+          bg.addColorStop(1, "#0b1321");
           c.fillStyle = bg;
           c.fillRect(0, 0, 384, 384);
-          c.fillStyle = "#5cf7eb55";
+          c.fillStyle = "#9ec4db50";
           for (let y = 0; y < 384; y += 12)
             for (let x = 0; x < 384; x += 12) c.fillRect(x, y, 1.4, 1.4);
-          c.strokeStyle = "#a4fff6";
-          c.shadowColor = "#00ffdc";
-          c.shadowBlur = 14;
+          c.strokeStyle = "#e4f5ff";
+          c.shadowColor = "#a6d8f7";
+          c.shadowBlur = 7;
           c.lineWidth = 3.1;
           c.lineJoin = "round";
           c.lineCap = "round";
           c.save();
-          c.translate(63, 106);
-          c.scale(5.35, 5.35);
-          c.stroke(new Path2D(symbols[i]));
+          if (i === 0) {
+            c.translate(53, 109);
+            c.scale(3, 3);
+            c.fill(new Path2D(symbols[0]));
+          } else {
+            c.translate(63, 106);
+            c.scale(5.35, 5.35);
+            c.stroke(new Path2D(symbols[i]));
+          }
           c.restore();
-          c.fillStyle = "#a4fff6";
+          c.fillStyle = "#e4f5ff";
           c.font = "bold 18px monospace";
           c.textAlign = "center";
           c.fillText(["M I G Z", "Q C U", "S K I L L S"][i], 192, 319);

@@ -1,4 +1,4 @@
-import { buildExhibits } from "./exhibits.js?v=3";
+import { buildExhibits } from "./exhibits.js?v=5";
 import { makeVisibility } from "./visibility.js";
 import * as T from "three";
 
@@ -14,63 +14,24 @@ function texture(w, h, paint, color = true) {
   t.wrapS = t.wrapT = T.RepeatWrapping;
   return t;
 }
-// Shared height field for grain, moisture and tangent-space normals.
-function surface(type, tint) {
-  const n = 256,
-    metal = type === "metal",
-    wet = type === "wet";
-  const heights = new Float32Array(n * n);
-  for (let y = 0; y < n; y++) {
-    const stripe = metal ? rand() * 0.35 : 0;
-    for (let x = 0; x < n; x++) {
-      heights[y * n + x] =
-        stripe +
-        rand() * (metal ? 0.09 : 0.25) +
-        0.15 * Math.sin(x * 0.15 + Math.sin(y * 0.1) * 3) +
-        0.2 * Math.cos(y * 0.076 + x * 0.05);
-    }
-  }
-  function field(channel) {
-    return texture(
-      n,
-      n,
-      (c) => {
-        const im = c.createImageData(n, n);
-        heights.forEach((v, i) => {
-          const k =
-            channel === 0
-              ? 170 + v * 90
-              : wet
-                ? 42 + v * 70
-                : metal
-                  ? 85 + v * 75
-                  : 160 + v * 80;
-          im.data.set(
-            channel === 2
-              ? [
-                  128 + (heights[(i + 1) % heights.length] - v) * 185,
-                  128 + (heights[(i + n) % heights.length] - v) * 185,
-                  255,
-                  255,
-                ]
-              : [k, k, k, 255],
-            i * 4,
-          );
-        });
-        c.putImageData(im, 0, 0);
-      },
-      channel === 0,
-    );
-  }
+function surface(layers, tint, metalness = 0.16) {
+  const [map, roughnessMap, normalMap] = layers.map((data, i) =>
+    texture(
+      256,
+      256,
+      (c) => c.putImageData(new ImageData(data, 256, 256), 0, 0),
+      i === 0,
+    ),
+  );
   return new T.MeshStandardMaterial({
     color: tint,
-    map: field(0),
-    roughnessMap: field(1),
-    normalMap: field(2),
-    metalness: metal ? 0.72 : 0.16,
+    map,
+    roughnessMap,
+    normalMap,
+    metalness,
   });
 }
-export function createStage(canvas, buttons, open, initial) {
+export function createStage(canvas, buttons, open, initial, layers) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -79,15 +40,17 @@ export function createStage(canvas, buttons, open, initial) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(44, 1, 0.1, 130);
-  scene.background = new T.Color(0x1e404f);
-  scene.fog = new T.FogExp2(0x1e404f, 0.028);
-  scene.add(new T.HemisphereLight(0xbdefff, 0x213340, 1.5));
-  const moon = new T.DirectionalLight(0x97edff, 2.4);
+  scene.background = new T.Color(0x303c50);
+  scene.fog = new T.FogExp2(0x303c50, 0.028);
+  scene.add(new T.HemisphereLight(0xd9e2ef, 0x343137, 1.5));
+  const moon = new T.DirectionalLight(0xc5d5f3, 2.13);
   moon.position.set(-5, 12, 2);
-  scene.add(moon);
-  const slate = surface("slate", 0x30404b),
-    metal = surface("metal", 0x71909c),
-    wet = surface("wet", 0x294450);
+  const tungsten = new T.DirectionalLight(0xffc798, 0.82);
+  tungsten.position.set(8, 4, -6);
+  scene.add(moon, tungsten);
+  const slate = surface(layers[0], 0x373d47),
+    metal = surface(layers[1], 0x858e9a, 0.72),
+    wet = surface(layers[2], 0x353f50);
   const box = new T.BoxGeometry(),
     plane = new T.PlaneGeometry();
   const glow = (color, intensity = 1) =>
@@ -116,8 +79,8 @@ export function createStage(canvas, buttons, open, initial) {
     if (cellSize) visibility.add(group, cellSize);
     else scene.add(group);
   }
-  const amber = glow("#ffb465", 3.1),
-    teal = glow("#70fffa", 3);
+  const amber = glow("#ffc78a", 2.6),
+    teal = glow("#a3dfe5", 2.3);
   const tiles = [],
     pillars = [],
     trim = [],
@@ -180,7 +143,7 @@ export function createStage(canvas, buttons, open, initial) {
           ]);
   }
   batch(box, glow(0x06101b), towers);
-  batch(box, glow(0xffcf90, 1.55), windows, 5);
+  batch(box, glow(0xffdcad, 1.32), windows, 5);
   for (let side of [-1, 1]) {
     for (let j = 0; j < 11; j++) {
       const z = 9 - j * 3.6,
@@ -215,8 +178,8 @@ export function createStage(canvas, buttons, open, initial) {
         [x, 4.95, z, 0.43, 0.14, 0.43],
       );
       lights.push([x, 4.43, z, 0.27, 0.91, 0.27]);
-      haze(x, 4.42, z, "#ff923a", 3.7, 4.7, 0.48);
-      haze(x, 0.09, z, "#ff842f", 2.6, 0.48, 0.4);
+      haze(x, 4.42, z, "#ffa85f", 3.7, 4.7, 0.48);
+      haze(x, 0.09, z, "#ff9650", 2.6, 0.48, 0.4);
     }
     for (let j = 0; j < 9; j++) {
       const x = side * (j < 5 ? 9.4 : rand() * 8),
@@ -243,7 +206,7 @@ export function createStage(canvas, buttons, open, initial) {
   batch(box, amber, lights);
   batch(
     new T.OctahedronGeometry(),
-    new T.MeshStandardMaterial({ color: 0x287363 }),
+    new T.MeshStandardMaterial({ color: 0x35534e }),
     leaves,
     2.25,
   );
@@ -262,7 +225,7 @@ export function createStage(canvas, buttons, open, initial) {
   }
   batch(box, metal, cabinets);
   batch(box, glow("#071421"), trays);
-  const leds = new T.InstancedMesh(box, glow("#73ffe6", 2.6), pixels.length);
+  const leds = new T.InstancedMesh(box, glow("#94dacc", 2.6), pixels.length);
   pixels.forEach(([x, y, z, w, h, d], i) => {
     dummy.rotation.set(0, 0, 0);
     dummy.position.set(x, y, z);
@@ -289,7 +252,16 @@ export function createStage(canvas, buttons, open, initial) {
     z: rand() * 12 - 2,
     life: rand(),
   }));
+  rippleMesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  rippleMesh.setColorAt(0, new T.Color());
+  rippleMesh.instanceColor.setUsage(T.DynamicDrawUsage);
   scene.add(rippleMesh);
+  // setDrawRange controls drawing, but uploads require explicit component ranges.
+  function uploadPrefix(attribute, count) {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+  }
   const ledColor = new T.Color();
   let updateLED = 0;
   function animateWorld(t, dt) {
@@ -319,8 +291,8 @@ export function createStage(canvas, buttons, open, initial) {
       rippleMesh.setMatrixAt(i, dummy.matrix);
       rippleMesh.setColorAt(i, ledColor.setScalar(1 - q.life));
     }
-    rippleMesh.instanceMatrix.needsUpdate = true;
-    rippleMesh.instanceColor.needsUpdate = true;
+    uploadPrefix(rippleMesh.instanceMatrix, rippleMesh.count);
+    uploadPrefix(rippleMesh.instanceColor, rippleMesh.count);
   }
   const stations = [],
     targets = [],
@@ -334,7 +306,7 @@ export function createStage(canvas, buttons, open, initial) {
     root.position.set(x, 0, z);
     scene.add(root);
     stations.push(root);
-    const color = ["#5ce6fe", "#ffbc65", "#58ffc0", "#ffd985"][i];
+    const color = ["#9dd8ec", "#f8b974", "#8ed7bc", "#f4d89f"][i];
     button.style.setProperty("--accent", color);
     const hit = mesh(
       box,
@@ -410,7 +382,7 @@ export function createStage(canvas, buttons, open, initial) {
   const rain = new T.LineSegments(
     rainGeo,
     new T.LineBasicMaterial({
-      color: new T.Color(1.1, 1.45, 1.6),
+      color: new T.Color(1.33, 1.42, 1.55),
       transparent: true,
       opacity: 0.14,
       depthWrite: false,
@@ -476,7 +448,7 @@ export function createStage(canvas, buttons, open, initial) {
     resize();
     if (!low && !pipeline) {
       try {
-        const { createEffects } = await import("./effects.js");
+        const { createEffects } = await import("./effects.js?v=5");
         // A user can switch to Low while these modules are in flight.
         if (request !== revision) return;
         pipeline = createEffects(renderer, scene, camera, wet);
@@ -536,7 +508,9 @@ export function createStage(canvas, buttons, open, initial) {
     dirty = true;
     az = el = 0;
   };
-  let elapsed = 0,
+  let initializedDrops = 0,
+    elapsed = 0,
+    moving = true,
     dirty = true,
     paused = false,
     transition = 0;
@@ -558,67 +532,82 @@ export function createStage(canvas, buttons, open, initial) {
     }
     if (!reduced) elapsed += dt;
     transition = Math.max(0, transition - dt);
-    if (active < 0) {
-      const y = (compact ? 3.1 : 2.3) + span * (compact ? 0.032 : 0.047);
-      target.set(0, y, 0);
-      eye.set(Math.sin(az) * distance, 2.16 + el, Math.cos(az) * distance);
-    } else {
-      const p = stations[active].position;
-      const offset = compact ? 0 : Math.min(2.4, camera.aspect * 1.55);
-      target.set(p.x + offset, compact ? 3.0 : 2.5, p.z);
-      eye.set(
-        p.x + (compact ? 0 : 0.65),
-        compact ? 3.0 : 2.3,
-        p.z + (compact ? (distance * 19) / span : (distance * 7.7) / span),
-      );
+    // Once the camera settles, the view, visibility cells and HUD stay
+    // valid until focus, input, quality, or the canvas size changes.
+    if (moving || dirty) {
+      if (active < 0) {
+        const y = (compact ? 3.1 : 2.3) + span * (compact ? 0.032 : 0.047);
+        target.set(0, y, 0);
+        eye.set(Math.sin(az) * distance, 2.16 + el, Math.cos(az) * distance);
+      } else {
+        const p = stations[active].position;
+        const offset = compact ? 0 : Math.min(2.4, camera.aspect * 1.55);
+        target.set(p.x + offset, compact ? 3.0 : 2.5, p.z);
+        eye.set(
+          p.x + (compact ? 0 : 0.65),
+          compact ? 3.0 : 2.3,
+          p.z + (compact ? (distance * 19) / span : (distance * 7.7) / span),
+        );
+      }
+      camera.position.lerp(eye, ease);
+      aim.lerp(target, ease);
+
+      // Shift the lens above the mobile sheet without tilting the station.
+      const goal = compact && active >= 0 ? 0.306 : 0;
+      shift += (goal - shift) * ease;
+      moving =
+        camera.position.distanceToSquared(eye) > 1e-12 ||
+        aim.distanceToSquared(target) > 1e-12 ||
+        Math.abs(shift - goal) > 1e-7;
+      if (!moving) {
+        camera.position.copy(eye);
+        aim.copy(target);
+        shift = goal;
+      }
+      camera.lookAt(aim);
+      if (
+        shift > 0.0001 &&
+        (dirty || camera.view?.offsetY !== innerHeight * shift)
+      )
+        camera.setViewOffset(
+          innerWidth,
+          innerHeight,
+          0,
+          innerHeight * shift,
+          innerWidth,
+          innerHeight,
+        );
+      else if (shift <= 0.0001 && camera.view?.enabled)
+        camera.clearViewOffset();
+      camera.updateMatrixWorld();
+      visibility.update(Boolean(pipeline));
+      if (!compact && active < 0) {
+        for (let i = 0; i < stations.length; i++) {
+          marker.copy(stations[i].position);
+          marker.y = -0.54;
+          marker.project(camera);
+          buttons[i].style.left =
+            T.MathUtils.clamp((marker.x + 1) * 50, 8, 92) + "%";
+          buttons[i].style.top =
+            T.MathUtils.clamp((1 - marker.y) * 50, 63, 80) + "%";
+        }
+      }
     }
-    camera.position.lerp(eye, ease);
-    aim.lerp(target, ease);
-    camera.lookAt(aim);
-    // Shift the lens above the mobile sheet without tilting the station.
-    shift += ((compact && active >= 0 ? 0.306 : 0) - shift) * ease;
-    if (shift > 0.0001)
-      camera.setViewOffset(
-        innerWidth,
-        innerHeight,
-        0,
-        innerHeight * shift,
-        innerWidth,
-        innerHeight,
-      );
-    else if (camera.view?.enabled) camera.clearViewOffset();
-    if (!reduced || attr.version === 0) {
+    if (!reduced || attr.version === 0 || initializedDrops < count) {
       for (let j = 0; j < count * 6; j += 6) {
-        drops[j + 1] -= dt * (10 + (j % 7));
+        if (!reduced || j >= initializedDrops * 6)
+          drops[j + 1] -= dt * (10 + (j % 7));
         if (drops[j + 1] < 0) drops[j + 1] += 15;
         drops[j + 3] = drops[j] + 0.018;
         drops[j + 4] = drops[j + 1] + 0.12 + (j % 5) * 0.04;
         drops[j + 5] = drops[j + 2];
       }
-      attr.needsUpdate = true;
+      initializedDrops = Math.max(initializedDrops, count);
+      uploadPrefix(attr, count * 2);
     }
     if (!reduced || dirty) {
       animateWorld(elapsed, dt);
       exhibits.animate(elapsed);
-    }
-    camera.updateMatrixWorld();
-    visibility.update(Boolean(pipeline));
-    if (
-      !compact &&
-      active < 0 &&
-      (dirty ||
-        camera.position.distanceToSquared(eye) > 0.000001 ||
-        aim.distanceToSquared(target) > 0.000001)
-    ) {
-      for (let i = 0; i < stations.length; i++) {
-        marker.copy(stations[i].position);
-        marker.y = -0.54;
-        marker.project(camera);
-        buttons[i].style.left =
-          T.MathUtils.clamp((marker.x + 1) * 50, 8, 92) + "%";
-        buttons[i].style.top =
-          T.MathUtils.clamp((1 - marker.y) * 50, 63, 80) + "%";
-      }
     }
     dirty = false;
     if (pipeline) pipeline.render(dt, transition, reduced, aim);

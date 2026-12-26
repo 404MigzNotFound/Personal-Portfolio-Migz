@@ -14,7 +14,15 @@
       content="Miguel Karlo R. Albaniel, IT Specialist, Full Stack Developer and Integration Engineer in Quezon City, Philippines. Experience, projects and credentials."
     />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="./journal.css?v=3" />
+    <link rel="icon" href="./mka.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="./fonts/space-grotesk.woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./journal.css?v=5" />
     <script type="importmap">
       {
         "imports": {
@@ -23,20 +31,23 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=4"></script>
+    <script type="module" src="./journal.js?v=5"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
     <header>
       <strong
         ><svg
-          viewBox="0 0 48 32"
-          width="44"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="4"
+          viewBox="0 0 93 48"
+          width="64"
+          aria-label="MKA"
+          role="img"
+          fill="currentColor"
         >
-          <path d="M2 29V4L14 21 26 4V29M24 29L36 5 46 29M30 22H43" /></svg
+          <path
+            id="monogram"
+            d="M2 42V6H10L20 22L30 6H38V20L51 6H62L45 24L56 36L53 43L38 28V42H30V21L20 37L10 21V42Z M55 42L69 6H77L91 42H82L73 17L68 30H74L76.5 37H65L63 42Z"
+          /></svg
         ><span>Integration<br />Command Center</span></strong
       >
       <div class="location">Quezon City, PH <time></time></div>
@@ -73,12 +84,12 @@
 
     <main>
       <div class="status">
-        Integration Engineer <b>✦</b> Full-Stack Developer
+        Integration Engineer <b aria-hidden="true">/</b> Full-Stack Developer
       </div>
       <h1>Miguel Karlo R. <em>Albaniel</em></h1>
       <p>
-        I build software and connect Apple devices, apps and identity systems
-        for schools and businesses.
+        I deploy Macs and iPads for schools and businesses. I also build
+        software for the web.
       </p>
       <div id="tech" aria-hidden="true"><i></i><span>Jamf</span><i></i></div>
     </main>
@@ -129,13 +140,18 @@
           <button data-view="about">Profile</button>
           <button data-view="education">Education</button>
           <button data-view="skills">Skills</button>
-          <button id="work" data-view="experience">Experience</button>
+          <button data-view="cases">Case studies</button
+          ><button id="work" data-view="experience">Experience</button>
           <button id="activity" data-view="lab">Simulation</button>
           <button data-view="certifications">Credentials</button>
           <button data-view="contact">Contact</button>
         </div>
+        <div id="cases" class="extra" hidden></div>
         <div id="lab" hidden></div>
         <div id="identity">
+          <svg class="resume-mark" viewBox="0 0 93 48" aria-hidden="true">
+            <use href="#monogram" />
+          </svg>
           <img
             src="./profile.png"
             loading="lazy"
@@ -155,25 +171,30 @@
           <h2>About</h2>
           <div class="extra identity-card">
             <div class="identity-grid"></div>
-            <span class="micro">Quezon City · Philippines</span>
-            <h3>Miguel Karlo R. <em>Albaniel</em></h3>
-            <span>Integration Engineer · Power Mac Center</span>
+            <span class="micro">Quezon City, Philippines</span>
+            <h3>I'm Miguel <em>Albaniel.</em></h3>
+            <span>Integration Engineer at Power Mac Center</span>
             <div class="seal" aria-hidden="true">
-              <svg viewBox="0 0 48 32">
-                <path d="M2 29V4L14 21 26 4V29M24 29L36 5 46 29M30 22H43" />
-              </svg>
+              <svg viewBox="0 0 93 48"><use href="#monogram" /></svg>
             </div>
           </div>
-
           <p>
-            I help schools and businesses deploy iPads and Macs, connect them to
-            existing services and train the people who support them.
+            When a school rolls out iPads, the devices are only part of the job.
+            I connect them to the school’s directory, get the right apps onto
+            each device and train the team that takes over.
           </p>
           <p>
-            I also build full-stack applications in PHP, Flutter and JavaScript.
-            My work spans an attendance system for internal use, interactive
-            learning tools and a network simulator.
+            I also build software in PHP, Flutter and JavaScript. My projects
+            range from an attendance system to a network simulator you can
+            experiment with.
           </p>
+          <div class="extra byline">
+            <svg viewBox="0 0 156 54" aria-label="Miguel" role="img">
+              <path
+                d="M4 42C12 30 20 6 24 7Q28 7 18 41Q40 4 43 8C46 12 26 55 51 32M53 23Q42 45 61 30M56 16l2 -3M76 27C72 15 52 41 65 38Q73 36 79 24C73 39 56 61 56 48C56 43 80 36 85 27M87 24C82 37 83 44 98 25Q90 46 111 33Q122 25 115 24Q107 22 106 34Q106 47 132 22C150 -5 135 -1 127 27Q121 47 151 30M30 50Q84 39 143 43"
+              />
+            </svg>
+          </div>
           <dl>
             <dt>Roles</dt>
             <dd>IT Specialist | Full Stack Developer | Integration Engineer</dd>
@@ -357,7 +378,7 @@
             ><button data-project="2">Skillgrid</button
             ><button data-project="3">PacketForge</button>
           </div>
-          <div id="preview" class="extra" aria-hidden="true"></div>
+          <div id="preview" class="extra"></div>
           <article id="quest-1">
             <div>
               <div class="quest-id"><span>01 · Deployed</span></div>
@@ -375,25 +396,28 @@
                 <dl>
                   <dt>Problem</dt>
                   <dd>
-                    Attendance was tracked manually, with no shared source of
-                    truth across staff.
+                    Staff recorded attendance by hand. A phone and a browser
+                    needed to show the same log.
                   </dd>
-                  <dt>Approach</dt>
+                  <dt>Technical decision</dt>
                   <dd>
-                    PHP backend handling auth and record logic, MySQL for
-                    storage, a Flutter front end for a responsive cross-device
-                    UI.
+                    Flutter handles check-in on the device. The PHP backend
+                    checks the request and writes the record to MySQL.
                   </dd>
                   <dt>Workflow</dt>
                   <dd>
-                    Built collaboratively on GitHub — branching, PR review, and
-                    merge conflicts were part of the day-to-day, not just
-                    version history.
+                    I worked with teammates on GitHub, reviewed pull requests
+                    and resolved merge conflicts.
                   </dd>
-                  <dt>Role</dt>
+                  <dt>Outcome</dt>
                   <dd>
-                    Owned backend logic and database integration and contributed
-                    to front-end wiring.
+                    Staff can check in from a phone or browser and review
+                    attendance in one shared log.
+                  </dd>
+                  <dt>My role</dt>
+                  <dd>
+                    I worked on the backend, connected the database and helped
+                    integrate the front end.
                   </dd>
                 </dl>
               </details>
@@ -432,12 +456,11 @@
                     How can a portfolio show how I build interfaces while
                     keeping my work easy to find?
                   </dd>
-                  <dt>Approach</dt>
+                  <dt>Technical decision</dt>
                   <dd>
-                    The previous edition paired skills with real work and used
-                    chapter links and expandable project notes. The current
-                    edition adds a Three.js courtyard and a copyable résumé
-                    view.
+                    I kept the content in HTML and layered the Three.js scene
+                    behind it. The résumé and project links work even if WebGL
+                    is unavailable.
                   </dd>
                   <dt>Workflow</dt>
                   <dd>
@@ -445,7 +468,12 @@
                     synthesized optional audio in the browser. Both editions
                     publish static files on GitHub Pages.
                   </dd>
-                  <dt>Role</dt>
+                  <dt>Outcome</dt>
+                  <dd>
+                    Visitors can test a deployment workflow, explore the
+                    courtyard or copy the full résumé in one step.
+                  </dd>
+                  <dt>My role</dt>
                   <dd>Designed and developed the portfolio from scratch.</dd>
                 </dl>
                 <h4>First edition · Technical notes</h4>
@@ -509,7 +537,7 @@
                     A list of lessons makes it hard to see how a concept works
                     in practice.
                   </dd>
-                  <dt>Approach</dt>
+                  <dt>Technical decision</dt>
                   <dd>
                     Place lessons and interactive labs along distinct paths on
                     isometric islands.
@@ -519,7 +547,12 @@
                     Choose a track, explore a lesson, try its sandbox and sync
                     progress before moving on.
                   </dd>
-                  <dt>Role</dt>
+                  <dt>Outcome</dt>
+                  <dd>
+                    Learners can try a concept in a lab, save their progress and
+                    return to the same track.
+                  </dd>
+                  <dt>My role</dt>
                   <dd>
                     Built the learning maps, lab interactions and progress
                     system.
@@ -560,7 +593,7 @@
                     A diagram alone cannot show where a packet stops when a
                     network is misconfigured.
                   </dd>
-                  <dt>Approach</dt>
+                  <dt>Technical decision</dt>
                   <dd>
                     Connect simulated hardware on an isometric workbench and
                     animate live traffic through it.
@@ -570,7 +603,12 @@
                     Wire devices, change network settings and trace packets to
                     check the result against a mission objective.
                   </dd>
-                  <dt>Role</dt>
+                  <dt>Outcome</dt>
+                  <dd>
+                    Learners can follow a packet through a topology and locate
+                    the hop where it stops.
+                  </dd>
+                  <dt>My role</dt>
                   <dd>
                     Built the simulation, workbench interface and guided
                     networking missions.
@@ -583,10 +621,10 @@
         <section id="contact" data-index="3">
           <h2>Contact</h2>
           <div class="extra micro">Quezon City · Philippines</div>
-          <h3>Let’s <em>talk.</em></h3>
+          <h3>Get in <em>touch.</em></h3>
           <p>
-            I’m open to conversations about integration engineering, full-stack
-            development and IT roles.
+            Working on an Apple rollout or hiring for a development or IT role?
+            Tell me what you’re building.
           </p>
           <div class="email-line">
             <p class="address">albanielmiguel@gmail.com</p>
@@ -622,11 +660,16 @@
         <section id="certifications" data-index="3">
           <h2>Credentials &amp; training</h2>
           <div id="vault" class="extra">
-            <div class="micro">Filter by issuer</div>
+            <div class="micro">Featured issuers</div>
             <div
               class="issuer-shortcuts"
               role="group"
               aria-label="Featured issuers"
+            ></div>
+            <div
+              id="chronology"
+              role="group"
+              aria-label="Credential timeline"
             ></div>
             <input
               id="find"
@@ -645,6 +688,7 @@
               ><button id="clear">Reset filters</button>
             </div>
           </div>
+          <aside id="connection" class="extra" hidden></aside>
           <ul class="collection">
             <li data-issuer="Jamf" data-field="Consulting" data-year="2026">
               <div class="stamp">Jamf · Sep 2026</div>
