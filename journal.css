@@ -3104,3 +3104,13 @@ dialog:has(#roles:not([hidden])) {
     font-size: 11px;
   }
 }
+
+#preview .experiment {
+  margin: 0 0 10px;
+  padding: 2px 0 2px 11px;
+  border-left: 2px solid var(--accent);
+  font-size: 14px;
+  line-height: 1.45;
+  color: #dce4eb;
+}
+#preview .experiment.verified { color: var(--accent); }

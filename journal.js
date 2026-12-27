@@ -240,7 +240,7 @@ function chooseProject(n) {
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=8"),
+    () => import("./previews.js?v=9"),
     ({ preview }) =>
       preview(
         panel,
@@ -797,7 +797,22 @@ function release(e) {
   gesture = null;
 }
 grip.onpointerup = grip.onpointercancel = release;
-quality.onchange = () => stage?.quality(quality.value);
+// A shareable low-data view skips the renderer, textures and effects entirely.
+const params = new URLSearchParams(location.search);
+const stillMode = params.get("lite") === "1" ||
+  (!params.has("lite") && navigator.connection?.saveData === true);
+quality.value = stillMode ? "Still" : "Auto";
+quality.onchange = () => {
+  if (stillMode || quality.value === "Still") {
+    const next = new URL(location.href);
+    next.searchParams.set("lite", quality.value === "Still" ? "1" : "0");
+    if (quality.value !== "Still") next.searchParams.set("quality", quality.value);
+    else next.searchParams.delete("quality");
+    location.replace(next.href);
+  } else stage?.quality(quality.value);
+};
+if (!stillMode && ["Low", "Medium", "High"].includes(params.get("quality")))
+  quality.value = params.get("quality");
 
 // Pick the station at release, but wait for the native click before changing
 // what's under the finger. Otherwise that click can land in the new drawer.
@@ -820,7 +835,8 @@ function useStillCourtyard() {
   let selected = Math.max(0, active);
   let start;
   document.body.classList.add("still");
-  quality.parentElement.hidden = true;
+  quality.parentElement.hidden = !stillMode;
+  $("#hint").textContent = "Select a station to explore";
   function select(index) {
     selected = (index + stations.length) % stations.length;
     canvas.style.setProperty("--station", centers[selected]);
@@ -857,7 +873,8 @@ function useStillCourtyard() {
   };
 }
 
-Promise.all([
+if (stillMode) useStillCourtyard();
+else Promise.all([
   import("./stage.js?v=12"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
 ])

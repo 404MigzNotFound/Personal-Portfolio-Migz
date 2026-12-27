@@ -161,6 +161,21 @@ export function preview(panel, n, stage, report) {
   function message(str) {
     feedback.textContent = str;
   }
+  const prompts = [
+    "Check in the same person twice. Can you keep the log at one row?",
+    "Select Reflections to find out when the scene needs a second camera view.",
+    "Solve two different lessons. A replay only counts once.",
+    "Turn off both links and send a packet. Restore one link, then send again.",
+  ];
+  const goal = document.createElement("div");
+  goal.className = "experiment";
+  goal.setAttribute("role", "status");
+  goal.textContent = prompts[n];
+  panel.querySelector(".trial").before(goal);
+  function complete(note) {
+    goal.classList.add("verified");
+    goal.textContent = "✓ " + note;
+  }
   const records = new Set(),
     completed = new Set();
   function extra(markup) {
@@ -324,6 +339,12 @@ export function preview(panel, n, stage, report) {
   function checkIn(i) {
     if (i === 2) records.clear();
     const duplicate = records.has(i);
+    if (i === 2) {
+      goal.textContent = prompts[n];
+      goal.classList.remove("verified");
+    }
+    if (duplicate && records.size === 1)
+      complete("One database row survived a repeated check-in.");
     request = i === 2 ? null : { id: i, duplicate };
     if (i < 2) records.add(i);
     const label =
@@ -362,6 +383,7 @@ export function preview(panel, n, stage, report) {
         (b.onclick = () => {
           if (index === correct) {
             completed.add(i);
+            if (completed.size >= 2) complete("Two distinct lessons completed. Replays keep the same progress.");
             score.textContent = completed.size + " of 4 lessons solved";
             buttons[i].classList.add("solved");
           }
@@ -406,6 +428,7 @@ export function preview(panel, n, stage, report) {
     }
     return [];
   }
+  let sawOutage = false;
   function sendPacket(i) {
     if (i === 0 || i === 1) {
       const key = link(0, i + 1);
@@ -452,6 +475,14 @@ export function preview(panel, n, stage, report) {
     circle.setAttribute("r", 5);
     circle.setAttribute("class", "parcel");
     svg.append(circle);
+    if (!connected) {
+      sawOutage = true;
+      goal.textContent = "No route. Restore a link and send the packet again.";
+      goal.classList.remove("verified");
+    } else if (sawOutage) {
+      sawOutage = false;
+      complete("Service restored in " + (hops.length - 1) + " hops.");
+    }
     const result = connected
       ? "Delivered via " +
         status +
@@ -512,6 +543,7 @@ export function preview(panel, n, stage, report) {
     (i) => {
       select(i, ".render-layer");
       message(layers[i]);
+      if (i === 2) complete("Medium and High use a second view to draw the wet courtyard.");
       report(["Courtyard", actions[1][i], i + 1, 4]);
       updateInspector();
     },

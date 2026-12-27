@@ -81,7 +81,7 @@
       href="./fonts/space-grotesk.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./journal.css?v=12" />
+    <link rel="stylesheet" href="./journal.css?v=13" />
     <script type="importmap">
       {
         "imports": {
@@ -90,7 +90,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=13"></script>
+    <script type="module" src="./journal.js?v=14"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -128,6 +128,7 @@
           <option>Low</option>
           <option>Medium</option>
           <option>High</option>
+          <option>Still</option>
         </select></label
       >
       <button id="resume">
@@ -598,8 +599,8 @@
               </div>
               <h3>Skillgrid</h3>
               <p>
-                An interactive learning map with eight tracks, from networking
-                and cybersecurity to music and game development.
+                Explore 340 labs on 32 islands. Practice at your own pace or
+                challenge a friend to beat your time.
               </p>
               <div class="tags">
                 <span>JavaScript</span><span>Canvas</span
@@ -615,8 +616,9 @@
                   </dd>
                   <dt>Technical decision</dt>
                   <dd>
-                    Place lessons and interactive labs along distinct paths on
-                    isometric islands.
+                    Load the course index first and fetch each track on demand.
+                    A shared challenge link carries a lab ID and target time
+                    without transferring a player's account or progress.
                   </dd>
                   <dt>Workflow</dt>
                   <dd>
@@ -655,8 +657,8 @@
               </div>
               <h3>PacketForge</h3>
               <p>
-                A browser-based network simulator for building topologies and
-                watching packets move between devices.
+                Build a network, inspect the route a packet took and find
+                where it stopped. Six guided missions let you practice troubleshooting.
               </p>
               <div class="tags">
                 <span>JavaScript</span><span>Canvas</span><span>Web Audio</span>
@@ -671,8 +673,8 @@
                   </dd>
                   <dt>Technical decision</dt>
                   <dd>
-                    Connect simulated hardware on an isometric workbench and
-                    animate live traffic through it.
+                    Record each routing and policy decision as it happens.
+                    Changing a rule later leaves the earlier packet's history intact.
                   </dd>
                   <dt>Workflow</dt>
                   <dd>
