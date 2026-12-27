@@ -32,7 +32,7 @@ function surface(layers, tint, metalness = 0.16) {
     metalness,
   });
 }
-export function createStage(canvas, buttons, open, initial, layers) {
+export function createStage(canvas, buttons, prepareTap, initial, layers) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -552,7 +552,7 @@ export function createStage(canvas, buttons, open, initial, layers) {
     button.onpointerleave = button.onblur = () => highlight(-1);
   });
   canvas.onpointerdown = (e) => {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     highlight(pick(e));
     drag = { x: e.clientX, y: e.clientY, az, el, moved: false };
@@ -587,10 +587,8 @@ export function createStage(canvas, buttons, open, initial, layers) {
       Math.abs(dx) > Math.abs(e.clientY - drag.y)
     )
       cycle(dx < 0 ? 1 : -1);
-    else if (!drag.moved) {
-      const index = pick(e);
-      if (index >= 0) open(index);
-    }
+    else if (!drag.moved && Math.hypot(dx, e.clientY - drag.y) <= 5)
+      prepareTap(pick(e));
     drag = null;
     highlight(-1);
   };

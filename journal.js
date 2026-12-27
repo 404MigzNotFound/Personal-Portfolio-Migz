@@ -418,8 +418,19 @@ dialog.onclose = () => {
   sizePanel(false);
   stage?.focus(-1);
 };
+function onBackdrop(e) {
+  if (e.target !== dialog) return false;
+  const { left, top, right, bottom } = dialog.getBoundingClientRect();
+  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+}
+let pressedBackdrop = false;
+dialog.onpointerdown = (e) => {
+  pressedBackdrop = e.isPrimary && e.button === 0 && onBackdrop(e);
+};
+dialog.onpointercancel = () => (pressedBackdrop = false);
 dialog.onclick = (e) => {
-  if (e.target === dialog) dialog.close();
+  if (pressedBackdrop && onBackdrop(e)) dialog.close();
+  pressedBackdrop = false;
 };
 $("#close").onclick = () => dialog.close();
 $("#resume").onclick = () => show();
@@ -643,9 +654,23 @@ function release(e) {
 grip.onpointerup = grip.onpointercancel = release;
 quality.onchange = () => stage?.quality(quality.value);
 
+// Pick the station at release, but wait for the native click before changing
+// what's under the finger. Otherwise that click can land in the new drawer.
+const canvas = $("#plaza");
+let pendingStation = -1;
+function prepareTap(index) {
+  pendingStation = index;
+}
+canvas.addEventListener("pointerdown", () => prepareTap(-1));
+canvas.addEventListener("pointercancel", () => prepareTap(-1));
+canvas.onclick = () => {
+  const index = pendingStation;
+  pendingStation = -1;
+  if (index >= 0 && !dialog.open) show(index);
+};
+
 // Keep the station carousel usable when the GPU or the Three.js CDN is unavailable.
 function useStillCourtyard() {
-  const canvas = $("#plaza");
   const centers = [0.166, 0.39, 0.61, 0.834];
   let selected = Math.max(0, active);
   let start;
@@ -676,21 +701,21 @@ function useStillCourtyard() {
       select(selected + (dx < 0 ? 1 : -1));
     } else if (Math.hypot(dx, dy) < 10) {
       const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
-      if (compact && y > 0.34 && y < 0.65) show(selected);
+      if (compact && y > 0.34 && y < 0.65) prepareTap(selected);
       if (!compact && y > 0.39 && y < 0.76) {
         const index = centers.findIndex((center) => Math.abs(center - x) < 0.1);
-        if (index >= 0) show(index);
+        prepareTap(index);
       }
     }
   };
 }
 
 Promise.all([
-  import("./stage.js?v=6"),
+  import("./stage.js?v=8"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
 ])
   .then(([{ createStage }, layers]) => {
-    stage = createStage($("#plaza"), stations, show, quality.value, layers);
+    stage = createStage(canvas, stations, prepareTap, quality.value, layers);
     if (active === 0) stage.identity(views[0].indexOf(view));
     stage.focus(active, dialog.open && active < 0);
     document.body.classList.add("ready");
