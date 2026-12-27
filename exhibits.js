@@ -88,6 +88,47 @@ export function buildExhibits({
     cables = [];
   const bases = new Map();
   let identity;
+  const respond = [];
+  // Swap a screen only when its data changes. Each station reuses its canvas.
+  function screen(index, material, paint) {
+    const original = material.map;
+    let overlay;
+    respond[index] = (data) => {
+      if (!data) {
+        material.map = original;
+        return;
+      }
+      overlay ??= texture(
+        original.image.width,
+        original.image.height,
+        () => {},
+      );
+      const ctx = overlay.image.getContext("2d");
+      ctx.save();
+      paint(ctx, data);
+      ctx.restore();
+      overlay.needsUpdate = true;
+      material.map = overlay;
+    };
+  }
+  function statusScreen(index, material) {
+    screen(index, material, (c, [label, state, done, total, blocked]) => {
+      const accent = blocked ? "#ff9f87" : palette[index];
+      c.fillStyle = "#091927";
+      c.fillRect(0, 0, 512, 320);
+      c.fillStyle = accent;
+      c.font = "bold 34px monospace";
+      c.fillText(label, 28, 60, 456);
+      c.fillStyle = "#f6fcff";
+      c.font = "600 57px sans-serif";
+      c.fillText(state, 28, 159, 450);
+      const width = 456 / total;
+      for (let n = 0; n < total; n++) {
+        c.fillStyle = n < done ? accent : "#364353";
+        c.fillRect(28 + n * width, 229, width - 7, 21);
+      }
+    });
+  }
   function mount(root, mat, y, r, h) {
     if (!bases.has(mat)) bases.set(mat, []);
     bases.get(mat).push({ root, y, r, h });
@@ -331,10 +372,10 @@ export function buildExhibits({
       const symbols = [
         // Stylized fingerprint for the profile view.
         "M10 8C17 1 30 0 38 7 M5 22C5 18 6 15 7 13 M42 12C47 20 42 29 46 33 " +
-        "M4 32C11 28 7 21 12 14C19 5 34 7 38 17C41 24 37 32 42 38 " +
-        "M9 38C13 35 16 30 16 23C16 14 28 11 32 20C35 27 30 34 36 42 " +
-        "M15 42C21 36 22 30 22 23C22 20 27 20 27 24C27 31 25 38 29 45 " +
-        "M20 46L22 42",
+          "M4 32C11 28 7 21 12 14C19 5 34 7 38 17C41 24 37 32 42 38 " +
+          "M9 38C13 35 16 30 16 23C16 14 28 11 32 20C35 27 30 34 36 42 " +
+          "M15 42C21 36 22 30 22 23C22 20 27 20 27 24C27 31 25 38 29 45 " +
+          "M20 46L22 42",
         "M1 11 24 1 47 11 24 21Z M10 16V25Q24 34 38 25V16 M46 12V24",
         "M13 6 2 16 13 26 M35 6 46 16 35 26 M28 1 20 31",
       ];
@@ -367,6 +408,41 @@ export function buildExhibits({
           c.fillText(i === 1 ? "Q C U" : "S K I L L S", 192, 319);
         }));
       }
+      const scan = mesh(
+        plane,
+        new T.MeshBasicMaterial({
+          color: 0xb6efff,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+        }),
+        0,
+        0,
+        0.094,
+        1,
+        0.025,
+        1,
+        spindle,
+      );
+      scan.visible = false;
+      let started = null,
+        profile = true;
+      respond[0] = (enabled) => {
+        started = enabled && profile ? -1 : null;
+        scan.visible = false;
+      };
+      updates.push((t) => {
+        if (started === null) return;
+        if (started < 0) started = t;
+        const age = t - started;
+        scan.visible = age < 1.45;
+        if (!scan.visible) {
+          started = null;
+          return;
+        }
+        scan.position.y = 0.93 - (1.86 * age) / 1.45;
+        scan.scale.x = 2 * Math.sqrt(1.17 - scan.position.y ** 2);
+      });
       const badge = new T.MeshBasicMaterial({ map: face(0), fog: false });
       mesh(
         new T.CircleGeometry(1.13, 64),
@@ -382,6 +458,8 @@ export function buildExhibits({
       updates.push((t) => (spindle.rotation.y += Math.sin(t * 0.68) * 0.26));
       identity = (index) => {
         badge.map = face(index);
+        profile = index === 0;
+        if (!profile) respond[0](false);
       };
       ring(spindle, 1.15, light, 0, 0, 0.09);
       const frame = group(spindle);
@@ -403,6 +481,7 @@ export function buildExhibits({
     }
     if (i === 1) {
       const live = display(0, palette[i]);
+      statusScreen(1, live);
       const mac = device(spindle, -0.19, 0.16, 0, 2.55, 1.65, live);
       mac.rotation.x = -0.15;
       rounded(spindle, silver, 2.58, 0.12, 1.49, 0.053, -0.19, -0.72, 0.77);
@@ -451,6 +530,11 @@ export function buildExhibits({
       mesh(box, silver, 0, -0.48, 0, 0.21, 0.66, 0.15, spindle);
       device(spindle, 0, 0.36, 0, 2.02, 1.43, display(1, palette[i]));
       for (const sign of [-1, 1]) {
+        const monitor = display(
+          sign < 0 ? 2 : 3,
+          sign < 0 ? "#79deff" : "#cfa0ff",
+        );
+        if (sign === 1) statusScreen(2, monitor);
         device(
           spindle,
           sign * 1.28,
@@ -458,7 +542,7 @@ export function buildExhibits({
           0.38,
           0.8,
           1.42,
-          display(sign < 0 ? 2 : 3, sign < 0 ? "#79deff" : "#cfa0ff"),
+          monitor,
           sign * -0.58,
         );
         mesh(box, metal, sign * 1.28, -0.68, 0.34, 0.14, 0.29, 0.14, spindle);
@@ -478,9 +562,17 @@ export function buildExhibits({
         mesh(box, tint, k * 0.62, 0, 0, 0.53, 0.032, 0.032, packets);
       pack(packets, packets.children);
       const cursor = mesh(dot, light, 0, 0, 0, 1.5, 1.5, 1.5, packets);
-      updates.push((t) => {
-        cursor.position.x = Math.sin(t * 2) * 0.89;
-      });
+      const paintStatus = respond[2];
+      const loop = [0, 1, 2, 5, 6, 7, 0, 1, 2, 3, 4, 7];
+      const accepted = [0, 1, 2, 5, 6, 7],
+        rejected = [0, 1, 2, 3, 4, 7];
+      let traceStart = null,
+        trace;
+      respond[2] = (data) => {
+        paintStatus(data);
+        traceStart = data ? -1 : null;
+        trace = data?.[4] ? rejected : accepted;
+      };
       const running = new T.MeshBasicMaterial({
         color: 0x8bf9c2,
         transparent: true,
@@ -499,8 +591,19 @@ export function buildExhibits({
         spindle,
       );
       updates.push((t) => {
-        const frame = Math.floor(t * 2) % 12;
-        const line = [0, 1, 2, 5, 6, 7, 0, 1, 2, 3, 4, 7][frame];
+        if (traceStart === -1) traceStart = t;
+        const progress = traceStart === null ? 1 : (t - traceStart) / 1.5;
+        const tracing = progress < 1;
+        const line = tracing
+          ? trace[Math.floor(progress * trace.length)]
+          : loop[Math.floor(t * 2) % loop.length];
+        // A rejected write returns to the client instead of reaching storage.
+        const travel =
+          trace === rejected ? Math.min(progress, 1 - progress) : progress;
+        cursor.position.x = tracing
+          ? 1.78 * travel - 0.89
+          : Math.sin(t * 2) * 0.89;
+        cursor.scale.setScalar(tracing ? 2.2 : 1.5);
         highlight.position.y = 0.67 - line * 0.113;
         highlight.material.color.setHex(line === 3 ? 0xff815a : 0x8bf9c2);
       });
@@ -508,43 +611,53 @@ export function buildExhibits({
     }
     if (i === 3) {
       const cabinet = group(spindle);
-      const paper = texture(512, 256, (c) => {
+      function drawRecords(c, items) {
         c.fillStyle = "#ece5d0";
         c.fillRect(0, 0, 512, 256);
-        ["Jamf", "Okta"].forEach((name, n) => {
+        for (let n = 0; n < 2; n++) {
           const x = 256 * n;
           c.strokeStyle = "#755f34";
           c.lineWidth = 3;
           c.strokeRect(x + 10, 10, 236, 236);
+          const entry = items[n];
+          if (!entry && (items.length || n)) continue;
+          const [issuer, title, field] = entry || [
+            "No matches",
+            "Clear filters",
+            "",
+          ];
           c.fillStyle = "#243547";
-          c.font = "bold 34px serif";
-          c.fillText(name, x + 22, 62);
-          c.font = "19px sans-serif";
-          c.fillText(n ? "Workforce Identity" : "Jamf School", x + 22, 100);
-          c.font = "15px sans-serif";
-          c.fillText(
-            n ? "Presales accreditation" : "Certified Associate",
-            x + 22,
-            126,
-          );
-          c.fillText("M. K. R. Albaniel", x + 22, 163);
+          c.font = "bold 32px serif";
+          c.fillText(issuer, x + 22, 58, 212);
+          c.font = "20px sans-serif";
+          const words = title.split(" ");
+          for (let line = 0; words.length && line < 3; line++) {
+            let row = words.shift();
+            while (
+              words.length &&
+              (line === 2 || c.measureText(row + " " + words[0]).width < 212)
+            )
+              row += " " + words.shift();
+            c.fillText(row, x + 22, 98 + line * 24, 212);
+          }
+          c.font = "16px sans-serif";
+          c.fillText(field, x + 22, 204, 137);
+          if (!entry) continue;
           c.fillStyle = "#a8833f";
           c.beginPath();
           c.arc(x + 198, 203, 24, 0, Math.PI * 2);
           c.fill();
-        });
-      });
-      mesh(
-        plane,
-        new T.MeshBasicMaterial({ map: paper }),
-        0,
-        0.64,
-        0,
-        2.62,
-        1.25,
-        1,
-        cabinet,
+        }
+      }
+      const paper = texture(512, 256, (c) =>
+        drawRecords(c, [
+          ["Credentials", "Certifications", "By issuer"],
+          ["Training", "Courses & workshops", "By field"],
+        ]),
       );
+      const records = new T.MeshBasicMaterial({ map: paper });
+      screen(3, records, drawRecords);
+      mesh(plane, records, 0, 0.64, 0, 2.62, 1.25, 1, cabinet);
       for (const side of [-1, 1]) {
         mesh(box, silver, 1.49 * side, 0, 0.12, 0.095, 3.05, 0.53, cabinet);
         mesh(box, metal, 0, 1.48 * side, 0.13, 3.11, 0.15, 0.61, cabinet);
@@ -653,6 +766,9 @@ export function buildExhibits({
       }
     },
     identity,
+    report(index, data) {
+      respond[index]?.(data);
+    },
     animate(t, lit, ease) {
       for (let i = 0; i < accents.length; i++) {
         const [mat, base] = accents[i];

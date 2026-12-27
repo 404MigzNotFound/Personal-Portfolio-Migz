@@ -138,7 +138,7 @@ const layers = [
   "Medium and High mirror the courtyard into a half-resolution texture. The wet stone’s normal map distorts that reflection.",
   "Bright lights bloom on Medium and High. ACES tone mapping shapes the final highlights, while the text stays in HTML.",
 ];
-export function preview(panel, n, stage) {
+export function preview(panel, n, stage, report) {
   const caption = [
     "Check in sample staff",
     "Explore the rendering pipeline",
@@ -170,7 +170,111 @@ export function preview(panel, n, stage) {
     feedback.after(section);
     return section;
   }
-  let admin;
+  let admin,
+    request = null,
+    track = 0;
+  const inspect =
+    extra(`<details class="engineering"><summary>Inspect ${["the request", "performance", "the learning map", "the route"][n]}</summary>
+    <div class="trace-data"></div>
+    <div class="answers" role="group" aria-label="Engineering notes"></div>
+    <p class="decision"></p></details>`);
+  const sheet = inspect.querySelector("details");
+  const readout = inspect.querySelector(".trace-data");
+  let selectedNote = 0;
+  const notes = explanations[n].map(([caption], i) => {
+    const b = document.createElement("button");
+    b.textContent = caption;
+    b.onclick = () => {
+      selectedNote = i;
+      updateInspector();
+      inspect.querySelector(".decision").scrollIntoView({ block: "nearest" });
+    };
+    inspect.querySelector(".answers").append(b);
+    return b;
+  });
+  function updateInspector() {
+    // Populate the first reading before the browser dispatches the toggle event.
+    if (!sheet.open && readout.childElementCount) return;
+    const rows = [];
+    if (n === 0) {
+      const staff = request && actions[0][request.id];
+      rows.push(
+        [
+          "Flutter",
+          staff
+            ? "POST /attendance · " + staff
+            : "Select a sample staff member",
+        ],
+        [
+          "PHP",
+          !request
+            ? "Waiting for a request"
+            : request.duplicate
+              ? "409 Conflict"
+              : "201 Created",
+        ],
+        [
+          "MySQL",
+          records.size +
+            " of 2 present" +
+            (request?.duplicate ? " · No new row" : ""),
+        ],
+      );
+    } else if (n === 1) {
+      const stats = stage()?.stats();
+      if (stats)
+        rows.push(
+          ["Buffer", stats.width + " × " + stats.height + " · " + stats.mode],
+          ["Mirror + bloom", stats.mirrors ? "On" : "Off"],
+          [
+            "Frame rate",
+            stats.fps === null
+              ? "Reduced motion · On demand"
+              : stats.fps
+                ? stats.fps + " fps · Latest sample"
+                : "Measuring…",
+          ],
+        );
+      else rows.push(["3D scene", "Not running"]);
+    } else if (n === 2) {
+      rows.push(
+        ["Sample track", lessons[track][0]],
+        ["Lesson", completed.has(track) ? "Solved" : "Awaiting an answer"],
+        ["Progress", completed.size + " of 4 · This preview only"],
+      );
+    } else {
+      const route = trace();
+      rows.push(
+        ["Links", edges.size + " connected"],
+        [
+          "Path",
+          route.map((k) => nodeNames[k]).join(" → ") || "No path to server",
+        ],
+        ["Hops", route.length ? route.length - 1 : "Unreachable"],
+      );
+    }
+    readout.replaceChildren();
+    for (const [label, value] of rows) {
+      const row = document.createElement("div");
+      const key = document.createElement("span");
+      key.textContent = label;
+      row.append(key, String(value));
+      readout.append(row);
+    }
+    notes.forEach((b, i) => b.setAttribute("aria-pressed", i === selectedNote));
+    inspect.querySelector(".decision").textContent =
+      explanations[n][selectedNote][1];
+  }
+  sheet.ontoggle = () => {
+    updateInspector();
+    if (sheet.open) sheet.scrollIntoView({ block: "nearest" });
+  };
+  if (n === 1) {
+    const sample = document.createElement("button");
+    sample.textContent = "Refresh reading";
+    sample.onclick = updateInspector;
+    readout.after(sample);
+  }
   if (n === 0) {
     const parts = extra(
       '<button aria-expanded="false">Administrator view</button><div hidden></div>',
@@ -205,6 +309,13 @@ export function preview(panel, n, stage) {
           const enabled = b.getAttribute("aria-pressed") !== "true";
           stage().layer(i, enabled);
           b.setAttribute("aria-pressed", enabled);
+          report([
+            "Courtyard",
+            b.textContent + (enabled ? " on" : " off"),
+            control.querySelectorAll('[aria-pressed="true"]').length,
+            3,
+          ]);
+          updateInspector();
         }),
     );
   }
@@ -213,6 +324,7 @@ export function preview(panel, n, stage) {
   function checkIn(i) {
     if (i === 2) records.clear();
     const duplicate = records.has(i);
+    request = i === 2 ? null : { id: i, duplicate };
     if (i < 2) records.add(i);
     const label =
       i === 2
@@ -228,9 +340,20 @@ export function preview(panel, n, stage) {
       );
     roster();
     svg.classList.toggle("duplicate", duplicate);
+    report([
+      "Attendance",
+      i === 2 ? "Ready" : duplicate ? "409" : "201",
+      records.size,
+      2,
+      duplicate,
+    ]);
+    updateInspector();
   }
   function lesson(i) {
     select(i, ".island");
+    track = i;
+    report(["Skillgrid", lessons[i][0], completed.size, 4]);
+    updateInspector();
     const [title, question, answers, correct, explanation] = lessons[i];
     feedback.innerHTML = `<strong>${title}</strong> · ${question}
       <div class="answers">${answers.map((a) => `<button>${a}</button>`).join("")}</div><div role="status"></div>`;
@@ -242,6 +365,14 @@ export function preview(panel, n, stage) {
             score.textContent = completed.size + " of 4 lessons solved";
             buttons[i].classList.add("solved");
           }
+          report([
+            "Skillgrid",
+            index === correct ? "Solved" : "Retry",
+            completed.size,
+            4,
+            index !== correct,
+          ]);
+          updateInspector();
           feedback.querySelector('[role="status"]').textContent =
             index === correct
               ? "Correct. " + explanation
@@ -299,6 +430,14 @@ export function preview(panel, n, stage) {
         ? "direct connection"
         : "Link " + nodeNames[hops[1]]
       : "No route";
+    report([
+      "PacketForge",
+      connected ? hops.length - 1 + " hops" : "No route",
+      Math.max(0, hops.length - 1),
+      4,
+      !connected,
+    ]);
+    updateInspector();
     if (i !== 2)
       return message(
         connected
@@ -373,6 +512,8 @@ export function preview(panel, n, stage) {
     (i) => {
       select(i, ".render-layer");
       message(layers[i]);
+      report(["Courtyard", actions[1][i], i + 1, 4]);
+      updateInspector();
     },
     lesson,
     sendPacket,
@@ -382,7 +523,70 @@ export function preview(panel, n, stage) {
   svg.querySelectorAll(".island,.render-layer").forEach((node, i) => {
     node.onclick = () => run(i);
   });
+  if (n === 0) {
+    report(["Attendance", "Ready", 0, 2]);
+    updateInspector();
+  }
   if (n === 0) message("0/2 present · Tap a name to add a local record.");
   else if (n === 3) sendPacket(-1);
   else run(0);
 }
+
+const explanations = [
+  [
+    [
+      "Design",
+      "I worked on the backend and database integration. In this example the client supplies a staff ID and PHP assigns the school day using Manila time.",
+    ],
+    [
+      "Trade-off",
+      "One staff member and one date form a unique pair in the sample schema. A retry is safe, but split shifts would need a different key.",
+    ],
+    [
+      "Lesson",
+      "Check in twice with the same name. A second request must leave the original row intact even if a client retries without a second tap.",
+    ],
+  ],
+  [
+    [
+      "Design",
+      "I kept navigation in HTML. The courtyard can render on the GPU, while the résumé remains selectable and works without WebGL.",
+    ],
+    [
+      "Trade-off",
+      "The mirror needs a second view of the scene. Low quality uses light pools instead. Automatic quality can step down if frames stay slow.",
+    ],
+    [
+      "Lesson",
+      "Toggle rain or beams, wait a second and refresh. The frame rate is measured on this device and can also change while the camera moves.",
+    ],
+  ],
+  [
+    [
+      "Map",
+      "I built Skillgrid’s learning maps and labs. The full app draws island scenery on canvas. This small SVG preview connects four sample lessons.",
+    ],
+    [
+      "Rendering",
+      "The full map can reuse cached terrain while characters and weather keep moving. That saves drawing work at the cost of memory for cached layers.",
+    ],
+    [
+      "Progress",
+      "Try a lesson twice. Progress belongs to a lesson ID, so a second correct answer does not increase the count. This preview keeps its own temporary set.",
+    ],
+  ],
+  [
+    [
+      "Topology",
+      "I built the workbench and simulator. This preview models each connection as a two-way edge. Edit the links to see the path change.",
+    ],
+    [
+      "Routing",
+      "The preview explores neighboring nodes in order of distance. The first path to the server has the fewest hops because each link has the same cost.",
+    ],
+    [
+      "Trade-off",
+      "Hop count is easy to follow, but it ignores latency and capacity. Break both uplinks and try sending a packet to see where it stops.",
+    ],
+  ],
+];

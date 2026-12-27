@@ -123,19 +123,60 @@ const incidents = [
     doc: "api",
   },
 ];
-export function startTickets(panel, index, onSelect) {
+const reasoning = [
+  [
+    "I check enrollment and the last sync before sending another command.",
+    "I compare the device with the app’s target group. This iPad is already included.",
+    "Every license is in use. The waiting assignment explains why only one iPad is missing Atlas.",
+  ],
+  [
+    "I check whether the directory connection works for other campuses.",
+    "I confirm the accounts exist at the source before editing the sync.",
+    "Only North and West are selected. Changing the schedule would keep skipping East.",
+  ],
+  [
+    "Both sign-in checks passed. I look at what the portal permits.",
+    "The rule grants access to teachers. I keep that restriction in place.",
+    "The account is in Students. I verify the teacher’s role before requesting a group correction.",
+  ],
+  [
+    "I match the replacement Mac with its inventory record.",
+    "The Mac is assigned but has not finished enrollment. Those are separate steps.",
+    "The Wi-Fi profile is waiting for management. Sending the same profile again won’t finish setup.",
+  ],
+  [
+    "I compare the staff member, date and timing of the requests.",
+    "Both writes succeeded. A display glitch would not explain two successful creates.",
+    "Different row IDs confirm a duplicate in storage. I need the database to handle retries from either client.",
+  ],
+];
+export function startTickets(panel, index, onSelect, signal, report) {
+  let timer;
+  function pause() {
+    clearInterval(timer);
+    timer = undefined;
+  }
+  signal.addEventListener("abort", pause, { once: true });
   const solved = new Set();
   const state = incidents.map(() => ({ seen: new Set(), answer: -1 }));
   function draw(i) {
+    pause();
     const item = incidents[i],
       progress = state[i];
     panel.innerHTML = `<div class="micro">Support desk · Fictional data</div><label for="incident">Choose an issue</label>
     <select id="incident">${incidents.map((v, k) => `<option value="${k}">${k + 1}. ${categories[k]}</option>`).join("")}</select>
     <h3>${item.title}</h3><p>${item.detail}</p>
-    <div class="micro">Inspect the evidence</div>
+    <div class="choices mode">
+      <button aria-pressed="true">Try it yourself</button><button aria-pressed="false">Watch my approach</button>
+    </div>
+    <div class="walk" hidden>
+      <div class="readout" aria-live="polite"></div>
+      <div class="controls"><button>Previous</button><button>Pause</button><button>Next</button></div>
+    </div>
+    <div class="manual"><div class="micro">Inspect the evidence</div>
     <div class="clues">${item.evidence.map(([label, value], k) => `<button aria-expanded="false"><strong>${label}</strong><span hidden>${value}</span></button>`).join("")}</div>
     <fieldset><legend>What would you change?</legend>${item.fixes.map((f) => `<button>${f}</button>`).join("")}</fieldset>
-    <div role="status"></div><div class="details-actions"><button id="retry">Reset issue</button><a href="./samples/#${item.doc}">Related sample</a></div>
+    <div role="status"></div></div><div class="details-actions"><button id="retry">Reset issue</button><a href="./samples/#${item.doc}">Related sample</a></div>
     <button class="jump" id="next-issue">Next issue <span>${solved.size} of 5 resolved →</span></button>`;
     const select = panel.querySelector("select");
     select.value = i;
@@ -146,10 +187,83 @@ export function startTickets(panel, index, onSelect) {
       panel.parentNode.scrollTop = 0;
     }
     select.onchange = () => change(+select.value);
+    const [manual, watch] = panel.querySelectorAll(".mode button");
+    const walkthrough = panel.querySelector(".walk");
+    const [prev, play, next] = walkthrough.querySelectorAll("button");
+    const sequence = item.evidence.map(([heading, fact], k) => [
+      heading,
+      fact,
+      reasoning[i][k],
+    ]);
+    sequence.push(
+      ["Change", item.fixes[item.correct], item.reasons[item.correct]],
+      [
+        "Verify",
+        item.verify,
+        "I repeat the original action and check the result before closing the ticket.",
+      ],
+    );
+    let step = 0;
+    function paint() {
+      const [heading, fact, why] = sequence[step];
+      prev.disabled = step === 0;
+      next.disabled = step === sequence.length - 1;
+      if (next.disabled) pause();
+      play.textContent = timer ? "Pause" : next.disabled ? "Replay" : "Play";
+      walkthrough.querySelector(".readout").innerHTML =
+        `<div class="micro">0${step + 1} / 05 · ${heading}</div><h4>${fact}</h4><p>${why}</p>`;
+      report([categories[i], heading, step + 1, sequence.length]);
+    }
+    function autoplay() {
+      pause();
+      timer = setInterval(() => {
+        step++;
+        paint();
+      }, 6500);
+    }
+    function setWatch(enabled) {
+      pause();
+      watch.setAttribute("aria-pressed", enabled);
+      manual.setAttribute("aria-pressed", !enabled);
+      panel.querySelector(".manual").hidden = enabled;
+      walkthrough.hidden = !enabled;
+      if (enabled) {
+        step = 0;
+        autoplay();
+        paint();
+        walkthrough.scrollIntoView({ block: "nearest" });
+      } else refresh();
+    }
+    watch.onclick = () => setWatch(true);
+    manual.onclick = () => setWatch(false);
+    play.onclick = () => {
+      if (timer) pause();
+      else {
+        if (next.disabled) step = 0;
+        autoplay();
+      }
+      paint();
+    };
+    prev.onclick = () => {
+      pause();
+      step--;
+      paint();
+    };
+    next.onclick = () => {
+      pause();
+      step++;
+      paint();
+    };
     const options = [...panel.querySelectorAll("fieldset button")];
     const evidence = [...panel.querySelectorAll(".clues button")];
     function refresh() {
       const won = solved.has(i);
+      report([
+        categories[i],
+        won ? "Verified" : "Review",
+        won ? 4 : progress.seen.size,
+        4,
+      ]);
       evidence.forEach((b, k) => {
         const seen = progress.seen.has(k);
         b.setAttribute("aria-expanded", seen);
@@ -191,7 +305,7 @@ export function startTickets(panel, index, onSelect) {
       solved.delete(i);
       progress.answer = -1;
       progress.seen.clear();
-      refresh();
+      setWatch(false);
       evidence[0].focus();
     };
     panel.querySelector("#next-issue").onclick = () =>

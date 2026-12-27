@@ -1306,15 +1306,13 @@ dialog:not(.drawer) .extra {
 .drawer .current ul {
   animation: slide-in 0.22s ease;
 }
-#chooser,
-.issuer-shortcuts {
+#chooser {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   margin-bottom: 12px;
 }
-#chooser button,
-.issuer-shortcuts button {
+#chooser button {
   padding: 0 3px;
   justify-content: center;
   min-width: 0;
@@ -1322,8 +1320,7 @@ dialog:not(.drawer) .extra {
   font-size: 13px;
   letter-spacing: -0.015em;
 }
-#chooser button[aria-pressed="true"],
-.issuer-shortcuts button[aria-pressed="true"] {
+#chooser button[aria-pressed="true"] {
   background: var(--accent);
   border-color: transparent;
   color: #071820;
@@ -1496,21 +1493,6 @@ dialog:not(.drawer) .extra {
   background: var(--accent);
   color: #05151c;
 }
-.issuer-shortcuts {
-  margin-top: 6px;
-}
-.issuer-shortcuts button {
-  display: grid;
-  padding: 8px 3px;
-  gap: 1px;
-  color: #d9e6ed;
-  background: #162933;
-}
-.issuer-shortcuts strong {
-  font-size: 23px;
-  font-weight: 500;
-  letter-spacing: -0.055em;
-}
 #find {
   width: 100%;
   background: #0d131e;
@@ -1583,8 +1565,7 @@ dialog:not(.drawer) .extra {
   #views {
     margin-bottom: 12px;
   }
-  #chooser button,
-  .issuer-shortcuts button {
+  #chooser button {
     font-size: 12px;
   }
   .drawer .quest-id {
@@ -1635,8 +1616,7 @@ h3,
 h4,
 .employer,
 .school,
-.skill,
-.issuer-shortcuts strong {
+.skill {
   font-family: var(--display);
 }
 h1 {
@@ -2084,7 +2064,7 @@ body:not(.ready) nav {
 /* This frame is fetched only when the live courtyard cannot start. */
 .still #plaza {
   cursor: default;
-  background: url("./courtyard.jpg?v=4") center / 100% 100% no-repeat;
+  background: url("./courtyard.jpg?v=5") center / 100% 100% no-repeat;
 }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) and (min-height: 651px) {
   .still nav {
@@ -2293,12 +2273,12 @@ body:has(dialog[open]) #scene-controls {
   .still #plaza {
     --span: min(310vw, 145dvh);
     background-size: var(--span) auto;
-    background-position:
-      calc(50vw - var(--station) * var(--span))
+    background-position: calc(50vw - var(--station) * var(--span))
       calc(49dvh - 0.303 * var(--span));
     mask-image: radial-gradient(
       ellipse calc(0.165 * var(--span)) 30dvh at 50% 49%,
-      black 57%, transparent
+      black 57%,
+      transparent
     );
     transition: background-position 300ms ease;
     cursor: grab;
@@ -2680,4 +2660,447 @@ body:has(dialog[open]) #scene-controls {
 #preview .device-node:hover rect,
 #preview .device-node.from rect {
   fill: #916737;
+}
+
+/* Hiring routes and résumé */
+.dock .short-label {
+  display: none;
+}
+#by-role {
+  color: var(--ice);
+}
+#by-role::after {
+  content: "⌃";
+  margin-left: 6px;
+  transform: translateY(2px);
+}
+#roles > p {
+  margin: 0 0 10px;
+}
+dialog:has(#roles:not([hidden])) {
+  width: min(620px, 100%);
+}
+.role-list button,
+#brief button,
+#roles .brief-actions button,
+#trail button,
+.work-note button {
+  width: 100%;
+  text-align: left;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+.role-list button {
+  display: grid;
+  grid-template-columns: 26px 1fr 24px;
+  padding: 16px 0;
+  gap: 10px;
+  border-top: var(--line);
+  color: #b8cbd8;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.role-list strong {
+  display: block;
+  font: 500 clamp(18px, 3vw, 23px) / 1.25 var(--display);
+  letter-spacing: -0.035em;
+  color: #fbf8f0;
+  margin-bottom: 4px;
+}
+.role-list button > :last-child {
+  font-size: 23px;
+  color: var(--accent);
+}
+.role-list button:hover strong,
+#brief button:hover,
+#trail button:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#brief h3 {
+  color: #fff9ed;
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  margin: 12px 0 6px;
+}
+#brief p {
+  margin: 0;
+  font-size: 14px;
+}
+.brief-grid,
+.brief-credentials {
+  display: grid;
+  gap: 0 4%;
+  grid-template-columns: 1.1fr 1fr;
+}
+.brief-credentials {
+  grid-template-columns: repeat(3, 1fr);
+}
+#brief .brief-grid button,
+#brief .brief-credentials button {
+  display: block;
+  border-top: var(--line);
+  font-weight: 500;
+  padding: 8px 0;
+  line-height: 1.4;
+}
+#brief button span {
+  display: block;
+  font-size: 13px;
+  color: var(--ice);
+  padding: 2px 0;
+}
+#brief [data-job] span {
+  font:
+    11px "IBM Plex Mono",
+    monospace;
+}
+.brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  border-bottom: var(--line);
+}
+.brief-actions a,
+#brief .brief-actions button,
+#roles .brief-actions button,
+.work-note :is(a, button) {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+}
+.brief-actions a:hover,
+.work-note :is(a, button):hover {
+  text-decoration: underline;
+}
+#brief .brief-actions:last-child,
+#roles .brief-actions {
+  border-top: var(--line);
+  border-bottom: 0;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+#trail:not([hidden]) + #views {
+  top: 45px;
+}
+#content:has(#trail:not([hidden])) {
+  scroll-padding-top: 100px;
+}
+#trail {
+  position: sticky;
+  background: #151d29;
+  z-index: 4;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-bottom: var(--line);
+  justify-content: space-between;
+}
+#trail button {
+  width: auto;
+  flex-shrink: 1;
+  font-size: 13px;
+  line-height: 1.25;
+}
+#trail #next-stop {
+  color: var(--accent);
+  text-align: right;
+}
+.work-note summary,
+.engineering summary {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 0;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.work-note[open] {
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  border-bottom: var(--line);
+}
+.work-note p {
+  margin: 0;
+  font-size: 14px;
+  color: #c4d3de;
+}
+#cases .sample-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+#cases .sample-link:hover {
+  text-decoration: underline;
+}
+.drawer #projects .engineering {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.engineering > button {
+  background: none;
+  border: 0;
+  color: var(--accent);
+}
+.engineering .decision {
+  line-height: 1.48;
+  margin: 10px 0 0;
+}
+.trace-data {
+  border-block: var(--line);
+  padding: 6px 0;
+}
+.trace-data > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+  text-align: right;
+}
+.trace-data span {
+  font-weight: 600;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+#organize {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+#organize span {
+  margin-right: auto;
+}
+#organize button {
+  padding-inline: 11px;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+#organize button[aria-pressed="true"] {
+  background: #ffffff0d;
+  color: var(--accent);
+}
+.drawer .collection .group-name {
+  padding: 14px 0 4px;
+  background: none;
+  border: none;
+  color: #fcf8ef;
+  font: 500 19px/1.2 var(--display);
+  letter-spacing: -0.025em;
+}
+/* Deployment trace and support walkthroughs */
+.route-map label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.route-map select {
+  background: #101722;
+  border: var(--line);
+  border-radius: 9px;
+  width: 100%;
+  font-size: 16px;
+  padding: 0 10px;
+}
+.diagram {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 21px 18px;
+  padding: 18px 0;
+  background: radial-gradient(ellipse, #ffb7690c, transparent 70%);
+}
+.diagram button {
+  background: #121c28;
+  color: #c9d6e0;
+  padding: 11px 1px;
+  position: relative;
+  font-size: 13px;
+  gap: 5px;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 9px;
+}
+.diagram button:nth-child(4) {
+  grid-area: 2/3;
+}
+.diagram button:nth-child(5) {
+  grid-area: 2/2;
+}
+.diagram button:nth-child(6) {
+  grid-area: 2/1;
+}
+.diagram button:not(:last-child)::after {
+  position: absolute;
+  content: "→";
+  top: calc(50% - 12px);
+  left: calc(100% + 1px);
+  color: inherit;
+  width: 18px;
+  font-size: 16px;
+  pointer-events: none;
+}
+.diagram button:nth-child(3)::after {
+  left: calc(50% - 9px);
+  top: 100%;
+  transform: rotate(90deg);
+}
+.diagram button:nth-child(n + 4)::after {
+  left: -19px;
+  transform: rotate(180deg);
+}
+.diagram button[data-state="passed"] {
+  color: var(--accent);
+}
+.diagram button[data-state="fault"] {
+  color: #ff958b;
+  border-color: currentColor;
+}
+.diagram button[aria-pressed="true"] {
+  background: #283140;
+  border-color: currentColor;
+}
+.diagram .tool-icon {
+  margin: 0;
+  width: 24px;
+  height: 24px;
+}
+.controls {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 14px;
+}
+.controls button,
+.repair {
+  border-radius: 8px;
+  padding: 0 6px;
+  justify-content: center;
+  flex: auto;
+}
+.controls button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.controls .play,
+.walk .controls button:nth-child(2),
+.repair {
+  color: #17181a;
+  background: var(--accent);
+  border: none;
+}
+.repair {
+  width: 100%;
+  margin-top: 12px;
+}
+.readout {
+  padding: 14px;
+  border-radius: 12px;
+  border: var(--line);
+  background: #0c131e8c;
+}
+.readout h4 {
+  font-size: 18px;
+  color: #fff8ec;
+  margin: 6px 0;
+  line-height: 1.3;
+}
+.readout p,
+#cases .readout p {
+  margin: 0;
+  color: #d4dfe5;
+  line-height: 1.45;
+}
+#tickets .mode button {
+  padding: 4px 6px;
+  line-height: 1.3;
+}
+#tickets .mode {
+  margin-bottom: 14px;
+}
+#tickets .walk .controls {
+  margin-top: 12px;
+}
+@media (max-width: 760px), (max-height: 650px) {
+  .dock .short-label {
+    display: inline;
+  }
+  .dock .long-label,
+  #by-role::after {
+    display: none;
+  }
+  .dock #contact-btn {
+    gap: 0;
+  }
+  #trail button {
+    font-size: 12px;
+  }
+  #trail #change-role {
+    flex-shrink: 0;
+  }
+  .dock button,
+  .dock a {
+    padding-inline: clamp(7px, 2.6vw, 12px);
+  }
+  .brief-grid,
+  .brief-credentials {
+    grid-template-columns: 1fr;
+  }
+  .brief-actions {
+    gap: 0 12px;
+  }
+  #brief .brief-actions a {
+    font-size: 13px;
+  }
+  .role-list button {
+    padding: 12px 0;
+    gap: 4px;
+  }
+}
+@media (max-width: 365px), (max-height: 650px) and (max-width: 680px) {
+  .dock button,
+  .dock a {
+    padding-inline: 6px;
+  }
+  .dock {
+    gap: 1px;
+  }
+  .diagram button,
+  #trail button,
+  #cases .study-switch button {
+    font-size: 12px;
+  }
+  .mini .engineering .answers button {
+    font-size: 12px;
+  }
+  #organize button {
+    padding-inline: 8px;
+  }
+}
+@media (max-height: 650px) and (max-width: 600px) {
+  footer {
+    gap: 0;
+  }
+  .tour button,
+  .dock button,
+  .dock a {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
 }

@@ -148,31 +148,241 @@ const cases = [
     link: "See the role and responsibilities",
   },
 ];
-export function caseStudy(panel, selected, go, onSelect) {
+export function caseStudy(panel, selected, go, onSelect, signal, report) {
+  const handover = selected === 3;
+  if (handover) selected = 0;
   const study = cases[selected];
-  panel.innerHTML = `<div class="study-switch" role="group" aria-label="Case studies">${cases.map((item, i) => `<button aria-pressed="${i === selected}" data-case="${i}">${item.name}</button>`).join("")}</div>
+  const buttons = `<div class="study-switch" role="group" aria-label="Case studies">${[...cases, { name: "App flow" }].map((item, i) => `<button aria-pressed="${i === selected}" data-case="${i}">${item.name}</button>`).join("")}</div>`;
+  panel.innerHTML =
+    buttons +
+    (study
+      ? `
   <div class="micro">Power Mac Center · Integration Engineer</div>
   <h3>${study.title}</h3><p>${study.lead}</p>
   <div class="study-route" role="group" aria-label="Workflow stages">${study.stages.map(([key, name], i) => `<button data-step="${i}">${icon(key)}${name}</button>`).join("")}</div>
   <div class="step-text" aria-live="polite"></div>
-  <button class="jump">${study.link}<span aria-hidden="true">→</span></button>`;
+  <button class="jump">${study.link}<span aria-hidden="true">→</span></button>`
+      : '<div class="route-map"></div>');
   const steps = [...panel.querySelectorAll("[data-step]")];
   const text = panel.querySelector(".step-text");
   function choose(i) {
     steps.forEach((b, k) => b.setAttribute("aria-pressed", i === k));
     const [, , title, body] = study.stages[i];
-    text.innerHTML = `<div class="micro">Step 0${i + 1} / 04</div><h4>${title}</h4><p>${body}</p>`;
+    report([study.name, study.stages[i][1], i + 1, 4]);
+    const [doc, label] = selected
+      ? ["pilot", "Read the sample pilot brief"]
+      : i === 3
+        ? ["training", "View a sample teacher handover"]
+        : ["deployment", "View the deployment sketch"];
+    text.innerHTML = `<div class="micro">Step 0${i + 1} / 04</div><h4>${title}</h4><p>${body}</p>
+      <a class="sample-link" href="./samples/#${doc}">${label} ↗</a>`;
   }
+  const dispose = study
+    ? null
+    : architecture(panel.querySelector(".route-map"), signal, report, go);
   for (const button of panel.querySelectorAll("[data-case]"))
     button.onclick = () => {
-      caseStudy(panel, +button.dataset.case, go, onSelect);
+      dispose?.();
+      caseStudy(panel, +button.dataset.case, go, onSelect, signal, report);
       onSelect(+button.dataset.case);
       panel
         .querySelector('[data-case][aria-pressed="true"]')
         .focus({ preventScroll: true });
     };
+  if (!study) return;
   steps.forEach((b, i) => (b.onclick = () => choose(i)));
   panel.querySelector(".jump").onclick = () =>
     go(1, selected ? "experience" : "lab");
-  choose(0);
+  choose(handover ? 3 : 0);
+}
+
+// This is an illustrated checklist for a fictional deployment, not a live MDM session.
+const routeSteps = [
+  [
+    "device",
+    "iPad 14",
+    "Start with the device",
+    "I match the classroom label to the serial number in inventory. That tells me which iPad to follow.",
+  ],
+  [
+    "command",
+    "Jamf School",
+    "Check enrollment",
+    "The iPad has a management profile and a recent check-in. Jamf can send it settings and app assignments.",
+  ],
+  [
+    "identity",
+    "Directory",
+    "Check the class roster",
+    "In this example, the directory supplies Class 8 membership. I compare the source group with the synced roster.",
+  ],
+  [
+    "apps",
+    "Assignment",
+    "Check the app scope",
+    "The Atlas reading app targets the Class 8 group. I check that the intended device is included before looking at licenses.",
+  ],
+  [
+    "doc",
+    "License",
+    "Assign a license",
+    "One school license is available. The management service can assign it to this iPad.",
+  ],
+  [
+    "device",
+    "Classroom",
+    "Verify the installation",
+    "Inventory reports Atlas installed. I finish by opening the sample reading on iPad 14 with the teacher.",
+  ],
+];
+const faults = [
+  [
+    1,
+    "Enrollment incomplete",
+    "The iPad appears in inventory but has no management profile. Sending the app again would leave it waiting.",
+    "Complete enrollment",
+    "The profile is installed and the iPad has checked in.",
+  ],
+  [
+    2,
+    "Class missing from sync",
+    "The student is on the school roster. Class 8 is outside the directory sync scope, so the assignment cannot find them.",
+    "Include the approved class",
+    "The next sync includes Class 8 and the student appears in the target group.",
+  ],
+  [
+    4,
+    "No licenses left",
+    "All 24 app licenses are in use. Enrollment and scope already passed, so I leave those settings alone.",
+    "Allocate a spare license",
+    "A spare from the school pool takes the allocation to 25. The pending assignment now has a license.",
+  ],
+];
+function architecture(panel, signal, report, go) {
+  panel.innerHTML = `<div class="micro">Interactive diagram · Fictional school</div>
+    <h3>How an app reaches an iPad</h3>
+    <label>Scenario<select id="failure"><option value="">Normal delivery</option>
+      ${faults.map(([i, label]) => `<option value="${i}">${label}</option>`).join("")}</select></label>
+    <div class="diagram" role="group" aria-label="Inspect deployment steps">
+    ${routeSteps.map(([key, label], i) => `<button data-node="${i}">${icon(key)}<span>${label}</span></button>`).join("")}
+    </div>
+    <div class="controls"><button class="play">Run trace</button><button class="step">Step →</button><button class="reset">Reset</button></div>
+    <div class="readout" role="status"></div>
+    <button class="repair" hidden></button>
+    <button class="jump">Try a support ticket <span aria-hidden="true">→</span></button>`;
+  const pick = (s) => panel.querySelector(s);
+  const nodes = [...panel.querySelectorAll("[data-node]")];
+  const play = pick(".play"),
+    next = pick(".step"),
+    fix = pick(".repair");
+  let current = 0,
+    inspected = 0,
+    fault,
+    repaired = false,
+    timer;
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+  }
+  const blocked = () => fault && !repaired && current === fault[0];
+  function paint() {
+    const end = current === nodes.length - 1;
+    if (blocked() || end) stop();
+    nodes.forEach((b, i) => {
+      b.dataset.state =
+        i === current && blocked()
+          ? "fault"
+          : i <= current
+            ? "passed"
+            : "pending";
+      b.setAttribute("aria-pressed", i === inspected);
+    });
+    const failed = blocked() && current === inspected;
+    const step = routeSteps[inspected];
+    const resolved = repaired && fault[0] === inspected;
+    const status = failed
+      ? "Blocked"
+      : resolved
+        ? "Repaired"
+        : inspected > current
+          ? "Preview"
+          : inspected === nodes.length - 1
+            ? "Verified"
+            : "Passed";
+    pick(".readout").innerHTML =
+      `<div class="micro">0${inspected + 1} / 06 · ${status}</div>
+      <h4>${failed ? fault[1] : step[2]}</h4><p>${failed ? fault[2] : resolved ? fault[4] : step[3]}</p>`;
+    next.disabled = end || !!blocked();
+    play.textContent = timer
+      ? "Pause"
+      : blocked()
+        ? "Show fault"
+        : end
+          ? "Replay"
+          : current
+            ? "Continue"
+            : "Run trace";
+    fix.hidden = !failed;
+    if (failed) {
+      fix.textContent = fault[3];
+      fix.scrollIntoView({ block: "nearest" });
+    }
+    report([
+      "iPad 14",
+      blocked() ? "Blocked" : routeSteps[current][1],
+      current + 1,
+      6,
+      !!blocked(),
+    ]);
+  }
+  function advance() {
+    if (blocked() || current === nodes.length - 1) return;
+    inspected = ++current;
+    paint();
+  }
+  function reset() {
+    stop();
+    fault = faults.find((f) => f[0] === +pick("select").value);
+    repaired = false;
+    inspected = current = 0;
+    paint();
+  }
+  nodes.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        stop();
+        inspected = i;
+        paint();
+        pick(".readout").scrollIntoView({ block: "nearest" });
+      }),
+  );
+  play.onclick = () => {
+    if (timer) stop();
+    else if (blocked()) inspected = current;
+    else {
+      if (current === nodes.length - 1) reset();
+      timer = setInterval(advance, 2300);
+      advance();
+    }
+    paint();
+  };
+  fix.onclick = () => {
+    repaired = true;
+    paint();
+    play.focus({ preventScroll: true });
+    play.scrollIntoView({ block: "nearest" });
+  };
+  next.onclick = () => {
+    stop();
+    advance();
+  };
+  pick(".reset").onclick = pick("select").onchange = reset;
+  pick(".jump").onclick = () =>
+    go(1, "tickets", fault?.[0] === 2 ? 1 : fault?.[0] === 1 ? 3 : 0);
+  signal.addEventListener("abort", stop, { once: true });
+  reset();
+  return () => {
+    stop();
+    signal.removeEventListener("abort", stop);
+  };
 }

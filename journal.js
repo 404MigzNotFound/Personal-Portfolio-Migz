@@ -1,3 +1,4 @@
+import { roles, setupHiring } from "./hiring.js?v=1";
 const $ = (q) => document.querySelector(q);
 const all = (q) => [...document.querySelectorAll(q)];
 const dialog = $("dialog"),
@@ -62,18 +63,6 @@ filters.forEach((input, i) => {
   values.forEach((v) => input.add(new Option(v, v)));
   input.onchange = () => filter();
 });
-const featured = ["Jamf", "Hexnode", "Okta", "TrendAI"].map((name) => {
-  const b = document.createElement("button");
-  const count = cards.filter((c) => c.dataset.issuer === name).length;
-  b.innerHTML = `<strong>${count}</strong>${name}`;
-  b.value = name;
-  b.onclick = () => {
-    $("#issuer").value = $("#issuer").value === name ? "" : name;
-    filter();
-  };
-  $(".issuer-shortcuts").append(b);
-  return b;
-});
 const years = [...$("#year").options]
   .slice(1)
   .reverse()
@@ -105,10 +94,62 @@ const connections = {
   Devices: ["Device management", "Explore Apple deployments", 1, "cases"],
   Consulting: ["Consulting", "Explore proof of concept work", 1, "cases", 1],
 };
-function filter(reset = false) {
+const grouping = all("[data-sort]");
+let sort = "year";
+function organize() {
+  const list = $(".collection");
+  list.querySelectorAll(".group-name").forEach((el) => el.remove());
+  grouping.forEach((button) =>
+    button.setAttribute("aria-pressed", button.dataset.sort === sort),
+  );
+  const ordered =
+    sort === "year"
+      ? [...cards].sort((a, b) => b.dataset.year - a.dataset.year)
+      : [...cards].sort((a, b) =>
+          a.dataset[sort].localeCompare(b.dataset[sort]),
+        );
+  let last;
+  const fragment = document.createDocumentFragment();
+  for (const card of ordered) {
+    if (!card.hidden && last !== card.dataset[sort]) {
+      last = card.dataset[sort];
+      const heading = document.createElement("li");
+      heading.className = "extra group-name";
+      heading.textContent = last;
+      fragment.append(heading);
+    }
+    fragment.append(card);
+  }
+  list.append(fragment);
+  const visible = ordered.filter((c) => !c.hidden);
+  reportCredentials(visible);
+}
+function reportCredentials(visible) {
+  if (view !== "certifications") return;
+  report(
+    3,
+    visible
+      .slice(0, 2)
+      .map((c) => [
+        c.dataset.issuer,
+        getText(c.querySelector("h3")),
+        c.dataset.field,
+      ]),
+  );
+}
+grouping.forEach(
+  (button) =>
+    (button.onclick = () => {
+      sort = button.dataset.sort;
+      organize();
+    }),
+);
+function filter(reset = false, field = "") {
   if (reset) {
+    sort = "year";
     find.value = "";
     for (const f of filters) f.value = "";
+    $("#field").value = field;
   }
   let count = 0;
   const words = find.value.toLowerCase().trim().split(/\s+/);
@@ -118,6 +159,7 @@ function filter(reset = false) {
       words.some((w) => !indexText[i].includes(w));
     if (!card.hidden) count++;
   });
+  organize();
   for (const b of years)
     b.setAttribute("aria-pressed", b.value === $("#year").value);
   const related =
@@ -135,8 +177,6 @@ function filter(reset = false) {
   dictNote.hidden = !cards.some(
     (card) => card.dataset.issuer === "DICT" && !card.hidden,
   );
-  for (const b of featured)
-    b.setAttribute("aria-pressed", b.value === $("#issuer").value);
   $("#count").textContent = count
     ? count + " of " + cards.length + " entries"
     : "No matching entries";
@@ -161,6 +201,27 @@ async function loadPart(panel, id, loader, paint) {
     if (requests.get(panel) === ticket) panel.removeAttribute("aria-busy");
   }
 }
+let cue, guide, session;
+function report(index, data) {
+  if (index !== active) return;
+  cue = [index, data];
+  stage?.report(index, data);
+}
+function startRole(role, step) {
+  const [, index, id, n] = role.stops[step];
+  show(index, id, n, { role, step });
+}
+function displayGuide() {
+  $("#trail").hidden = !guide;
+  if (!guide) return;
+  const { role, step } = guide;
+  const next = role.stops[step + 1];
+  $("#change-role").textContent = role.title + " ▾";
+  $("#next-stop").title = "Step " + (step + 1) + " of " + role.stops.length;
+  $("#next-stop").textContent = (next ? next[0] : "Résumé") + " →";
+  $("#next-stop").onclick = () => (next ? startRole(role, step + 1) : show());
+}
+$("#by-role").onclick = $("#change-role").onclick = () => show(-1, "roles");
 let stage,
   active = -1,
   view = "about",
@@ -179,8 +240,14 @@ function chooseProject(n) {
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=6"),
-    ({ preview }) => preview(panel, n, () => stage),
+    () => import("./previews.js?v=7"),
+    ({ preview }) =>
+      preview(
+        panel,
+        n,
+        () => stage,
+        (data) => report(2, data),
+      ),
   );
   content.scrollTop = 0;
 }
@@ -263,7 +330,6 @@ for (const [i, entry] of education.entries()) {
       "I presented E-COMPOSTHINK as a poster at the 2025 QCU Student Research Conference.";
     shortcut(more, "See the QCU entries", () => {
       goTo(3, "certifications");
-      filter(true);
       $("#issuer").value = "Quezon City University";
       filter();
     });
@@ -278,7 +344,11 @@ const work = $("#work");
 const tabs = all("#views button");
 function stationHeading() {
   $("#title").textContent =
-    view === "tickets" ? "Troubleshooting" : labels[active] || "Résumé";
+    view === "roles"
+      ? "Explore by role"
+      : view === "tickets"
+        ? "Troubleshooting"
+        : labels[active] || "Résumé";
   $("#number").textContent = "0" + (active + 1);
   dialog.dataset.station = active;
   work.textContent = active === 1 ? "Experience" : "Projects";
@@ -291,10 +361,17 @@ function stationHeading() {
 }
 let simulations;
 function switchView(id, initDemo = true, selection = 0) {
+  session?.abort();
+  session = new AbortController();
+  cue = undefined;
   view = id;
+  stage?.report(active, null);
   stationHeading();
+  displayGuide();
+  $("#brief").hidden = id !== "resume";
+  $("#roles").hidden = id !== "roles";
   for (const section of sections)
-    section.hidden = active >= 0 && section.id !== id;
+    section.hidden = id !== "resume" && section.id !== id;
   if (id !== "projects") stage?.resetLayers();
   $("#views").hidden = id === "tickets";
   const desk = $("#tickets");
@@ -311,9 +388,15 @@ function switchView(id, initDemo = true, selection = 0) {
     loadPart(
       desk,
       id,
-      () => import("./tickets.js"),
+      () => import("./tickets.js?v=2"),
       (m) =>
-        m.startTickets(desk, selection, (n) => remember("tickets", n, true)),
+        m.startTickets(
+          desk,
+          selection,
+          (n) => remember("tickets", n, true),
+          session.signal,
+          (data) => report(1, data),
+        ),
     );
   lab.hidden = id !== "lab";
   const cases = $("#cases");
@@ -322,9 +405,9 @@ function switchView(id, initDemo = true, selection = 0) {
     loadPart(
       lab,
       id,
-      () => import("./labs.js?v=5"),
+      () => import("./labs.js?v=6"),
       ({ makeLabs }) => {
-        simulations ??= makeLabs(lab, switchLab);
+        simulations ??= makeLabs(lab, switchLab, report);
         simulations(active === 2 ? 3 : selection);
       },
     );
@@ -333,19 +416,30 @@ function switchView(id, initDemo = true, selection = 0) {
     loadPart(
       cases,
       id,
-      () => import("./fieldwork.js?v=6"),
-      (m) => m.caseStudy(cases, selection, goTo, (n) => remember("cases", n)),
+      () => import("./fieldwork.js?v=7"),
+      (m) =>
+        m.caseStudy(
+          cases,
+          selection,
+          goTo,
+          (n) => remember("cases", n),
+          session.signal,
+          (data) => report(1, data),
+        ),
     );
   if (id === "skills" && !$("#skills .tool-icon"))
     loadPart(
       $("#skills"),
       id,
-      () => import("./fieldwork.js?v=6"),
+      () => import("./fieldwork.js?v=7"),
       (m) => m.skills(skillToggles, goTo),
     );
-  if (id === "projects") chooseProject(selectedProject);
-  if (id === "experience" && !$(".log-entry.current")) selectJob(0);
+  if (id === "projects") chooseProject(selection);
+  if (id === "experience") selectJob(selection);
+  if (id === "certifications")
+    filter(true, typeof selection === "string" ? selection : "");
   if (active === 0) stage?.identity(views[0].indexOf(view));
+  if (!stage && active >= 0) selectStill?.(active);
   content.scrollTop = 0;
 }
 function switchLab(tab) {
@@ -356,7 +450,11 @@ function switchLab(tab) {
 }
 function goTo(index, id, selection) {
   active = index;
-  switchView(id || views[index][0], true, selection);
+  switchView(
+    id || views[index][0],
+    true,
+    selection ?? (id === "projects" ? selectedProject : 0),
+  );
   remember(view, selection);
   stage?.focus(index);
   ($("#views button[aria-pressed=true]:not([hidden])") || $("#close")).focus({
@@ -367,14 +465,22 @@ tabs.forEach((tab) => (tab.onclick = () => goTo(active, tab.dataset.view)));
 all("[data-to]").forEach(
   (button) => (button.onclick = () => goTo(+button.dataset.to)),
 );
-function show(index = -1, destination = "", selection = 0) {
+function show(index = -1, destination = "", selection = 0, track) {
+  const saved = restoring ? history.state?.path : null;
+  const restored = saved && roles.find((r) => r.slug === saved.slug);
+  guide =
+    track ??
+    (restored?.stops[saved.step]
+      ? { role: restored, step: saved.step }
+      : undefined);
   active = index;
-  const resume = index < 0;
+  const resume = index < 0 && destination !== "roles";
   $("#identity").hidden = !resume;
-  $("#filters").hidden = resume;
-  filter(true);
+  $("#filters").hidden = index < 0;
+  if (resume) filter(true);
   for (const c of cards) c.classList.remove("target");
-  for (const d of all("section details")) d.open = resume;
+  for (const d of all("section details"))
+    d.open = resume && !d.closest(".extra");
   for (const project of projects) project.hidden = false;
   selectJob(0);
   skillToggles.forEach((b, i) => b.setAttribute("aria-expanded", i === 0));
@@ -382,16 +488,30 @@ function show(index = -1, destination = "", selection = 0) {
   $(".download").hidden = copy.hidden = !resume;
   copy.textContent = "Copy all";
   $("#email-copy").textContent = "Copy";
-  dialog.classList.toggle("drawer", !resume);
+  dialog.classList.toggle("drawer", index >= 0);
   switchView(
     resume ? "resume" : destination || views[index][0],
     true,
     selection,
   );
-  remember(view, selection);
-  if (!dialog.open) dialog.showModal();
+  const target =
+    view === "certifications" && typeof selection === "number" && selection > 0
+      ? cards[selection - 1]
+      : null;
+  remember(view, selection, false, track, target);
+  const changing = dialog.open;
+  if (!changing) dialog.showModal();
+  else {
+    $("#title").tabIndex = -1;
+    $("#title").focus({ preventScroll: true });
+  }
   content.scrollTop = 0;
-  stage?.focus(index, resume);
+  if (target) {
+    target.classList.add("target");
+    target.scrollIntoView({ block: "center" });
+    reportCredentials([target]);
+  }
+  stage?.focus(index, index < 0);
 }
 
 function sizePanel(full) {
@@ -405,6 +525,8 @@ function sizePanel(full) {
 $("#expand").onclick = () => sizePanel(!dialog.classList.contains("expanded"));
 dialog.onclose = () => {
   if (dialog.open) return;
+  session?.abort();
+  guide = cue = undefined;
   stage?.resetLayers();
   if (location.hash) {
     const depth = history.state?.portfolioDepth || 0;
@@ -421,7 +543,12 @@ dialog.onclose = () => {
 function onBackdrop(e) {
   if (e.target !== dialog) return false;
   const { left, top, right, bottom } = dialog.getBoundingClientRect();
-  return e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom;
+  return (
+    e.clientX < left ||
+    e.clientX > right ||
+    e.clientY < top ||
+    e.clientY > bottom
+  );
 }
 let pressedBackdrop = false;
 dialog.onpointerdown = (e) => {
@@ -441,13 +568,18 @@ $("#practice").onclick = () => goTo(1, "tickets", active === 2 ? 4 : 0);
 $("#explore").onclick = () => show(2);
 $("#return").onclick = () => history.back();
 copy.onclick = () => {
-  content.querySelectorAll("details").forEach((d) => (d.open = true));
+  content.querySelectorAll("section details").forEach((d) => {
+    if (!d.closest(".extra")) d.open = true;
+  });
   const links = new Set(
     [...content.querySelectorAll("a")]
-      .filter((a) => !a.closest(".extra"))
+      .filter((a) => !a.closest(".extra, #brief, #roles"))
       .map((a) => a.href),
   );
-  const value = content.innerText + "\n" + [...links].join("\n");
+  const value =
+    [$("#identity"), ...sections].map((el) => el.innerText).join("\n") +
+    "\n" +
+    [...links].join("\n");
   copyText(copy, value);
 };
 $("#email-copy").onclick = () =>
@@ -513,6 +645,8 @@ toggle.onclick = async () => {
     audio.paused ? "m16 10 5 5m0-5-5 5" : "M16 9q3 3 0 6M19 6q6 6 0 12",
   );
 };
+const caseKeys = ["rollout", "proof", "architecture", "training"];
+const jobKeys = ["power-mac", "denr", "rgs"];
 const slugs = ["attendance", "portfolio", "skillgrid", "packetforge"];
 const issues = [
   "missing-app",
@@ -556,26 +690,28 @@ projects.forEach((project, i) => {
   links.append(a);
   project.append(links);
 });
+let selectStill;
+setupHiring({ jobs, employers, cards, show, goTo, startRole });
 let restoring = false,
   returningHome = false;
-function remember(id, n, replace = false) {
+function remember(id, n, replace = false, track, target) {
   if (restoring) return;
-  const key =
-    id === "projects"
-      ? "projects/" + slugs[selectedProject]
-      : id === "tickets"
-        ? "tickets/" + issues[n || 0]
-        : id === "lab"
-          ? "lab/" + demos[active === 2 ? 3 : n || 0]
-          : id === "cases" && n === 1
-            ? "cases/proof"
-            : id;
+  let key = id;
+  if (track) key = "role/" + track.role.slug + "/" + (track.step + 1);
+  else if (target) key = "credential/" + credentialKeys[cards.indexOf(target)];
+  else if (id === "experience" && n) key += "/" + jobKeys[n];
+  else if (id === "cases" && n) key += "/" + caseKeys[n];
+  else if (id === "projects") key += "/" + slugs[selectedProject];
+  else if (id === "tickets") key += "/" + issues[n || 0];
+  else if (id === "lab") key += "/" + demos[active === 2 ? 3 : n || 0];
   const hash = "#" + key;
   if (location.hash !== hash) {
     const depth = (history.state?.portfolioDepth || 0) + (replace ? 0 : 1);
+    const path = guide && { slug: guide.role.slug, step: guide.step };
     history[replace ? "replaceState" : "pushState"](
       {
         portfolioDepth: depth,
+        path,
         fromLink:
           history.state?.fromLink ||
           (!history.state?.portfolioDepth && !!location.hash),
@@ -600,21 +736,30 @@ function route() {
     return;
   }
   restoring = true;
-  const [id, param] = location.hash.slice(1).split("/");
+  const [id, param, stop] = location.hash.slice(1).split("/");
+  const role = roles.find((r) => r.slug === param);
   const section = sections.find((s) => s.id === id);
   const lookup = (list) => Math.max(0, list.indexOf(param));
   for (const c of cards) c.classList.remove("target");
   if (section)
-    show(+section.dataset.index, id, id === "projects" ? lookup(slugs) : 0);
+    show(
+      +section.dataset.index,
+      id,
+      id === "projects"
+        ? lookup(slugs)
+        : id === "experience"
+          ? lookup(jobKeys)
+          : 0,
+    );
   else if (id === "resume") show();
-  else if (id === "cases") show(1, id, param === "proof" ? 1 : 0);
+  else if (id === "roles") show(-1, "roles");
+  else if (id === "role" && role)
+    startRole(role, role.stops[+stop - 1] ? +stop - 1 : 0);
+  else if (id === "cases") show(1, id, lookup(caseKeys));
   else if (id === "tickets") show(1, id, lookup(issues));
   else if (id === "lab") show(lookup(demos) === 3 ? 2 : 1, id, lookup(demos));
   else if (id === "credential" && credentialKeys.includes(param)) {
-    show(3, "certifications");
-    const card = cards[credentialKeys.indexOf(param)];
-    card.classList.add("target");
-    card.scrollIntoView({ block: "center" });
+    show(3, "certifications", credentialKeys.indexOf(param) + 1);
   } else if (dialog.open) dialog.close();
   updateBack();
   restoring = false;
@@ -682,6 +827,7 @@ function useStillCourtyard() {
     stations.forEach((b, i) => b.classList.toggle("featured", i === selected));
     $("#mobile-label").textContent = labels[selected];
   }
+  selectStill = select;
   select(selected);
   $("#previous").onclick = () => select(selected - 1);
   $("#next").onclick = () => select(selected + 1);
@@ -700,7 +846,8 @@ function useStillCourtyard() {
     if (compact && Math.abs(dx) > Math.max(32, Math.abs(dy))) {
       select(selected + (dx < 0 ? 1 : -1));
     } else if (Math.hypot(dx, dy) < 10) {
-      const x = e.clientX / innerWidth, y = e.clientY / innerHeight;
+      const x = e.clientX / innerWidth,
+        y = e.clientY / innerHeight;
       if (compact && y > 0.34 && y < 0.65) prepareTap(selected);
       if (!compact && y > 0.39 && y < 0.76) {
         const index = centers.findIndex((center) => Math.abs(center - x) < 0.1);
@@ -711,13 +858,14 @@ function useStillCourtyard() {
 }
 
 Promise.all([
-  import("./stage.js?v=11"),
+  import("./stage.js?v=12"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
 ])
   .then(([{ createStage }, layers]) => {
     stage = createStage(canvas, stations, prepareTap, quality.value, layers);
     if (active === 0) stage.identity(views[0].indexOf(view));
     stage.focus(active, dialog.open && active < 0);
+    if (cue) stage.report(...cue);
     document.body.classList.add("ready");
     $("#hint").textContent = "Drag to orbit   ·   Select a station";
   })

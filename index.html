@@ -33,7 +33,7 @@
     />
     <meta
       property="og:image"
-      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/portfolio.jpg?v=4"
+      content="https://404migznotfound.github.io/Personal-Portfolio-Migz/portfolio.jpg?v=5"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -81,7 +81,7 @@
       href="./fonts/space-grotesk.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./journal.css?v=11" />
+    <link rel="stylesheet" href="./journal.css?v=12" />
     <script type="importmap">
       {
         "imports": {
@@ -90,13 +90,19 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=11"></script>
+    <script type="module" src="./journal.js?v=12"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
     <header>
       <strong>
-        <img id="wordmark" src="./migz.svg?v=2" width="82" height="38" alt="Migz" />
+        <img
+          id="wordmark"
+          src="./migz.svg?v=2"
+          width="82"
+          height="38"
+          alt="Migz"
+        />
         <span>Integration<br />Command Center</span>
       </strong>
       <div class="location">Quezon City, PH <time></time></div>
@@ -169,13 +175,21 @@
         <button id="diagnose">Troubleshoot</button>
       </div>
       <div class="dock">
-        <button id="explore">Explore my work</button>
-        <a href="./resume/">View résumé</a>
+        <button id="explore">
+          <span class="long-label">Explore my work</span
+          ><span class="short-label">Projects</span>
+        </button>
+        <button id="by-role" aria-haspopup="dialog">By role</button>
+        <a href="./resume/"
+          ><span class="long-label">View résumé</span
+          ><span class="short-label">Résumé</span></a
+        >
         <button id="contact-btn">
           <svg viewBox="0 0 24 24">
             <rect x="2" y="5" width="20" height="14" rx="3" />
             <path d="m3 6 9 7 9-7" /></svg
-          >Contact me
+          ><span class="long-label">Contact me</span
+          ><span class="short-label">Contact</span>
         </button>
       </div>
     </footer>
@@ -204,6 +218,11 @@
         ><button aria-label="Close" id="close">×</button>
       </div>
       <div id="content">
+        <div id="roles" hidden></div>
+        <div id="trail" class="extra" hidden>
+          <button id="change-role" title="Change role"></button>
+          <button id="next-stop"></button>
+        </div>
         <div id="views" class="extra" role="group" aria-label="Station views">
           <button data-view="about">Profile</button>
           <button data-view="education">Education</button>
@@ -217,10 +236,6 @@
         <div id="tickets" class="extra" hidden></div>
         <div id="cases" class="extra" hidden></div>
         <div id="lab" hidden></div>
-        <div class="extra resources" hidden>
-          <button id="practice">Troubleshooting lab</button
-          ><a href="./samples/">Work samples</a>
-        </div>
         <div id="identity">
           <img
             src="./profile.png"
@@ -237,6 +252,7 @@
             >
           </div>
         </div>
+        <div id="brief" hidden></div>
         <section id="about" data-index="0">
           <h2>About</h2>
           <div class="extra identity-card">
@@ -720,12 +736,6 @@
         <section id="certifications" data-index="3">
           <h2>Credentials &amp; training</h2>
           <div id="vault" class="extra">
-            <div class="micro">Featured issuers</div>
-            <div
-              class="issuer-shortcuts"
-              role="group"
-              aria-label="Featured issuers"
-            ></div>
             <div
               id="chronology"
               role="group"
@@ -747,6 +757,17 @@
               <output id="count" aria-live="polite"></output
               ><button id="clear">Reset filters</button>
             </div>
+          </div>
+          <div
+            class="extra"
+            id="organize"
+            role="group"
+            aria-label="Group credentials"
+          >
+            <span>Group by</span>
+            <button data-sort="year" aria-pressed="true">Year</button>
+            <button data-sort="issuer" aria-pressed="false">Issuer</button>
+            <button data-sort="field" aria-pressed="false">Field</button>
           </div>
           <aside id="connection" class="extra" hidden></aside>
           <ul class="collection">
@@ -973,6 +994,10 @@
             Technology</small
           >
         </section>
+        <div class="extra resources" hidden>
+          <button id="practice">Troubleshooting lab</button
+          ><a href="./samples/">Work samples</a>
+        </div>
       </div>
     </dialog>
   </body>

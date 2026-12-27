@@ -32,7 +32,7 @@ const fresh = () => ({
   operation: 0,
   status: "",
 });
-export function makeLabs(panel, focus) {
+export function makeLabs(panel, focus, report) {
   let model = fresh(),
     tab = 0;
   function view() {
@@ -173,6 +173,31 @@ export function makeLabs(panel, focus) {
   }
   function draw(key) {
     const [title, tech, visual, state, guide, action] = view();
+    if (tab === 0) {
+      const step = model.steps[model.device];
+      report(1, [
+        fleet[model.device],
+        ["Ready", "Enrolled", "Policy set", "App installed", "Verified"][step],
+        step,
+        4,
+      ]);
+    } else if (tab === 3) {
+      report(2, [
+        "Attendance",
+        model.status.slice(0, 3) || "Ready",
+        model.records.length,
+        2,
+        model.status.startsWith("409"),
+      ]);
+    } else {
+      report(1, [
+        names[tab],
+        state.split(" · ")[0],
+        tab === 1 ? model.phase : model.incident,
+        tab === 1 ? 3 : 4,
+        state === "Access denied",
+      ]);
+    }
     panel.style.setProperty("--accent", colors[tab]);
     panel.innerHTML = `<div class="eyebrow">Simulation · Fictional data</div>
    ${choices("demo", names, tab)}

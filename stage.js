@@ -1,5 +1,5 @@
 import { surroundings, canopy } from "./weather.js";
-import { buildExhibits } from "./exhibits.js?v=11";
+import { buildExhibits } from "./exhibits.js?v=12";
 import { makeVisibility } from "./visibility.js";
 import * as T from "three";
 
@@ -605,11 +605,23 @@ export function createStage(canvas, buttons, prepareTap, initial, layers) {
   const marker = new V();
   let last = 0,
     shift = 0;
+  let frames = 0,
+    sampleStart = 0,
+    fps = 0;
   function frame(now) {
     if (document.hidden || paused || (reduced && !dirty)) {
-      last = 0;
+      sampleStart = frames = last = 0;
       requestAnimationFrame(frame);
       return;
+    }
+    if (active === 2 && !reduced) {
+      if (!sampleStart) sampleStart = now;
+      else frames++;
+      if (now - sampleStart >= 1000) {
+        fps = Math.round((1000 * frames) / (now - sampleStart));
+        frames = 0;
+        sampleStart = now;
+      }
     }
     const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.05);
     const ease = !last || reduced ? 1 : 1 - Math.exp(-dt * 5.8);
@@ -744,12 +756,30 @@ export function createStage(canvas, buttons, prepareTap, initial, layers) {
     resetLayers() {
       layerGroups.forEach((_, i) => layer(i, true));
     },
+    stats() {
+      return {
+        mode,
+        width: canvas.width,
+        height: canvas.height,
+        fps: reduced ? null : fps,
+        mirrors: !!pipeline,
+      };
+    },
+    report(index, data) {
+      exhibits.report(index, data);
+      dirty = true;
+    },
     identity(index) {
       exhibits.identity(index);
       dirty = true;
     },
     focus(index, resume = false) {
+      if (index !== active) {
+        exhibits.report(active, null);
+        frames = sampleStart = fps = 0;
+      }
       if (index !== 0 && active === 0) exhibits.identity(0);
+      if (index === 0 && !reduced) exhibits.report(0, true);
       if (index >= 0) {
         featured = index;
         updateSelection();
