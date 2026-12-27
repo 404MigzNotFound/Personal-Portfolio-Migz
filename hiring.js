@@ -21,6 +21,7 @@ export const roles = [
       ["API", 2, "lab", 3],
       ["Skillgrid", 2, "projects", 2],
       ["PacketForge", 2, "projects", 3],
+      ["Splicewing", 2, "projects", 4],
       ["Internship", 1, "experience", 2],
     ],
   },
@@ -169,7 +170,7 @@ export function setupHiring({ jobs, employers, cards, show, goTo, startRole }) {
     <button data-item="0">Created the standard proof-of-concept template for Jamf School and Parallels engagements.<span>Read the case →</span></button>
     <button data-item="1">I deploy Macs and iPads, resolve directory and app issues, and train client teams.<span>Explore app delivery →</span></button>
     <button data-item="2">Helped replace manual attendance tracking with a shared mobile and web log.<span>Try the check-in →</span></button>
-    <div class="brief-actions"><button data-item="3">Skillgrid →</button><button data-item="4">PacketForge →</button></div>
+    <div class="brief-actions"><button data-item="3">Skillgrid →</button><button data-item="4">PacketForge →</button><button data-item="5">Splicewing →</button></div>
     </div><div><h3>Experience</h3>
     ${jobs.map((job, i) => `<button data-job="${i}"><span>${job.querySelector(".log-time").textContent}</span>${job.querySelector("h3").textContent} · ${employers[i]}</button>`).join("")}
     <h3>Core skills</h3><p>Apple deployment, Jamf, Active Directory, client training, PHP, Flutter, JavaScript and MySQL.</p>
@@ -182,6 +183,7 @@ export function setupHiring({ jobs, employers, cards, show, goTo, startRole }) {
     [2, "projects", 0],
     [2, "projects", 2],
     [2, "projects", 3],
+    [2, "projects", 4],
   ];
   brief
     .querySelectorAll("[data-item]")

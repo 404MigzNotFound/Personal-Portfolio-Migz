@@ -81,7 +81,7 @@
       href="./fonts/space-grotesk.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./journal.css?v=13" />
+    <link rel="stylesheet" href="./journal.css?v=14" />
     <script type="importmap">
       {
         "imports": {
@@ -90,7 +90,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=14"></script>
+    <script type="module" src="./journal.js?v=15"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -454,6 +454,7 @@
             ><button data-project="1">Portfolio</button
             ><button data-project="2">Skillgrid</button
             ><button data-project="3">PacketForge</button>
+            <button data-project="4">Splicewing</button>
           </div>
           <div id="preview" class="extra"></div>
           <article id="quest-1">
@@ -691,6 +692,33 @@
                     Built the simulation, workbench interface and guided
                     networking missions.
                   </dd>
+                </dl>
+              </details>
+            </div>
+          </article>
+          <article id="quest-5">
+            <div>
+              <div class="quest-id">
+                <span>05 · Video editor</span>
+                <a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/splicewing">Source</a>
+                <a target="_blank" rel="noopener" href="https://404migznotfound.github.io/splicewing/">Visit</a>
+              </div>
+              <h3>Splicewing</h3>
+              <p>Trim a local video, reframe it for a vertical feed and export a captioned short in your browser.</p>
+              <div class="tags">
+                <span>Canvas</span><span>Web Audio</span><span>Whisper</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <dl>
+                  <dt>Problem</dt>
+                  <dd>Trimming footage can leave subtitles pointing to the wrong part of the new clip.</dd>
+                  <dt>Technical decision</dt>
+                  <dd>Keep the original cue times during editing. At export, clip each caption to the selection and subtract the start time.</dd>
+                  <dt>Trade-off</dt>
+                  <dd>Browser recording keeps the footage on the device. Export takes as long as playback, and codec support varies.</dd>
+                  <dt>Workflow</dt>
+                  <dd>Choose a trim and aspect ratio, review the optional speech transcript, then download a recording or subtitle file.</dd>
                 </dl>
               </details>
             </div>

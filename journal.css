@@ -3114,3 +3114,19 @@ dialog:has(#roles:not([hidden])) {
   color: #dce4eb;
 }
 #preview .experiment.verified { color: var(--accent); }
+#chooser { grid-template-columns: repeat(6, minmax(0,1fr)); }
+#chooser button { grid-column: span 2; }
+#chooser button:nth-last-child(-n+2) { grid-column: span 3; }
+.cut-demo .cut-line {
+  background: repeating-linear-gradient(90deg,#31424d 0 calc(100% / 12 - 1px),#111d23 0 calc(100% / 12));
+  position: relative;
+  height: 46px;
+  margin: 16px 0;
+  border-radius: 5px;
+}
+.cut-line i, .cut-line b { position: absolute; width: 33.33333%; border-radius: 4px; }
+.cut-line i { inset: 10px auto 10px 25%; background: #9177dc; }
+.cut-line b { inset-block: -4px; border: 2px solid var(--accent); }
+.cut-demo label { display: flex; align-items: center; gap: 10px; }
+.cut-demo input { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
+.cut-demo .feedback { margin-bottom: 12px; }

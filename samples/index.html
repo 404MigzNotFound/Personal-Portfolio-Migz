@@ -94,6 +94,7 @@
         ><a href="#pipeline">08 Render pipeline</a>
         <a href="#learning">09 Learning map</a
         ><a href="#topology">10 Network simulator</a>
+        <a href="#captions">11 Caption timing</a>
       </nav>
       <section id="pilot">
         <div class="meta">01 / Proof of concept · Fictional pilot</div>
@@ -377,6 +378,20 @@ Content-Type: application/json
           </figcaption>
         </figure>
         <a class="demo" href="../#projects/packetforge">Edit the network →</a>
+      </section>
+      <section id="captions">
+        <div class="meta">11 / Splicewing · Caption timing</div>
+        <h2>Where does a caption start after a trim?</h2>
+        <p>The source caption runs from second 3 to second 7. Keep seconds 5 through 9 of the video. The first two seconds of the caption fall outside the new clip.</p>
+        <figure>
+          <div class="node">Source cue · 3–7 s</div>
+          <div class="down">↓</div>
+          <div class="node">Intersection with trim · 5–7 s</div>
+          <div class="down">↓</div>
+          <div class="node">Exported cue · 0–2 s</div>
+          <figcaption>Subtracting the trim start shifts the surviving cue onto the new timeline. Captions entirely outside the selection are omitted.</figcaption>
+        </figure>
+        <a class="demo" href="../#projects/splicewing">Try the timeline →</a>
       </section>
     </main>
     <footer>

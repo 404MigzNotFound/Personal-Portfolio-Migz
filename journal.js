@@ -1,4 +1,4 @@
-import { roles, setupHiring } from "./hiring.js?v=1";
+import { roles, setupHiring } from "./hiring.js?v=2";
 const $ = (q) => document.querySelector(q);
 const all = (q) => [...document.querySelectorAll(q)];
 const dialog = $("dialog"),
@@ -240,7 +240,7 @@ function chooseProject(n) {
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=9"),
+    () => import("./previews.js?v=10"),
     ({ preview }) =>
       preview(
         panel,
@@ -647,7 +647,7 @@ toggle.onclick = async () => {
 };
 const caseKeys = ["rollout", "proof", "architecture", "training"];
 const jobKeys = ["power-mac", "denr", "rgs"];
-const slugs = ["attendance", "portfolio", "skillgrid", "packetforge"];
+const slugs = ["attendance", "portfolio", "skillgrid", "packetforge", "splicewing"];
 const issues = [
   "missing-app",
   "directory",
@@ -685,7 +685,7 @@ projects.forEach((project, i) => {
   links.className = "extra details-actions";
   linkButton(links, "Copy project link", "projects/" + slugs[i]);
   const a = document.createElement("a");
-  a.href = "./samples/#" + ["database", "pipeline", "learning", "topology"][i];
+  a.href = "./samples/#" + ["database", "pipeline", "learning", "topology", "captions"][i];
   a.textContent = "Architecture";
   links.append(a);
   project.append(links);

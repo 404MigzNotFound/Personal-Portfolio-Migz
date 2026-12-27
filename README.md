@@ -19,6 +19,10 @@ A personal portfolio by Miguel Karlo Albaniel. Walk through an Apple device roll
 
 All practice records and client scenarios are fictional. Project previews are isolated from production systems.
 
+### Try the caption editor
+
+[Shift a four-second selection](https://404migznotfound.github.io/Personal-Portfolio-Migz/#projects/splicewing) across a caption. The timeline shows what survives the trim. [Open Splicewing](https://404migznotfound.github.io/splicewing/) to use your own video.
+
 ## Design decisions
 
 The reader needs working links and selectable content even on a phone without a usable graphics context. [The navigation module](journal.js) resolves each route independently of the renderer. Each drawer loads its own controller. Switching views retires the previous request so a slower import cannot replace the latest selection.
@@ -47,4 +51,4 @@ npm install --prefix ../portfolio-checks --ignore-scripts playwright-core@1.58.2
 NODE_PATH=../portfolio-checks/node_modules CHROME_BIN="$(command -v google-chrome)" node --test tests/*.cjs
 ```
 
-For navigation changes, include the starting URL and test the narrow layout. The Pages workflow checks the four previews and deliberately blocks the graphics CDN to exercise the fallback. Successful main deployments publish the newest [changelog entry](CHANGELOG.md) once per version.
+For navigation changes, include the starting URL and test the narrow layout. The Pages workflow checks the five previews and deliberately blocks the graphics CDN to exercise the fallback. Successful main deployments publish the newest [changelog entry](CHANGELOG.md) once per version.

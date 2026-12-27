@@ -139,6 +139,7 @@ const layers = [
   "Bright lights bloom on Medium and High. ACES tone mapping shapes the final highlights, while the text stays in HTML.",
 ];
 export function preview(panel, n, stage, report) {
+  if (n === 4) return clipPreview(panel, report);
   const caption = [
     "Check in sample staff",
     "Explore the rendering pipeline",
@@ -621,3 +622,34 @@ const explanations = [
     ],
   ],
 ];
+
+function clipPreview(panel, report) {
+  panel.innerHTML = `<div class="mini cut-demo">
+    <span class="micro">Splicewing · source timeline</span>
+    <div class="experiment" role="status">Move the start to 5 s. How much of a 3–7 s caption survives?</div>
+    <div class="cut-line" aria-hidden="true"><i></i><b></b></div>
+    <label>Start <input type="range" min="0" max="8" step="1" value="1" aria-label="Trim start in seconds"><output></output></label>
+    <div class="feedback" aria-live="polite"></div>
+    <details class="engineering"><summary>Inspect the edit</summary>
+      <p class="decision">The purple bar is the original caption. The frame selects four seconds. Keep only the overlap and shift it so the clip starts at zero.</p>
+    </details>
+  </div>`;
+  const slider = panel.querySelector("input");
+  const goal = panel.querySelector(".experiment");
+  const prompt = goal.textContent;
+  function update() {
+    const start = slider.valueAsNumber;
+    const first = Math.max(3, start) - start;
+    const last = Math.min(7, start + 4) - start;
+    panel.querySelector(".cut-line b").style.left = start / 12 * 100 + "%";
+    panel.querySelector("output").textContent = start + "–" + (start + 4) + " s";
+    panel.querySelector(".feedback").textContent = last > first
+      ? "Exported caption · " + first + "–" + last + " s"
+      : "No overlapping caption. The export omits this cue.";
+    goal.classList.toggle("verified", start === 5);
+    goal.textContent = start === 5 ? "✓ Two seconds survive, starting at 0 s." : prompt;
+    report(["Splicewing", "Caption", Math.max(0, last - first), 4]);
+  }
+  slider.oninput = update;
+  update();
+}
