@@ -2131,7 +2131,7 @@ body:not(.ready) nav {
 /* This frame is fetched only when the live courtyard cannot start. */
 .still #plaza {
   cursor: default;
-  background: url("./courtyard.jpg?v=2") center / 100% 100% no-repeat;
+  background: url("./courtyard.jpg?v=3") center / 100% 100% no-repeat;
 }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) and (min-height: 651px) {
   .still nav {

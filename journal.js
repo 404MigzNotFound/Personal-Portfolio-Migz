@@ -711,7 +711,7 @@ function useStillCourtyard() {
 }
 
 Promise.all([
-  import("./stage.js?v=9"),
+  import("./stage.js?v=10"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
   fetch($("#wordmark").src).then((res) => res.text()),
 ])

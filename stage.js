@@ -1,5 +1,5 @@
 import { surroundings, canopy } from "./weather.js";
-import { buildExhibits } from "./exhibits.js?v=9";
+import { buildExhibits } from "./exhibits.js?v=10";
 import { makeVisibility } from "./visibility.js";
 import * as T from "three";
 

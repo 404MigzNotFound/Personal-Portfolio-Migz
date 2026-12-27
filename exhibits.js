@@ -62,10 +62,13 @@ function pack(parent, parts) {
 }
 
 // Each path in migz.svg starts with the outer contour. Additional contours
-// cut the two counters in the g. The artwork uses absolute M, L and C only.
-function wordmarkGeometry(source) {
+// cut holes such as the counter in the g. The artwork uses absolute M, L and C only.
+function wordmark(source) {
   const svg = new DOMParser().parseFromString(source, "image/svg+xml");
-  const shapes = Array.from(svg.querySelectorAll("path"), (outline) => {
+  const layers = new Map();
+  for (const outline of svg.querySelectorAll("path")) {
+    const fill = outline.getAttribute("fill") || svg.documentElement.getAttribute("fill");
+    if (!layers.has(fill)) layers.set(fill, []);
     const shape = new T.Shape();
     let pen = shape;
     for (const [, command, values] of outline.getAttribute("d").matchAll(
@@ -85,21 +88,34 @@ function wordmarkGeometry(source) {
       } else if (command === "L") pen.lineTo(...points);
       else pen.bezierCurveTo(...points);
     }
-    return shape;
-  });
-  const geometry = new T.ExtrudeGeometry(shapes, {
-    depth: 32,
-    curveSegments: 8,
-    bevelSize: 1.5,
-    bevelThickness: 2,
-    bevelSegments: 1,
-  });
-  geometry.center();
-  const fit = 1.83 / (geometry.boundingBox.max.x - geometry.boundingBox.min.x);
-  // Rotate the SVG y axis up, keeping the winding of the triangle faces.
-  geometry.rotateX(Math.PI);
-  geometry.scale(fit, fit, fit);
-  return geometry;
+    layers.get(fill).push(shape);
+  }
+  const mark = new T.Group();
+  for (const [color, shapes] of layers) {
+    const geometry = new T.ExtrudeGeometry(shapes, {
+      depth: 32,
+      curveSegments: 8,
+      bevelSize: 1.5,
+      bevelThickness: 2,
+      bevelSegments: 1,
+    });
+    const enamel = new T.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.85,
+      roughness: 0.42,
+      fog: false,
+      toneMapped: false,
+    });
+    mark.add(new T.Mesh(geometry, enamel));
+  }
+  // Center both colors together so the flame stays aligned with the i.
+  const bounds = new T.Box3().setFromObject(mark);
+  const center = bounds.getCenter(new T.Vector3());
+  for (const layer of mark.children) layer.position.sub(center);
+  mark.rotation.x = Math.PI;
+  mark.scale.setScalar(1.83 / (bounds.max.x - bounds.min.x));
+  return mark;
 }
 
 // Each exhibit shares a single tooltip target, independent of its moving parts.
@@ -368,7 +384,7 @@ export function buildExhibits({
         -root.position.x * 0.044 + Math.sin(t * 0.53 + i) * 0.12;
     });
     if (i === 0) {
-      // The raised white wordmark gives way to the education and skills symbols.
+      // The raised wordmark gives way to the education and skills symbols.
       mesh(wheel, metal, 0, 0, 0, 1.2, 0.16, 1.2, spindle).rotation.x =
         Math.PI / 2;
       const symbols = [
@@ -417,25 +433,9 @@ export function buildExhibits({
         1,
         spindle,
       );
-      const enamel = new T.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0xffffff,
-        emissiveIntensity: 0.85,
-        roughness: 0.42,
-        fog: false,
-        toneMapped: false,
-      });
-      const emblem = mesh(
-        wordmarkGeometry(logo),
-        enamel,
-        0,
-        -0.04,
-        0.13,
-        1,
-        1,
-        1,
-        spindle,
-      );
+      const emblem = wordmark(logo);
+      emblem.position.set(0, -0.04, 0.13);
+      spindle.add(emblem);
       updates.push((t) => (spindle.rotation.y += Math.sin(t * 0.68) * 0.26));
       identity = (index) => {
         emblem.visible = index === 0;
