@@ -61,66 +61,8 @@ function pack(parent, parts) {
   }
 }
 
-// Each path in migz.svg starts with the outer contour. Additional contours
-// cut holes such as the counter in the g. The artwork uses absolute M, L and C only.
-function wordmark(source) {
-  const svg = new DOMParser().parseFromString(source, "image/svg+xml");
-  const layers = new Map();
-  for (const outline of svg.querySelectorAll("path")) {
-    const fill = outline.getAttribute("fill") || svg.documentElement.getAttribute("fill");
-    if (!layers.has(fill)) layers.set(fill, []);
-    const shape = new T.Shape();
-    let pen = shape;
-    for (const [, command, values] of outline.getAttribute("d").matchAll(
-      /([MLCZ])([\d.\s]*)/g,
-    )) {
-      if (command === "Z") {
-        pen.closePath();
-        continue;
-      }
-      const points = values.trim().split(/\s+/).map(Number);
-      if (command === "M") {
-        if (shape.curves.length) {
-          pen = new T.Path();
-          shape.holes.push(pen);
-        }
-        pen.moveTo(...points);
-      } else if (command === "L") pen.lineTo(...points);
-      else pen.bezierCurveTo(...points);
-    }
-    layers.get(fill).push(shape);
-  }
-  const mark = new T.Group();
-  for (const [color, shapes] of layers) {
-    const geometry = new T.ExtrudeGeometry(shapes, {
-      depth: 32,
-      curveSegments: 8,
-      bevelSize: 1.5,
-      bevelThickness: 2,
-      bevelSegments: 1,
-    });
-    const enamel = new T.MeshStandardMaterial({
-      color,
-      emissive: color,
-      emissiveIntensity: 0.85,
-      roughness: 0.42,
-      fog: false,
-      toneMapped: false,
-    });
-    mark.add(new T.Mesh(geometry, enamel));
-  }
-  // Center both colors together so the flame stays aligned with the i.
-  const bounds = new T.Box3().setFromObject(mark);
-  const center = bounds.getCenter(new T.Vector3());
-  for (const layer of mark.children) layer.position.sub(center);
-  mark.rotation.x = Math.PI;
-  mark.scale.setScalar(1.83 / (bounds.max.x - bounds.min.x));
-  return mark;
-}
-
 // Each exhibit shares a single tooltip target, independent of its moving parts.
 export function buildExhibits({
-  logo,
   stations,
   slate,
   metal,
@@ -384,11 +326,15 @@ export function buildExhibits({
         -root.position.x * 0.044 + Math.sin(t * 0.53 + i) * 0.12;
     });
     if (i === 0) {
-      // The raised wordmark gives way to the education and skills symbols.
       mesh(wheel, metal, 0, 0, 0, 1.2, 0.16, 1.2, spindle).rotation.x =
         Math.PI / 2;
       const symbols = [
-        null,
+        // Stylized fingerprint for the profile view.
+        "M10 8C17 1 30 0 38 7 M5 22C5 18 6 15 7 13 M42 12C47 20 42 29 46 33 " +
+        "M4 32C11 28 7 21 12 14C19 5 34 7 38 17C41 24 37 32 42 38 " +
+        "M9 38C13 35 16 30 16 23C16 14 28 11 32 20C35 27 30 34 36 42 " +
+        "M15 42C21 36 22 30 22 23C22 20 27 20 27 24C27 31 25 38 29 45 " +
+        "M20 46L22 42",
         "M1 11 24 1 47 11 24 21Z M10 16V25Q24 34 38 25V16 M46 12V24",
         "M13 6 2 16 13 26 M35 6 46 16 35 26 M28 1 20 31",
       ];
@@ -403,22 +349,22 @@ export function buildExhibits({
           c.fillStyle = "#9ec4db50";
           for (let y = 0; y < 384; y += 12)
             for (let x = 0; x < 384; x += 12) c.fillRect(x, y, 1.4, 1.4);
-          if (i === 0) return;
           c.strokeStyle = "#e4f5ff";
           c.shadowColor = "#a6d8f7";
           c.shadowBlur = 7;
-          c.lineWidth = 3.1;
+          c.lineWidth = i === 0 ? 2.3 : 3.1;
           c.lineJoin = "round";
           c.lineCap = "round";
           c.save();
-          c.translate(63, 106);
+          c.translate(63, i === 0 ? 64 : 106);
           c.scale(5.35, 5.35);
           c.stroke(new Path2D(symbols[i]));
           c.restore();
+          if (i === 0) return;
           c.fillStyle = "#e4f5ff";
           c.font = "bold 18px monospace";
           c.textAlign = "center";
-          c.fillText(["", "Q C U", "S K I L L S"][i], 192, 319);
+          c.fillText(i === 1 ? "Q C U" : "S K I L L S", 192, 319);
         }));
       }
       const badge = new T.MeshBasicMaterial({ map: face(0), fog: false });
@@ -433,12 +379,8 @@ export function buildExhibits({
         1,
         spindle,
       );
-      const emblem = wordmark(logo);
-      emblem.position.set(0, -0.04, 0.13);
-      spindle.add(emblem);
       updates.push((t) => (spindle.rotation.y += Math.sin(t * 0.68) * 0.26));
       identity = (index) => {
-        emblem.visible = index === 0;
         badge.map = face(index);
       };
       ring(spindle, 1.15, light, 0, 0, 0.09);

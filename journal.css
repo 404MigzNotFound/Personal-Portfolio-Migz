@@ -397,7 +397,7 @@ h2 {
   scrollbar-width: thin;
   scrollbar-color: #448d90 transparent;
 }
-#identity img:not(.resume-mark) {
+#identity img {
   border-radius: 50%;
   object-fit: cover;
 }
@@ -1118,41 +1118,8 @@ dialog:not(.drawer) .extra {
   position: relative;
   margin: 13px 0 10px;
 }
-.identity-card h3 em {
-  display: block;
-}
 .identity-card > span:last-of-type {
   font-size: 14px;
-}
-.seal {
-  position: absolute;
-  right: 5%;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 25%;
-  aspect-ratio: 1;
-  border: 1px solid #c9d7e480;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #151e2f;
-  box-shadow: 0 0 38px #92b2d51a;
-}
-.seal:after {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  border: 2px dashed #e0d4c180;
-  animation: orbit 36s linear infinite;
-}
-.seal img {
-  width: 70%;
-}
-@keyframes orbit {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .drawer #about dl {
   display: grid;
@@ -1630,11 +1597,6 @@ dialog:not(.drawer) .extra {
   .identity-card > span:last-of-type {
     font-size: 13px;
   }
-  .seal {
-    top: 44%;
-    right: 4%;
-    width: 22%;
-  }
   .drawer #about p,
   .drawer #contact p,
   .drawer #projects article p {
@@ -1686,12 +1648,6 @@ h1 em {
 }
 #wordmark {
   height: auto;
-}
-.resume-mark {
-  order: 2;
-  width: 62px;
-  margin-left: auto;
-  flex-shrink: 0;
 }
 .drawer .identity-card {
   border-color: #abbcd236;
@@ -2049,9 +2005,6 @@ h1 em {
   #wordmark {
     width: 65px;
   }
-  .resume-mark {
-    display: none;
-  }
   .drawer .school {
     font-size: 19px;
   }
@@ -2131,7 +2084,7 @@ body:not(.ready) nav {
 /* This frame is fetched only when the live courtyard cannot start. */
 .still #plaza {
   cursor: default;
-  background: url("./courtyard.jpg?v=3") center / 100% 100% no-repeat;
+  background: url("./courtyard.jpg?v=4") center / 100% 100% no-repeat;
 }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) and (min-height: 651px) {
   .still nav {
