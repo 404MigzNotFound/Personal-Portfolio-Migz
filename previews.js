@@ -140,6 +140,7 @@ const layers = [
 ];
 export function preview(panel, n, stage, report) {
   if (n === 4) return clipPreview(panel, report);
+  if (n === 5) return atlasPreview(panel, report);
   const caption = [
     "Check in sample staff",
     "Explore the rendering pipeline",
@@ -652,4 +653,41 @@ function clipPreview(panel, report) {
   }
   slider.oninput = update;
   update();
+}
+
+function atlasPreview(panel, report) {
+  panel.innerHTML = `<svg aria-hidden="true" viewBox="0 0 400 100" focusable="false">
+    ${route("M93 37H164M236 37H307")}
+    <path d="M154 30l10 7-10 7M297 30l10 7-10 7"/>
+    ${[64, 200, 336].map((x,i) => `<g transform="translate(${x},37)">
+      <path d="M-22-15L0-26 22-15V13L0 24-22 13Z M-22-15L0-4 22-15 M0-4V24"/>
+      <path class="pen" d="M-16-3l10 5M-16 5l10 5M6 2l10-5M6 10l10-5"/>
+      ${label(0, 47, ["app.js", "simulation.js", "routes.js"][i])}
+    </g>`).join("")}
+  </svg>
+  <div class="mini">
+    <span class="micro">PacketForge · three-file example</span>
+    <div class="experiment" role="status">If routes.js changes, how many other files in this chain could be affected?</div>
+    <div class="trial" role="group" aria-label="Count direct and indirect dependents">
+      <button data-action="0">None</button><button data-action="1">One</button><button data-action="2">Two</button>
+    </div>
+    <div class="feedback" aria-live="polite">app.js imports simulation.js, which imports routes.js.</div>
+  </div>`;
+  const goal = panel.querySelector(".experiment");
+  const prompt = goal.textContent;
+  const buttons = [...panel.querySelectorAll("[data-action]")];
+  buttons.forEach((button, count) => {
+    button.onclick = () => {
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === count));
+      goal.classList.toggle("verified", count === 2);
+      goal.textContent = count === 2 ? "✓ Both consumers are worth checking." : prompt;
+      panel.querySelector(".feedback").textContent = [
+        "Start at routes.js. Which file imports it?",
+        "You found the direct consumer. Which file imports simulation.js?",
+        "simulation.js depends on routes.js directly. app.js depends on it indirectly."
+      ][count];
+      report(["CodeAtlas", "Dependents", count, 2]);
+    };
+  });
+  report(["CodeAtlas", "Dependents", 0, 2]);
 }

@@ -240,7 +240,7 @@ function chooseProject(n) {
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=10"),
+    () => import("./previews.js?v=11"),
     ({ preview }) =>
       preview(
         panel,
@@ -647,7 +647,7 @@ toggle.onclick = async () => {
 };
 const caseKeys = ["rollout", "proof", "architecture", "training"];
 const jobKeys = ["power-mac", "denr", "rgs"];
-const slugs = ["attendance", "portfolio", "skillgrid", "packetforge", "splicewing"];
+const slugs = ["attendance", "portfolio", "skillgrid", "packetforge", "splicewing", "codeatlas"];
 const issues = [
   "missing-app",
   "directory",
@@ -685,7 +685,9 @@ projects.forEach((project, i) => {
   links.className = "extra details-actions";
   linkButton(links, "Copy project link", "projects/" + slugs[i]);
   const a = document.createElement("a");
-  a.href = "./samples/#" + ["database", "pipeline", "learning", "topology", "captions"][i];
+  a.href = slugs[i] === "codeatlas"
+    ? "https://github.com/404MigzNotFound/codeatlas#architecture"
+    : "./samples/#" + ["database", "pipeline", "learning", "topology", "captions"][i];
   a.textContent = "Architecture";
   links.append(a);
   project.append(links);

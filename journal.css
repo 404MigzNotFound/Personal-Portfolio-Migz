@@ -3116,7 +3116,6 @@ dialog:has(#roles:not([hidden])) {
 #preview .experiment.verified { color: var(--accent); }
 #chooser { grid-template-columns: repeat(6, minmax(0,1fr)); }
 #chooser button { grid-column: span 2; }
-#chooser button:nth-last-child(-n+2) { grid-column: span 3; }
 .cut-demo .cut-line {
   background: repeating-linear-gradient(90deg,#31424d 0 calc(100% / 12 - 1px),#111d23 0 calc(100% / 12));
   position: relative;

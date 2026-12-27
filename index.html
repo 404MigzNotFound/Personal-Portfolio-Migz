@@ -81,7 +81,7 @@
       href="./fonts/space-grotesk.woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="./journal.css?v=14" />
+    <link rel="stylesheet" href="./journal.css?v=15" />
     <script type="importmap">
       {
         "imports": {
@@ -90,7 +90,7 @@
         }
       }
     </script>
-    <script type="module" src="./journal.js?v=15"></script>
+    <script type="module" src="./journal.js?v=16"></script>
   </head>
   <body>
     <canvas id="plaza" aria-hidden="true"></canvas>
@@ -455,6 +455,7 @@
             ><button data-project="2">Skillgrid</button
             ><button data-project="3">PacketForge</button>
             <button data-project="4">Splicewing</button>
+            <button data-project="5">CodeAtlas</button>
           </div>
           <div id="preview" class="extra"></div>
           <article id="quest-1">
@@ -719,6 +720,33 @@
                   <dd>Browser recording keeps the footage on the device. Export takes as long as playback, and codec support varies.</dd>
                   <dt>Workflow</dt>
                   <dd>Choose a trim and aspect ratio, review the optional speech transcript, then download a recording or subtitle file.</dd>
+                </dl>
+              </details>
+            </div>
+          </article>
+          <article id="quest-6">
+            <div>
+              <div class="quest-id">
+                <span>06 · Developer tools</span>
+                <a target="_blank" rel="noopener" href="https://github.com/404MigzNotFound/codeatlas">Source</a>
+                <a target="_blank" rel="noopener" href="https://404migznotfound.github.io/codeatlas/">Visit</a>
+              </div>
+              <h3>CodeAtlas</h3>
+              <p>Explore a repository as a city, follow imports between files and replay changes across commits.</p>
+              <div class="tags">
+                <span>JavaScript</span><span>WebGL2</span><span>Web Workers</span>
+              </div>
+              <details>
+                <summary>Project details</summary>
+                <dl>
+                  <dt>Problem</dt>
+                  <dd>Before changing a shared function, developers need to know which other files might depend on it.</dd>
+                  <dt>Technical decision</dt>
+                  <dd>Parse JavaScript in a worker and index imports in both directions. Follow incoming edges to find direct and indirect consumers.</dd>
+                  <dt>Trade-off</dt>
+                  <dd>Static analysis keeps local projects on the device. Runtime imports and unscanned files can leave gaps in the map.</dd>
+                  <dt>Workflow</dt>
+                  <dd>Open the PacketForge demo, find core/routes.js and choose Impact. Follow a consumer to its source, then replay the history.</dd>
                 </dl>
               </details>
             </div>
