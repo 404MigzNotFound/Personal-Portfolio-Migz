@@ -1,5 +1,5 @@
 import { surroundings, canopy } from "./weather.js";
-import { buildExhibits } from "./exhibits.js?v=6";
+import { buildExhibits } from "./exhibits.js?v=9";
 import { makeVisibility } from "./visibility.js";
 import * as T from "three";
 
@@ -32,7 +32,7 @@ function surface(layers, tint, metalness = 0.16) {
     metalness,
   });
 }
-export function createStage(canvas, buttons, prepareTap, initial, layers) {
+export function createStage(canvas, buttons, prepareTap, initial, layers, logo) {
   const renderer = new T.WebGLRenderer({
     canvas,
     alpha: false,
@@ -364,6 +364,7 @@ export function createStage(canvas, buttons, prepareTap, initial, layers) {
     stations,
   });
   const exhibits = buildExhibits({
+    logo,
     stations,
     scene,
     mesh,

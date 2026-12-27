@@ -61,8 +61,50 @@ function pack(parent, parts) {
   }
 }
 
+// Each path in migz.svg starts with the outer contour. Additional contours
+// cut the two counters in the g. The artwork uses absolute M, L and C only.
+function wordmarkGeometry(source) {
+  const svg = new DOMParser().parseFromString(source, "image/svg+xml");
+  const shapes = Array.from(svg.querySelectorAll("path"), (outline) => {
+    const shape = new T.Shape();
+    let pen = shape;
+    for (const [, command, values] of outline.getAttribute("d").matchAll(
+      /([MLCZ])([\d.\s]*)/g,
+    )) {
+      if (command === "Z") {
+        pen.closePath();
+        continue;
+      }
+      const points = values.trim().split(/\s+/).map(Number);
+      if (command === "M") {
+        if (shape.curves.length) {
+          pen = new T.Path();
+          shape.holes.push(pen);
+        }
+        pen.moveTo(...points);
+      } else if (command === "L") pen.lineTo(...points);
+      else pen.bezierCurveTo(...points);
+    }
+    return shape;
+  });
+  const geometry = new T.ExtrudeGeometry(shapes, {
+    depth: 32,
+    curveSegments: 8,
+    bevelSize: 1.5,
+    bevelThickness: 2,
+    bevelSegments: 1,
+  });
+  geometry.center();
+  const fit = 1.83 / (geometry.boundingBox.max.x - geometry.boundingBox.min.x);
+  // Rotate the SVG y axis up, keeping the winding of the triangle faces.
+  geometry.rotateX(Math.PI);
+  geometry.scale(fit, fit, fit);
+  return geometry;
+}
+
 // Each exhibit shares a single tooltip target, independent of its moving parts.
 export function buildExhibits({
+  logo,
   stations,
   slate,
   metal,
@@ -326,12 +368,11 @@ export function buildExhibits({
         -root.position.x * 0.044 + Math.sin(t * 0.53 + i) * 0.12;
     });
     if (i === 0) {
-      // The MKA mark is built from the header monogram. Switch the face
-      // when the visitor opens education or skills in the Identity drawer.
+      // The raised white wordmark gives way to the education and skills symbols.
       mesh(wheel, metal, 0, 0, 0, 1.2, 0.16, 1.2, spindle).rotation.x =
         Math.PI / 2;
       const symbols = [
-        document.querySelector("#monogram").getAttribute("d"),
+        null,
         "M1 11 24 1 47 11 24 21Z M10 16V25Q24 34 38 25V16 M46 12V24",
         "M13 6 2 16 13 26 M35 6 46 16 35 26 M28 1 20 31",
       ];
@@ -346,6 +387,7 @@ export function buildExhibits({
           c.fillStyle = "#9ec4db50";
           for (let y = 0; y < 384; y += 12)
             for (let x = 0; x < 384; x += 12) c.fillRect(x, y, 1.4, 1.4);
+          if (i === 0) return;
           c.strokeStyle = "#e4f5ff";
           c.shadowColor = "#a6d8f7";
           c.shadowBlur = 7;
@@ -353,20 +395,14 @@ export function buildExhibits({
           c.lineJoin = "round";
           c.lineCap = "round";
           c.save();
-          if (i === 0) {
-            c.translate(53, 109);
-            c.scale(3, 3);
-            c.fill(new Path2D(symbols[0]));
-          } else {
-            c.translate(63, 106);
-            c.scale(5.35, 5.35);
-            c.stroke(new Path2D(symbols[i]));
-          }
+          c.translate(63, 106);
+          c.scale(5.35, 5.35);
+          c.stroke(new Path2D(symbols[i]));
           c.restore();
           c.fillStyle = "#e4f5ff";
           c.font = "bold 18px monospace";
           c.textAlign = "center";
-          c.fillText(["M I G Z", "Q C U", "S K I L L S"][i], 192, 319);
+          c.fillText(["", "Q C U", "S K I L L S"][i], 192, 319);
         }));
       }
       const badge = new T.MeshBasicMaterial({ map: face(0), fog: false });
@@ -381,43 +417,20 @@ export function buildExhibits({
         1,
         spindle,
       );
-      // Raised metal cut from the same outline as the header mark.
-      const shapes = symbols[0]
-        .split("Z")
-        .filter((d) => d.trim())
-        .map((outline) => {
-          let x = 0,
-            y = 0;
-          const shape = new T.Shape();
-          for (const [, cmd, values] of outline.matchAll(
-            /([MLVH])([0-9. ]+)/g,
-          )) {
-            const pts = values.trim().split(/ +/).map(Number);
-            if (cmd === "H") x = pts[0];
-            else if (cmd === "V") y = pts[0];
-            else [x, y] = pts;
-            shape[cmd === "M" ? "moveTo" : "lineTo"](
-              (x - 46.5) * 0.01765,
-              (27 - y) * 0.01765,
-            );
-          }
-          shape.closePath();
-          return shape;
-        });
-      const titanium = silver.clone();
-      titanium.metalness = 0.46;
-      titanium.emissive.setHex(0x667884);
+      const enamel = new T.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.85,
+        roughness: 0.42,
+        fog: false,
+        toneMapped: false,
+      });
       const emblem = mesh(
-        new T.ExtrudeGeometry(shapes, {
-          depth: 0.084,
-          bevelSize: 0.009,
-          bevelThickness: 0.012,
-          bevelSegments: 2,
-        }),
-        titanium,
+        wordmarkGeometry(logo),
+        enamel,
         0,
-        0,
-        0.095,
+        -0.04,
+        0.13,
         1,
         1,
         1,

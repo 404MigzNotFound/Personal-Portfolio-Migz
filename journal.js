@@ -711,11 +711,12 @@ function useStillCourtyard() {
 }
 
 Promise.all([
-  import("./stage.js?v=8"),
+  import("./stage.js?v=9"),
   import("./surfaces.js").then((m) => m.loadSurfaces()),
+  fetch($("#wordmark").src).then((res) => res.text()),
 ])
-  .then(([{ createStage }, layers]) => {
-    stage = createStage(canvas, stations, prepareTap, quality.value, layers);
+  .then(([{ createStage }, layers, logo]) => {
+    stage = createStage(canvas, stations, prepareTap, quality.value, layers, logo);
     if (active === 0) stage.identity(views[0].indexOf(view));
     stage.focus(active, dialog.open && active < 0);
     document.body.classList.add("ready");

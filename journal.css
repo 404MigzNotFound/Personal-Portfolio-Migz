@@ -118,7 +118,6 @@ header strong {
   text-align: left;
   gap: 14px;
 }
-header strong svg,
 time,
 a,
 summary,
@@ -398,7 +397,7 @@ h2 {
   scrollbar-width: thin;
   scrollbar-color: #448d90 transparent;
 }
-#identity img {
+#identity img:not(.resume-mark) {
   border-radius: 50%;
   object-fit: cover;
 }
@@ -880,9 +879,6 @@ dialog:not(.drawer) #experience .log-entry:first-child {
     padding-inline: 7px;
     gap: 4px;
   }
-  header strong svg {
-    width: 34px;
-  }
   #resume {
     padding: 0 8px;
   }
@@ -1150,9 +1146,8 @@ dialog:not(.drawer) .extra {
   border: 2px dashed #e0d4c180;
   animation: orbit 36s linear infinite;
 }
-.seal svg {
-  width: 66%;
-  fill: #ffefd3;
+.seal img {
+  width: 70%;
 }
 @keyframes orbit {
   to {
@@ -1671,7 +1666,7 @@ dialog:not(.drawer) .extra {
     gap: 4px;
   }
 }
-/* Type and monogram */
+/* Type and wordmark */
 h1,
 h2,
 h3,
@@ -1689,14 +1684,13 @@ h1 em {
   color: #e7d6bc;
   margin-left: 0.07em;
 }
-header strong svg {
-  color: #f6efdf;
+#wordmark {
+  height: auto;
 }
 .resume-mark {
   order: 2;
   width: 62px;
   margin-left: auto;
-  fill: #ebd8ba;
   flex-shrink: 0;
 }
 .drawer .identity-card {
@@ -2052,8 +2046,8 @@ header strong svg {
   letter-spacing: -0.03em;
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  header strong svg {
-    width: 52px;
+  #wordmark {
+    width: 65px;
   }
   .resume-mark {
     display: none;
@@ -2104,8 +2098,8 @@ header strong svg {
   }
 }
 @media (max-width: 360px) {
-  header strong svg {
-    width: 42px;
+  #wordmark {
+    width: 52px;
   }
   .status {
     font-size: 9px;
@@ -2137,7 +2131,7 @@ body:not(.ready) nav {
 /* This frame is fetched only when the live courtyard cannot start. */
 .still #plaza {
   cursor: default;
-  background: url("./courtyard.jpg") center / 100% 100% no-repeat;
+  background: url("./courtyard.jpg?v=2") center / 100% 100% no-repeat;
 }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) and (min-height: 651px) {
   .still nav {
@@ -2563,7 +2557,8 @@ body:has(dialog[open]) #scene-controls {
   body.ready nav {
     display: flex;
     top: auto;
-    bottom: 14%;
+    height: auto;
+    bottom: max(14%, 56px);
     left: 0;
     transform: none;
     max-width: none;

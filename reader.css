@@ -383,7 +383,8 @@ code {
     font-size: 13px;
   }
   header img {
-    width: 36px;
+    width: 46px;
+    height: auto;
   }
   header button {
     padding: 0 10px;
