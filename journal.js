@@ -240,7 +240,7 @@ function chooseProject(n) {
   loadPart(
     panel,
     "projects",
-    () => import("./previews.js?v=7"),
+    () => import("./previews.js?v=8"),
     ({ preview }) =>
       preview(
         panel,

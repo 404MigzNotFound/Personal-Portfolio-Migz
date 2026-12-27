@@ -193,8 +193,7 @@ export function preview(panel, n, stage, report) {
     return b;
   });
   function updateInspector() {
-    // Populate the first reading before the browser dispatches the toggle event.
-    if (!sheet.open && readout.childElementCount) return;
+    // Keep the snapshot current even while details are collapsed.
     const rows = [];
     if (n === 0) {
       const staff = request && actions[0][request.id];
@@ -266,8 +265,9 @@ export function preview(panel, n, stage, report) {
       explanations[n][selectedNote][1];
   }
   sheet.ontoggle = () => {
-    updateInspector();
-    if (sheet.open) sheet.scrollIntoView({ block: "nearest" });
+    if (!sheet.open) return;
+    if (n === 1) updateInspector();
+    sheet.scrollIntoView({ block: "nearest" });
   };
   if (n === 1) {
     const sample = document.createElement("button");
@@ -526,9 +526,8 @@ export function preview(panel, n, stage, report) {
   if (n === 0) {
     report(["Attendance", "Ready", 0, 2]);
     updateInspector();
-  }
-  if (n === 0) message("0/2 present · Tap a name to add a local record.");
-  else if (n === 3) sendPacket(-1);
+    message("0/2 present · Tap a name to add a local record.");
+  } else if (n === 3) sendPacket(-1);
   else run(0);
 }
 
